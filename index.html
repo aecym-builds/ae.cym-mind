@@ -99,6 +99,28 @@
     .btn.on, .btn:hover { background: var(--ink); color: var(--bg); }
     .mini-cv { width: 100%; height: 100%; display: block; flex: 1; min-height: 0; }
 
+    .note-view { position: fixed; inset: 0; z-index: 30; background: var(--bg); color: var(--ink); display: none; flex-direction: column; }
+    .note-view.show { display: flex; }
+    .nv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--rule-s); background: var(--panel); flex-shrink: 0; }
+    .nv-k { font-size: 7.5px; color: var(--muted); letter-spacing: 0.08em; }
+    .nv-t { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.02em; margin-top: 1px; }
+    .nv-x { border: 1px solid var(--ink); background: transparent; color: var(--ink); font: 700 7.5px ui-monospace, monospace; letter-spacing: 0.06em; padding: 5px 9px; cursor: pointer; text-transform: uppercase; flex-shrink: 0; }
+    .nv-x:hover { background: var(--ink); color: var(--bg); }
+    .nv-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px 44px; }
+    .nt-h1 { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 800; margin: 0 0 10px; }
+    .nt-h2 { font-family: system-ui, sans-serif; font-size: 9px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--mid); margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--rule); }
+    .nt-p { font-size: 10.8px; line-height: 1.65; margin: 0 0 6px; }
+    .nt-li { font-size: 10.8px; line-height: 1.6; margin: 0 0 5px; padding-left: 11px; position: relative; }
+    .nt-li:before { content: "—"; position: absolute; left: 0; color: var(--muted); }
+    .nt-q { font-size: 11px; line-height: 1.55; border-left: 2px solid var(--ink); padding: 4px 0 4px 9px; margin: 6px 0 10px; font-style: italic; }
+    .nt-gap { height: 5px; }
+    .nt-ref { font: inherit; color: var(--ink); background: none; border: none; border-bottom: 1px dotted var(--mid); padding: 0; cursor: pointer; }
+    .nt-ref:hover { background: var(--ink); color: var(--bg); }
+    .nt-ref.dim { border-bottom: none; color: var(--muted); }
+    .c-r { display: flex; align-items: center; gap: 5px; }
+    .h-note { border: 1px solid var(--ink); background: none; color: var(--ink); font: 700 6.5px ui-monospace, monospace; letter-spacing: 0.07em; padding: 1px 4px; cursor: pointer; text-transform: uppercase; }
+    .h-note:hover { background: var(--ink); color: var(--bg); }
+
     @media (max-width: 720px) {
       .h-metrics { display: none; }
       body { grid-template-rows: 34px minmax(240px, 1fr) 216px; }
@@ -140,7 +162,7 @@
       <canvas class="mini-cv" id="cv-matrix"></canvas>
     </div>
     <div class="cell">
-      <div class="c-head"><span>03 / Active</span><span id="insp-id">M-01</span></div>
+      <div class="c-head"><span>03 / Active</span><span class="c-r"><span id="insp-id">M-01</span><button id="btn-note" class="h-note" style="display:none">Read</button></span></div>
       <div class="insp-title" id="insp-title"></div>
       <div class="insp-desc" id="insp-desc"></div>
       <div class="chips" id="insp-chips"></div>
@@ -174,6 +196,17 @@
       </div>
     </div>
   </footer>
+
+  <div class="note-view" id="note-view">
+    <div class="nv-head">
+      <div>
+        <div class="nv-k" id="nv-k"></div>
+        <div class="nv-t" id="nv-t"></div>
+      </div>
+      <button class="nv-x" id="nv-x">Close</button>
+    </div>
+    <div class="nv-body" id="nv-body"></div>
+  </div>
 
   <script>
     // Aseem's real memories — name, what Doom remembers, category.
@@ -221,7 +254,20 @@
       ["ASEEM / PINTEREST CREATOR", "Pinterest creator @awwseem (Ae.Cym), Instagram @aesimcreates. — VENOM via ZAHID", "VENOM"],
       ["PIXXER / DESIGN SYSTEM", "His design system for Pinterest pins, wallpapers, posters. — VENOM via ZAHID", "VENOM"],
       ["STYLE", "Dark minimal wallpapers, halftone/ASCII, anime posters, Telugu typography, huge type, one accent colour. — VENOM via ZAHID", "VENOM"],
-      ["VENOM", "His Muse. — VENOM via ZAHID", "VENOM"]
+      ["VENOM", "His Muse. — VENOM via ZAHID", "VENOM"],
+      ["000 MASTER NEXUS", "Hub of the second brain: 4 sections, 12 nodes. \"Chaos ni isolate cheyakudadhu, route cheyali.\"", "NEXUS", "# [[Sentinel Vault]] // Master Nexus\n\n> \"Chaos ni isolate cheyakudadhu, route cheyali.\" (Don't isolate chaos, route it.)\n\n## 1. Hard Mode Core // Logistics & Mind\n- [[BHMS Clinicals]]: 2nd year clinical postings, batch CR protocols, attendance management\n- [[FMT & Toxicology]]: forensic frameworks, Bertillon metrics, case analysis\n- [[Bio-Optimization]]: 72h fasting cycles, cortisol quarantine, physical recovery\n\n## 2. High-Yield Tech // Mobile Architecture\n- [[Arena Sentinel]]: native Android client, OkHttp SSE streaming, brutalist split-pane UI\n- [[Ryzentronz Dashboard]]: native batch widget, Android 14 exact alarm scheduler\n- [[Device Hardening]]: Realme P2 Pro thermals, Termux workflows, Shizuku sandboxing\n\n## 3. Psych Frameworks // Quarantine & Boundaries\n- [[Optical Quarantine]]: zero eye-contact defense, social perimeter protocols\n- [[Identity Shifts]]: Surya / Doom / Sentinel focus archetypes\n- [[Archive July 26]]: past closure, emotional debt clearance, forward trajectory\n\n## 4. Bamardhi Terminal // External Brain Log\n- [[Bamardhi Protocols]]: operational rules, technical brainstorming, daily raw synthesis\n- [[Inbox Zero Ideas]]: unfiled thoughts, sudden concepts, late-night brain dumps"],
+      ["BHMS CLINICALS", "Hard Mode Core: 2nd year clinical postings, batch CR protocols, attendance management.", "NEXUS/CORE", "# BHMS Clinicals\n\nHard Mode Core node. The hub line: \"2nd year clinical postings, batch CR protocols, attendance management\".\n\n## Program\n- BHMS, year 2.\n- Subject area flagged: FMT.\n\n## Class representative\n- Represents a class of 90 students.\n- Handles class-wide logistics and notices.\n\n## Hospital & clinical logistics\n- Clinical posting schedules, hospital attendance and rotations.\n- Forensic frameworks sit in [[FMT & Toxicology]]: Bertillon, Orfila, Tardieu."],
+      ["FMT & TOXICOLOGY", "Hard Mode Core: forensic frameworks, Bertillon metrics, case analysis.", "NEXUS/CORE", "# FMT & Toxicology\n\nHard Mode Core node: \"forensic frameworks, Bertillon metrics, case analysis\".\n\n## The three frameworks\n- Bertillon: anthropometric identification.\n- Orfila: toxicology.\n- Tardieu: forensic medicine.\n\n## Status\n- Pointers only. No case notes, measurements or lecture notes filed yet."],
+      ["BIO-OPTIMIZATION", "Hard Mode Core: 72h fasting cycles, cortisol quarantine, physical recovery.", "NEXUS/CORE", "# Bio-Optimization\n\nHard Mode Core node: \"72h fasting cycles, cortisol quarantine, physical recovery\".\n\n## What it carries\n- Fasting: 72-hour protocol.\n- Cortisol control: sleep, stress and training practices.\n- Hair care: routine and product notes.\n- Biomechanics: movement and posture notes."],
+      ["ARENA SENTINEL", "High-Yield Tech: native Android client, OkHttp SSE streaming, brutalist split-pane UI.", "NEXUS/TECH", "# Arena Sentinel\n\nHigh-Yield Tech node: \"native Android client, OkHttp SSE streaming, brutalist split-pane UI\".\n\n## What the hub records\n- Streaming over OkHttp with Server-Sent Events.\n- Split-pane layout in a brutalist direction.\n- Same design direction as the other Android builds in this cluster."],
+      ["RYZENTRONZ DASHBOARD", "High-Yield Tech: native batch widget, Android 14 exact alarm scheduler.", "NEXUS/TECH", "# Ryzentronz Dashboard\n\nHigh-Yield Tech node: \"native batch widget, Android 14 exact alarm scheduler\".\n\n## What it carries\n- A native widget built around batches.\n- Android 14 exact alarms are restricted by default: the permission has to be granted or reminders fire late."],
+      ["DEVICE HARDENING", "High-Yield Tech: Realme P2 Pro thermals, Termux workflows, Shizuku sandboxing.", "NEXUS/TECH", "# Device Hardening\n\nHigh-Yield Tech node: \"Realme P2 Pro thermals, Termux workflows, Shizuku sandboxing\".\n\n## What it carries\n- Realme P2 Pro 5G, Snapdragon 7s Gen 2: sustained load throttles, so heavy jobs stay short.\n- Termux and MT Manager as the on-phone toolchain.\n- Shizuku as the sandboxing layer.\n\n## Status\n- Index entry. No step-by-step setup notes filed yet."],
+      ["OPTICAL QUARANTINE", "Psych: zero eye-contact defense, social perimeter protocols.", "NEXUS/PSYCH", "# Optical Quarantine\n\nPsych node: \"zero eye-contact defense, social perimeter protocols\".\n\n## What it carries\n- Eye contact is the thing being rationed.\n- The social perimeter is held on purpose.\n- Sits inside the wider social quarantine hub: visual inputs (feeds, notifications) limited during focus windows, next to boundary defense and bandwidth preservation."],
+      ["IDENTITY SHIFTS", "Psych: Surya / Doom / Sentinel focus archetypes.", "NEXUS/PSYCH", "# Identity Shifts\n\nPsych node, focus archetypes: \"Surya / Doom / Sentinel\".\n\n## What it carries\n- Doom model and Surya model under mental models.\n- Sentinel as the operating identity.\n- Aseem is the legal name, Ae.Cym the handle."],
+      ["ARCHIVE JULY 26", "Psych: past closure, emotional debt clearance, forward trajectory.", "NEXUS/PSYCH", "# Archive July 26\n\nPsych node: \"past closure, emotional debt clearance, forward trajectory\".\n\n## What it carries\n- A date kept as an archive.\n- Emotional debt cleared rather than carried.\n- A forward trajectory.\n- Nothing beyond that is written yet."],
+      ["BAMARDHI PROTOCOLS", "Bamardhi Terminal: operational rules, technical brainstorming, daily raw synthesis.", "NEXUS/LOG", "# Bamardhi Protocols\n\nBamardhi Terminal node, the external brain log: \"operational rules, technical brainstorming, daily raw synthesis\".\n\n## What it carries\n- Operational rules: how work gets run.\n- Technical brainstorming.\n- Daily raw synthesis."],
+      ["INBOX ZERO IDEAS", "Bamardhi Terminal: unfiled thoughts, sudden concepts, late-night brain dumps.", "NEXUS/LOG", "# Inbox Zero Ideas\n\nBamardhi Terminal node: \"unfiled thoughts, sudden concepts, late-night brain dumps\".\n\n## What it carries\n- The catch-all for thoughts with no home note yet.\n- Late-night dumps land here first."],
+      ["SENTINEL VAULT", "The note system itself: every node in this cluster hangs off the Master Nexus.", "NEXUS", "# Sentinel Vault\n\nThis is the vault you are reading. [[000 Master Nexus]] is its hub.\n\n> \"Chaos ni isolate cheyakudadhu, route cheyali.\"\n\n## What sits under it\n- Hard Mode Core: [[BHMS Clinicals]], [[FMT & Toxicology]], [[Bio-Optimization]]\n- High-Yield Tech: [[Arena Sentinel]], [[Ryzentronz Dashboard]], [[Device Hardening]]\n- Psych Frameworks: [[Optical Quarantine]], [[Identity Shifts]], [[Archive July 26]]\n- Bamardhi Terminal: [[Bamardhi Protocols]], [[Inbox Zero Ideas]]\n\n## Not the same note as Sentinel Core\n- Sentinel Core is the identity and mental-model hub. This one is the note system itself."],
     ];
     // Real links between memories (indexes into SEEDS) — these draw the chords.
     const LINKS = [
@@ -236,7 +282,8 @@
       [40,0],[40,12],[40,25],[40,39],[40,43],
       [41,14],[41,12],[41,13],[41,40],
       [42,14],[42,15],[42,39],[42,41],[42,40],
-      [43,0],[43,10],[43,33],[43,40]
+      [43,0],[43,10],[43,33],[43,40],
+      [44,45],[44,46],[44,47],[44,48],[44,49],[44,50],[44,51],[44,52],[44,53],[44,54],[44,55],[44,56],[44,0],[44,10],[44,56],[45,46],[45,47],[46,47],[48,49],[49,50],[48,50],[51,52],[52,53],[51,53],[54,55],[45,2],[45,36],[46,3],[47,37],[48,9],[49,7],[50,24],[50,23],[52,10],[52,9],[54,10],[55,10]
     ];
     const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -268,7 +315,7 @@
     function build(extra = 0) {
       sectors = SEEDS.map(([name, desc, tag], i) => ({
         idx: i, code: `M-${String(i + 1).padStart(2, "0")}`, name, desc,
-        formula: tag, weight: rand(0.35, 0.98),
+        formula: tag, weight: rand(0.35, 0.98), note: SEEDS[i][3] || null,
         qr: Array.from({ length: 36 }, () => Math.random() > 0.46 ? 1 : 0),
         lines: Array.from({ length: 6 }, () => Math.floor(rand(4, 14))), adj: []
       }));
@@ -460,6 +507,7 @@
       document.getElementById("co-k").textContent = `${fs.code} · ${fs.adj.length} LINKS`;
       document.getElementById("co-t").textContent = fs.name;
       document.getElementById("co-f").textContent = fs.formula;
+      if (!co.classList.contains("flip") && px + co.offsetWidth > w - 6) co.classList.add("flip");
       co.classList.add("show");
     }
 
@@ -503,6 +551,10 @@
       document.getElementById("insp-id").textContent = s.code;
       document.getElementById("insp-title").textContent = s.name;
       document.getElementById("insp-desc").textContent = s.desc;
+      const nb = document.getElementById("btn-note");
+      nb.style.display = s.note ? "" : "none";
+      nb.textContent = s.note ? "Read" : "";
+      nb.onclick = () => { if (s.note) openNote(selected); };
 
       const ml = document.getElementById("mod-list"); ml.innerHTML = "";
       sectors.forEach(sec => {
@@ -593,7 +645,7 @@
       pointers.delete(e.pointerId);
       if (dragging && !moved) {
         const r = stage.getBoundingClientRect(), h = hit(e.clientX - r.left, e.clientY - r.top);
-        if (h !== -1) selectSector(h);
+        if (h !== -1) { if (h === selected && sectors[h].note) openNote(h); else selectSector(h); }
       }
       dragging = false; stage.classList.remove("grabbing");
     });
@@ -623,9 +675,65 @@
     document.getElementById("btn-add").onclick = () => { build(sectors.length - SEEDS.length + 1); selectSector(sectors.length - 1); };
     document.getElementById("btn-regen").onclick = () => build(0);
 
+
+    // ---- Note reader (vault notes merged into the wheel) ----
+    const NAME_INDEX = {};
+    function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function inlineMd(s) {
+      let t = esc(s);
+      t = t.replace(/\[\[([^\]]+)\]\]/g, (m, n) => {
+        const idx = NAME_INDEX[n.trim().toLowerCase()];
+        if (idx === undefined) return '<span class="nt-ref dim">' + n + "</span>";
+        return '<button class="nt-ref" data-idx="' + idx + '">' + n + "</button>";
+      });
+      return t.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    }
+    function renderNote(txt) {
+      const out = [];
+      for (const raw of txt.split("\n")) {
+        const line = raw.replace(/\s+$/, "");
+        if (!line.trim()) { out.push('<div class="nt-gap"></div>'); continue; }
+        let m;
+        if ((m = line.match(/^#\s+(.*)$/))) out.push('<div class="nt-h1">' + inlineMd(m[1]) + "</div>");
+        else if ((m = line.match(/^##\s+(.*)$/))) out.push('<div class="nt-h2">' + inlineMd(m[1]) + "</div>");
+        else if ((m = line.match(/^>\s+(.*)$/))) out.push('<div class="nt-q">' + inlineMd(m[1]) + "</div>");
+        else if ((m = line.match(/^-\s+(.*)$/))) out.push('<div class="nt-li">' + inlineMd(m[1]) + "</div>");
+        else out.push('<div class="nt-p">' + inlineMd(line) + "</div>");
+      }
+      return out.join("");
+    }
+    function openNote(i) {
+      const s = sectors[i];
+      if (!s || !s.note) return;
+      document.getElementById("nv-k").textContent = s.code + " · " + s.formula;
+      document.getElementById("nv-t").textContent = s.name;
+      const body = document.getElementById("nv-body");
+      body.innerHTML = renderNote(s.note);
+      body.querySelectorAll(".nt-ref[data-idx]").forEach(b => {
+        b.onclick = () => { closeNote(); selectSector(parseInt(b.dataset.idx, 10)); };
+      });
+      body.scrollTop = 0;
+      document.getElementById("note-view").classList.add("show");
+      try { history.replaceState(null, "", "#note=" + s.code); } catch (e) {}
+    }
+    function closeNote() {
+      document.getElementById("note-view").classList.remove("show");
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    }
+    document.getElementById("nv-x").onclick = closeNote;
+    window.addEventListener("keydown", e => { if (e.key === "Escape") closeNote(); });
+    function initNotes() {
+      SEEDS.forEach((s, i) => { NAME_INDEX[s[0].toLowerCase()] = i; });
+      const m = (location.hash || "").match(/^#note=M-(\d+)$/);
+      if (m) {
+        const i = parseInt(m[1], 10) - 1;
+        if (i >= 0 && i < sectors.length && sectors[i].note) { selected = i; syncUI(); openNote(i); }
+      }
+    }
     window.addEventListener("resize", resizeAll);
     resizeAll();
     build(0);
+    initNotes();
     if (!animating) {
       const b = document.getElementById("btn-anim");
       b.classList.remove("on"); b.textContent = "Pause";
