@@ -1,0 +1,14 @@
+name = "ae-cym-mind"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Free tier: Workers (100k req/day) + KV (1 GB, 100k reads/day). Zero money.
+# Create the KV namespace once, then paste its id below:
+#   npx wrangler kv namespace create MIND
+[[kv_namespaces]]
+binding = "MIND"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Owner master key is a secret, never commit it:
+#   npx wrangler secret put OWNER_KEY
