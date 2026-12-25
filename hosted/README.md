@@ -10,21 +10,26 @@ Edit cheyali ante access key kavali — prathi AI ki separate key, owner create 
 - Owner only: `POST /api/keys {label}` (key shown once, stored hashed),
   `GET /api/keys`, `DELETE /api/keys/:id`. Owner auth = `OWNER_KEY` secret.
 
-## Deploy — phone nunchi (no PC), GitHub Actions route
+## Deploy — phone nunchi (no PC), Cloudflare dashboard route (easy)
 
 1. cloudflare.com lo free account create chey (phone browser chaalu).
-2. Cloudflare dashboard → My Profile → API Tokens → Create Token →
-   "Edit Cloudflare Workers" template → token copy chey.
-   Account ID kuda dashboard right side lo untundi, copy chey.
-3. GitHub repo `aecym-builds/ae.cym-mind` → Settings → Secrets and variables →
-   Actions → New repository secret, ee moodu petu:
-   - `CLOUDFLARE_API_TOKEN` = aa token
-   - `CLOUDFLARE_ACCOUNT_ID` = account id
-   - `OWNER_KEY` = nuvvu decide chesina strong master key (evariki ivvaku)
-4. Repo → Actions tab → "Deploy Ae.Cym Mind" → Run workflow.
-5. Ayipoyaka link vastundi: `https://ae-cym-mind.<nee-subdomain>.workers.dev`
+2. Dashboard → Workers & Pages → Create → Import a repository →
+   GitHub connect chesi `aecym-builds/ae.cym-mind` select chey.
+3. Root directory: `hosted` · Deploy command: `npx wrangler deploy`
+4. Deploy ayyaka Worker → Settings → Variables and Secrets →
+   `OWNER_KEY` secret add chey (nuvvu decide chesina strong master key,
+   evariki ivvaku), malli deploy chey.
+5. Link vastundi: `https://ae-cym-mind.<nee-subdomain>.workers.dev`
    Aa link open chesi, KEY button → owner key paste → prathi AI ki key create
    chesi, "AI ki message" copy chesi aa AI ki pampu.
+
+## Deploy — GitHub Actions route (alternative)
+
+GitHub integration ki workflow file push permission ledu, anduke
+`hosted/deploy-workflow.yml` ga undi. GitHub web lo
+`.github/workflows/deploy.yml` create chesi aa content paste chey, tarvata
+repo secrets lo `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `OWNER_KEY`
+petti Actions tab nunchi Run workflow chey.
 
 ## Deploy — PC unte (wrangler)
 
