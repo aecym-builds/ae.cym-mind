@@ -1850,7 +1850,7 @@ setTimeout(()=>{
 setInterval(()=>{const e=document.getElementById('honestNote');if(e&&!e.textContent.includes('cloned')){e.textContent='Ae.Cym Mind cloned · 96 memories';document.getElementById('statChats').textContent='96';document.getElementById('statMessages').textContent='3658';}},1000);
 </script>
 
-<div id="memPanel" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(240px,62vw);max-height:64vh;overflow:auto;background:rgba(5,11,26,.92);border:1px solid rgba(135,196,255,.3);border-radius:14px;padding:10px;color:#e6f2ff;font-family:Inter,system-ui,sans-serif;backdrop-filter:blur(16px)">
+<div id="memPanel" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(190px,52vw);max-height:52vh;overflow:auto;background:rgba(5,11,26,.92);border:1px solid rgba(135,196,255,.3);border-radius:14px;padding:10px;color:#e6f2ff;font-family:Inter,system-ui,sans-serif;backdrop-filter:blur(16px)">
 <div style="display:flex;justify-content:space-between;gap:8px"><div><div id="memBranch" style="font-size:10px;letter-spacing:.14em;color:#7dd3fc"></div><div id="memName" style="font-size:15px;font-weight:600;margin-top:2px"></div></div><button id="memClose" style="background:none;border:0;color:#bfe6ff;font-size:16px;cursor:pointer">✕</button></div>
 <div id="memDesc" style="font-size:12px;line-height:1.6;color:rgba(220,240,255,.85);margin-top:10px;white-space:pre-wrap"></div>
 <div style="display:flex;justify-content:space-between;margin-top:12px"><button id="memPrev" class="pill-btn">← Prev</button><span id="memCount" style="font-size:11px;color:#93c5fd"></span><button id="memNext" class="pill-btn">Next →</button></div>
@@ -1878,6 +1878,12 @@ setInterval(()=>{const e=document.getElementById('honestNote');if(e&&!e.textCont
  if(si)si.addEventListener('input',()=>{const q=si.value.trim().toLowerCase();if(q.length<2)return;
   const i=pool().findIndex(x=>(x.m.name+' '+x.m.branch+' '+x.m.description).toLowerCase().includes(q));if(i>=0)show(i);});
 })();
+</script>
+
+<script>
+(function(){const F={brain:'none',galaxy:'hue-rotate(210deg) saturate(1.2)',dna:'hue-rotate(75deg) saturate(1.1)',blackhole:'hue-rotate(-28deg) saturate(1.5) brightness(.9)'};
+function apply(){const b=document.querySelector('.tab-btn.active');const c=document.getElementById('scene');if(b&&c)c.style.filter=F[b.dataset.mode]||'none';}
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,50)));apply();})();
 </script>
 </body>
 </html>
