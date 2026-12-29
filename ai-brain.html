@@ -1867,12 +1867,16 @@ setInterval(()=>{const e=document.getElementById('honestNote');if(e&&!e.textCont
   document.getElementById('memDesc').textContent=m.description;
   document.getElementById('memCount').textContent=(idx+1)+' / '+pool().length;
   panel.style.display='block';}
- document.getElementById('memClose').onclick=()=>panel.style.display='none';
+ document.getElementById('memClose').onclick=()=>{panel.style.display='none';const t=document.getElementById('tapLine');if(t)t.remove();};
  document.getElementById('memPrev').onclick=()=>show(idx-1);
  document.getElementById('memNext').onclick=()=>show(idx+1);
  const c=document.getElementById('scene');
  c.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});
  c.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(d>6)return;
+  let svg=document.getElementById('tapLine');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='tapLine';svg.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:39;pointer-events:none';svg.innerHTML='<line stroke="#ffb347" stroke-width="1" stroke-dasharray="4 4"/><circle r="4" fill="none" stroke="#ffb347"/>';document.body.appendChild(svg);}
+  const ln=svg.querySelector('line'),ci=svg.querySelector('circle');
+  ln.setAttribute('x1',e.clientX);ln.setAttribute('y1',e.clientY);ln.setAttribute('x2',innerWidth/2);ln.setAttribute('y2',innerHeight/2);
+  ci.setAttribute('cx',e.clientX);ci.setAttribute('cy',e.clientY);
   const h=Math.abs(Math.floor((e.clientX*7+e.clientY*13)))%pool().length;show(h);});
  const si=document.getElementById('searchInput');
  if(si)si.addEventListener('input',()=>{const q=si.value.trim().toLowerCase();if(q.length<2)return;
