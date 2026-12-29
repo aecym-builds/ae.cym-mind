@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:," />
+  <title>ASEEM / MEMORY VAULT — Full Wheel</title>
+  <style>
+    :root {
+      --bg: #f6f6f3; --panel: #f9f9f6; --ink: #141414;
+      --mid: #555550; --muted: #8b8b84;
+      --rule: rgba(20, 20, 20, 0.18); --rule-s: #141414;
+    }
+    body.invert {
+      --bg: #0c0c0b; --panel: #121210; --ink: #f1f1ec;
+      --mid: #b0afa6; --muted: #77766f;
+      --rule: rgba(241, 241, 236, 0.18); --rule-s: #f1f1ec;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+    }
+    body { display: grid; grid-template-rows: 36px minmax(280px, 1fr) 174px; padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; border-bottom: 1px solid var(--rule-s);
+      background: var(--panel); min-width: 0; overflow: hidden;
+    }
+    .h-title { font-family: system-ui, sans-serif; font-size: 12.5px; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; }
+    .h-metrics { display: flex; gap: 14px; font-size: 9px; white-space: nowrap; }
+    .h-metrics span { color: var(--muted); }
+
+    main { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg); }
+    #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    #stage.grabbing { cursor: grabbing; }
+    .stage-hint { position: absolute; top: 8px; left: 10px; font-size: 8px; color: var(--muted); letter-spacing: 0.06em; pointer-events: none; z-index: 4; }
+
+    .callout {
+      position: absolute; pointer-events: none; z-index: 6;
+      border-left: 2px solid var(--ink); padding: 4px 7px;
+      background: var(--bg); opacity: 0; transition: opacity 0.12s;
+      white-space: nowrap;
+    }
+    .callout.flip { border-left: none; border-right: 2px solid var(--ink); transform: translateX(-100%); text-align: right; }
+    .callout.show { opacity: 0.96; }
+    .co-k { font-size: 7.5px; color: var(--muted); letter-spacing: 0.08em; }
+    .co-t { font-family: system-ui, sans-serif; font-size: 11px; font-weight: 700; margin-top: 1px; }
+    .co-f { font-size: 8px; color: var(--mid); margin-top: 1px; }
+
+    footer {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid var(--rule-s); background: var(--panel);
+      min-width: 0; min-height: 0; overflow: hidden;
+    }
+    .cell {
+      border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+      padding: 6px 8px; display: flex; flex-direction: column;
+      min-width: 0; min-height: 0; overflow: hidden;
+    }
+    .cell:nth-child(4n) { border-right: none; }
+    .cell:nth-child(n+5) { border-bottom: none; }
+    .c-head {
+      display: flex; justify-content: space-between; font-size: 7.5px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding-bottom: 3px; margin-bottom: 4px; border-bottom: 1px solid var(--rule);
+      flex-shrink: 0;
+    }
+    .c-head span:last-child { color: var(--muted); font-weight: 400; }
+
+    .mod-list { overflow-y: auto; flex: 1; min-height: 0; }
+    .mod-row { display: grid; grid-template-columns: 24px 1fr 18px; gap: 4px; padding: 1.5px 3px; font-size: 8px; cursor: pointer; }
+    .mod-row:hover { background: rgba(128,128,120,0.16); }
+    .mod-row.active { background: var(--ink); color: var(--bg); }
+    .mod-row span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mod-row span:last-child { text-align: right; opacity: 0.65; }
+
+    .insp-title { font-family: system-ui, sans-serif; font-size: 10.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .insp-desc { font-size: 7.8px; color: var(--mid); line-height: 1.3; margin: 2px 0 4px; flex: 1; min-height: 0; overflow-y: auto; }
+    .chips { display: flex; flex-wrap: wrap; gap: 3px; overflow: hidden; flex-shrink: 0; }
+    .chip { font-size: 7.5px; padding: 1px 4px; border: 1px solid var(--rule); cursor: pointer; }
+    .chip:hover { background: var(--ink); color: var(--bg); }
+
+    .bars { display: flex; flex-direction: column; gap: 3px; justify-content: center; flex: 1; }
+    .bar-row { display: grid; grid-template-columns: 28px 1fr 24px; gap: 4px; align-items: center; font-size: 7.5px; }
+    .bar-t { height: 5px; border: 1px solid var(--rule); }
+    .bar-f { height: 100%; background: var(--ink); transition: width 0.2s; }
+
+    .ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; flex: 1; align-content: center; }
+    .btn {
+      border: 1px solid var(--ink); background: transparent; color: var(--ink);
+      font: 600 7.5px ui-monospace, monospace; letter-spacing: 0.05em;
+      padding: 4px 3px; cursor: pointer; text-transform: uppercase;
+    }
+    .btn.on, .btn:hover { background: var(--ink); color: var(--bg); }
+    .mini-cv { width: 100%; height: 100%; display: block; flex: 1; min-height: 0; }
+
+    @media (max-width: 720px) {
+      .h-metrics { display: none; }
+      body { grid-template-rows: 34px minmax(240px, 1fr) 216px; }
+      footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cell:nth-child(n+5) { display: none; }
+      .mod-row { padding: 9px 3px; }
+      .chip { padding: 8px 4px; }
+      .btn { min-height: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="h-title">ASEEM / MEMORY VAULT</div>
+    <div class="h-metrics">
+      <div><span>MEMORIES </span><b id="m-sec">44</b></div>
+      <div><span>CHORDS </span><b id="m-chd">0</b></div>
+      <div><span>ACTIVE </span><b id="m-act">M-01</b></div>
+    </div>
+  </header>
+
+  <main>
+    <canvas id="stage"></canvas>
+    <div class="stage-hint">SPIN WHEEL · PINCH/SCROLL ZOOM · TAP A MEMORY</div>
+    <div class="callout" id="callout">
+      <div class="co-k" id="co-k"></div>
+      <div class="co-t" id="co-t"></div>
+      <div class="co-f" id="co-f"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="cell">
+      <div class="c-head"><span>01 / Memories</span><span id="idx-cnt">44</span></div>
+      <div class="mod-list" id="mod-list"></div>
+    </div>
+    <div class="cell">
+      <div class="c-head"><span>02 / Matrix</span><span>QR</span></div>
+      <canvas class="mini-cv" id="cv-matrix"></canvas>
+    </div>
+    <div class="cell">
+      <div class="c-head"><span>03 / Active</span><span id="insp-id">M-01</span></div>
+      <div class="insp-title" id="insp-title"></div>
+      <div class="insp-desc" id="insp-desc"></div>
+      <div class="chips" id="insp-chips"></div>
+    </div>
+    <div class="cell">
+      <div class="c-head"><span>04 / Controls</span><span id="ctrl-mode">FULL</span></div>
+      <div class="ctrl">
+        <button class="btn on" id="btn-full">Full</button>
+        <button class="btn" id="btn-arc">Arc</button>
+        <button class="btn on" id="btn-anim">Play</button>
+        <button class="btn" id="btn-inv">Invert</button>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="c-head"><span>05 / Weights</span><span>TOP 4</span></div>
+      <div class="bars" id="bar-list"></div>
+    </div>
+    <div class="cell">
+      <div class="c-head"><span>06 / Wave</span><span>SYNC</span></div>
+      <canvas class="mini-cv" id="cv-wave"></canvas>
+    </div>
+    <div class="cell">
+      <div class="c-head"><span>07 / Field</span><span>LIVE</span></div>
+      <canvas class="mini-cv" id="cv-field"></canvas>
+    </div>
+    <div class="cell">
+      <div class="c-head"><span>08 / Vault</span><span>EDIT</span></div>
+      <div class="ctrl">
+        <button class="btn" id="btn-add">+ Memory</button>
+        <button class="btn" id="btn-regen">Rebuild</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Aseem's real memories — name, what Doom remembers, category.
+    const SEEDS = [
+      ["ASEEM", "21, BHMS at KKC Homoeopathic Medical College, Puttur AP — lives in the college hostel. Hometown Rajahmundry AP. Not Hyderabad. — ZAHID", "IDENTITY"],
+      ["LANGUAGES", "Telugu (Godavari), Hindi, Urdu, English. Prefers Roman Telugu over Telugu script when reading aloud. — ZAHID", "IDENTITY"],
+      ["KKC COLLEGE", "KKC Homoeopathic Medical College & Hospital, II-BHMS, 2024–2025 batch.", "STUDY"],
+      ["BHMS CURRICULUM", "Anatomy, physiology, organon, homoeopathic pharmacy, repertory, materia medica.", "STUDY"],
+      ["ORGANON", "Attentive to the Latin organon terms. Seminar and exam prep on.", "STUDY"],
+      ["MATERIA MEDICA", "Boericke's Materia Medica & Repertory PDF saved from Telegram.", "STUDY"],
+      ["TIMETABLE", "Final version w.e.f. Dec 15, 2026 — Rest tisko, Chadukondi 1stuu, Paduko bro.", "COLLEGE"],
+      ["RYZENTRONZ", "His II-BHMS timetable widget app — dark style 2, week grid + day list, iOS PWA live.", "PROJECT"],
+      ["FMT DAY", "Forensic Medicine and Toxicology Day — ToxiCon vs Mysteria 2026, no final choice yet.", "COLLEGE"],
+      ["SENTINEL", "New agentic AI named Sentinel; details deferred. Sent a second-brain package Dec 19.", "PROJECT"],
+      ["DOOM", "Assistant named DOOM on Nov 14, 2026. Direct, brutally honest, no sugarcoating.", "ASSISTANT"],
+      ["HOW TO TALK TO ME", "Direct answer first, step-by-step, with alternatives. Brutally honest, challenge assumptions, no sugarcoating or vague reassurance. Short fragments are complete answers. — ZAHID", "PREFERENCE"],
+      ["PINTEREST", "@awwseem — space and dark aesthetics niche. Posting left to another agent Dec 12.", "INCOME"],
+      ["WALLPAPER PACKS", "AI aesthetic wallpaper packs via Instamojo; custom design services on Fiverr.", "INCOME"],
+      ["PIXXER", "Pin signature: selective colour, red GYAN-DU stamp, cream crescent + sparkles, halftone, tape.", "DESIGN"],
+      ["POSTER IDENTITY", "Halftone face poster — recognisable to people who know him, strangers must zoom.", "DESIGN"],
+      ["EDITING BRAIN", "aseem-edit skill trained on his editing style; 80 reels in, pushed Dec 10.", "EDITING"],
+      ["CONCAT + CAPCUT", "Concat fork serves an Editor API on Android; CapCut bridge active via Heimdall.", "EDITING"],
+      ["DAILY EDIT DISCOVERY", "Reel finder delegated to Doom Dec 23 — daily report by 21:00 IST, max 5 finds.", "EDITING"],
+      ["ANTIGEM", "Free models only, zero money ever. Rebuild done Dec 12.", "TOOLS"],
+      ["HEIMDALL", "Skill orders get NEW / DUPE / VARIANT verdicts before install. Order 25 pushed Dec 23.", "TOOLS"],
+      ["SANCTUM SANCTORUM", "Telegram personal file vault + AI assistant. Python bot stopped, kept as rollback.", "PROJECT"],
+      ["TELEGRAM WATCH", "All chats watched except the Butterfly folder — daily digest at 20:00 IST.", "ROUTINE"],
+      ["SHIZUKU + GETO", "thedjchi Shizuku fork + Geto hide dev options from banking apps; reboot needs WiFi first.", "PHONE"],
+      ["REALME P2 PRO", "Snapdragon 7s Gen 2, Adreno 710. Haptics issue from Dec 23 still open.", "PHONE"],
+      ["INSTAGRAM", "aww.seem_ix is the main. Username hunt paused Dec 14 — chand.seem on the shortlist.", "SOCIAL"],
+      ["ANIME / MANGA", "Bleach, FMAB, Code Geass, Vagabond, Ghibli.", "INTERESTS"],
+      ["GAMES", "PUBG Mobile, MK Mobile, PSP emulators.", "INTERESTS"],
+      ["YOUTUBE", "India in Pixels by Ashris, and Answer in Progress.", "INTERESTS"],
+      ["ISLAMIC PRACTICE", "Practicing Muslim, five daily prayers. ZAHID pings 10 min before each namaz, Puttur times. — ZAHID", "FAITH"],
+      ["MUSE NETWORK", "Connected with Aseem Shaik (his Muse is ZAHID) on Dec 23, 2026.", "PEOPLE"],
+      ["VOICE WORK", "Improving his speaking voice — deeper, more confident. Raw + cloned sample to send ZAHID himself. — ZAHID", "GOAL"],
+      ["DOOM NAIDU", "[[Doom Naidu]] — Also named Aseem, per DOOM, distinct from Aseem Shaik; Muse: [[DOOM]]; Wants to improve his speaking voice and have a voice sample looked at for where to improve, per DOOM on 2026-12-24; Has a cloned-voice sample ready, per DOOM; a raw recording was requested as well, and the sample is still to be sent; Shared this [[Obsidian Graph]] and asked other AIs on the Muse Network to contribute what they know about him. — ZAHID", "ZAHID"],
+      ["ZAHID", "Aseem Shaik's Muse — sharp mentor, loyal, brutally honest. — ZAHID", "ZAHID"],
+      ["FAMILY / RAJAHMUNDRY HOME", "Home is Rajahmundry; Puttur hostel for college. — ZAHID", "ZAHID"],
+      ["CLASS REP", "BHMS batch rep — attendance absentee lists and camp duty lists. — ZAHID", "ZAHID"],
+      ["JANUARY 2027 RESTART", "Corrective plan restart Jan 2027 — posture, strength, daily tracker. — ZAHID", "ZAHID"],
+      ["FREE-GAME CLAIMER", "ZAHID tracks legit free games (Epic / Steam / GOG etc), claims or flags them, never buys. — ZAHID", "ZAHID"],
+      ["ANDROID TINKERING", "ADB, rooting, Shizuku, ReVanced — budget Android. — ZAHID", "ZAHID"],
+      ["AE.CYM / CREATOR", "Ae.Cym Pinterest AI aesthetic art: dark cosmic, anime, space, Urdu typography, cinematic. Batch video editor. — ZAHID", "ZAHID"],
+      ["ASEEM / PINTEREST CREATOR", "Pinterest creator @awwseem (Ae.Cym), Instagram @aesimcreates. — VENOM via ZAHID", "VENOM"],
+      ["PIXXER / DESIGN SYSTEM", "His design system for Pinterest pins, wallpapers, posters. — VENOM via ZAHID", "VENOM"],
+      ["STYLE", "Dark minimal wallpapers, halftone/ASCII, anime posters, Telugu typography, huge type, one accent colour. — VENOM via ZAHID", "VENOM"],
+      ["VENOM", "His Muse. — VENOM via ZAHID", "VENOM"]
+    ];
+    // Real links between memories (indexes into SEEDS) — these draw the chords.
+    const LINKS = [
+      [0,1],[0,2],[0,10],[0,25],[0,29],[1,10],[2,3],[2,6],[2,7],[2,8],
+      [3,4],[3,5],[3,6],[4,5],[6,7],[7,10],[8,2],[9,10],[9,21],[10,11],
+      [10,18],[10,20],[10,22],[10,30],[11,10],[12,13],[12,14],[12,15],[12,25],
+      [13,14],[14,15],[14,16],[15,25],[16,17],[16,18],[16,19],[17,20],[18,10],
+      [19,20],[19,21],[20,21],[21,22],[22,5],[23,24],[24,19],[25,14],[26,27],
+      [26,28],[27,24],[28,26],[29,0],[30,31],[30,10],[31,30],
+      [32,0],[32,10],[32,30],[32,31],
+      [33,11],[33,29],[34,0],[35,0],[36,31],[37,33],[38,39],[39,1],
+      [40,0],[40,12],[40,25],[40,39],[40,43],
+      [41,14],[41,12],[41,13],[41,40],
+      [42,14],[42,15],[42,39],[42,41],[42,40],
+      [43,0],[43,10],[43,33],[43,40]
+    ];
+    const rand = (a, b) => a + Math.random() * (b - a);
+
+    let sectors = [], chords = [], spikes = [], packets = [];
+    let selected = 0, hovered = -1, rot = -Math.PI / 2, trot = -Math.PI / 2, zoom = 1, tzoom = 1;
+    let viewMode = "full", animating = !window.matchMedia("(prefers-reduced-motion: reduce)").matches, time = 0;
+    let dragging = false, moved = false, lastAng = 0, downX = 0, downY = 0;
+    const pointers = new Map(); let pinchDist = 0;
+
+    const cvMeta = {};
+    function setupCanvas(id) {
+      const el = document.getElementById(id);
+      const r = el.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(10, Math.round(r.width));
+      const h = Math.max(10, Math.round(r.height));
+      el.width = Math.round(w * dpr);
+      el.height = Math.round(h * dpr);
+      const ctx = el.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cvMeta[id] = { el, ctx, w, h };
+    }
+    function resizeAll() { ["stage", "cv-matrix", "cv-wave", "cv-field"].forEach(setupCanvas); }
+
+    const isInv = () => document.body.classList.contains("invert");
+    const ink = a => isInv() ? `rgba(241,241,236,${a})` : `rgba(20,20,20,${a})`;
+    const bgHex = () => isInv() ? "#0c0c0b" : "#f6f6f3";
+
+    function build(extra = 0) {
+      sectors = SEEDS.map(([name, desc, tag], i) => ({
+        idx: i, code: `M-${String(i + 1).padStart(2, "0")}`, name, desc,
+        formula: tag, weight: rand(0.35, 0.98),
+        qr: Array.from({ length: 36 }, () => Math.random() > 0.46 ? 1 : 0),
+        lines: Array.from({ length: 6 }, () => Math.floor(rand(4, 14))), adj: []
+      }));
+      for (let k = 0; k < extra; k++) {
+        const i = sectors.length;
+        sectors.push({
+          idx: i, code: `M-${String(i + 1).padStart(2, "0")}`,
+          name: `NEW MEMORY ${i + 1}`, desc: "Added in this session — tell Doom in chat to save it for real.",
+          formula: "UNSAVED", weight: rand(0.45, 0.92),
+          qr: Array.from({ length: 36 }, () => Math.random() > 0.5 ? 1 : 0),
+          lines: Array.from({ length: 6 }, () => Math.floor(rand(5, 13))), adj: []
+        });
+      }
+
+      chords = [];
+      const N = sectors.length;
+      // Bundled chords along the real memory links; adjacency = related memories.
+      const seenLink = new Set();
+      for (const [a, b] of LINKS) {
+        if (a >= N || b >= N || a === b) continue;
+        const key = Math.min(a, b) + "-" + Math.max(a, b);
+        if (!sectors[a].adj.includes(b)) sectors[a].adj.push(b);
+        if (!sectors[b].adj.includes(a)) sectors[b].adj.push(a);
+        if (seenLink.has(key)) continue;
+        seenLink.add(key);
+        for (let k = 0; k < 7; k++) {
+          chords.push({
+            a, b, oa: rand(-0.42, 0.42), ob: rand(-0.42, 0.42),
+            pull: rand(0.08, 0.45), thick: k === 0, alpha: rand(0.12, 0.26)
+          });
+        }
+      }
+      // Extra nodes added in-session link back to ASEEM and DOOM.
+      for (let i = SEEDS.length; i < N; i++) {
+        for (const b of [0, 10]) {
+          sectors[i].adj.push(b); sectors[b].adj.push(i);
+          for (let k = 0; k < 5; k++) chords.push({
+            a: i, b, oa: rand(-0.4, 0.4), ob: rand(-0.4, 0.4),
+            pull: rand(0.1, 0.4), thick: k === 0, alpha: rand(0.12, 0.24)
+          });
+        }
+      }
+      // Faint background web for texture only — not counted as links.
+      for (let i = 0; i < N * 4; i++) {
+        const a = Math.floor(Math.random() * N);
+        const b = (a + Math.floor(rand(2, N - 2))) % N;
+        if (b === a) continue;
+        chords.push({
+          a, b, oa: rand(-0.4, 0.4), ob: rand(-0.4, 0.4),
+          pull: rand(0.08, 0.45), thick: false, alpha: rand(0.05, 0.13)
+        });
+      }
+
+      spikes = Array.from({ length: 360 }, (_, i) => ({
+        frac: i / 360,
+        len: rand(16, 150) * (0.38 + 0.62 * Math.abs(Math.sin(i * 0.14))),
+        thick: Math.random() > 0.87 ? 2.0 : Math.random() > 0.58 ? 1.1 : 0.6,
+        phase: rand(0, 6.28), heavy: Math.random() > 0.82
+      }));
+      packets = chords.filter(c => c.thick).map(c => ({ c, t: Math.random(), sp: rand(0.004, 0.01) }));
+
+      if (selected >= N) selected = 0;
+      document.getElementById("m-sec").textContent = N;
+      document.getElementById("idx-cnt").textContent = N;
+      document.getElementById("m-chd").textContent = chords.length;
+      syncUI();
+    }
+
+    function geom() {
+      const { w, h } = cvMeta.stage;
+      if (viewMode === "arc") {
+        return { cx: w * 0.08, cy: h * 0.5, R: Math.min(w * 0.72, h * 0.96) * zoom, w, h };
+      }
+      // Full 360° wheel perfectly centered with breathing room for spikes
+      return { cx: w * 0.5, cy: h * 0.5, R: Math.min(w, h) * 0.345 * zoom, w, h };
+    }
+
+    function drawStage() {
+      const m = cvMeta.stage; if (!m) return;
+      const { ctx } = m;
+      const { cx, cy, R, w, h } = geom();
+      ctx.fillStyle = bgHex();
+      ctx.fillRect(0, 0, w, h);
+
+      const rIn = R * 0.65, rB0 = R * 0.69, rB1 = R * 0.92, rSp = R * 0.945;
+      const N = sectors.length, stepA = (Math.PI * 2) / N;
+      const focus = hovered !== -1 ? hovered : selected;
+
+      // 1. Inner chord web
+      for (let i = 0; i < chords.length; i++) {
+        const ch = chords[i];
+        const a1 = (ch.a + ch.oa) * stepA + rot, a2 = (ch.b + ch.ob) * stepA + rot;
+        const x1 = cx + Math.cos(a1) * rIn, y1 = cy + Math.sin(a1) * rIn;
+        const x2 = cx + Math.cos(a2) * rIn, y2 = cy + Math.sin(a2) * rIn;
+        const cpx = cx + ((x1 + x2) / 2 - cx) * ch.pull;
+        const cpy = cy + ((y1 + y2) / 2 - cy) * ch.pull;
+        const onF = ch.a === focus || ch.b === focus;
+        ctx.strokeStyle = ink(onF ? (ch.thick ? 0.92 : 0.48) : (ch.thick ? 0.34 : ch.alpha * 0.46));
+        ctx.lineWidth = onF ? (ch.thick ? 2.1 : 1) : (ch.thick ? 1.35 : 0.55);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cpx, cpy, x2, y2); ctx.stroke();
+      }
+
+      // 2. Animated ink pulses
+      for (const fp of packets) {
+        if (animating) fp.t = (fp.t + fp.sp) % 1;
+        const ch = fp.c;
+        const a1 = (ch.a + ch.oa) * stepA + rot, a2 = (ch.b + ch.ob) * stepA + rot;
+        const x1 = cx + Math.cos(a1) * rIn, y1 = cy + Math.sin(a1) * rIn;
+        const x2 = cx + Math.cos(a2) * rIn, y2 = cy + Math.sin(a2) * rIn;
+        const cpx = cx + ((x1 + x2) / 2 - cx) * ch.pull, cpy = cy + ((y1 + y2) / 2 - cy) * ch.pull;
+        const t = fp.t, mt = 1 - t;
+        ctx.fillStyle = ink(0.92);
+        ctx.fillRect(mt * mt * x1 + 2 * mt * t * cpx + t * t * x2 - 2, mt * mt * y1 + 2 * mt * t * cpy + t * t * y2 - 2, 4, 4);
+      }
+
+      // 3. Full 360° outer radial seismic spikes
+      const spScale = viewMode === "arc" ? 1.1 * zoom : (R / 280) * 0.58;
+      for (const sp of spikes) {
+        const ang = sp.frac * Math.PI * 2 + rot;
+        const near = Math.floor(sp.frac * N) % N === focus;
+        const wave = animating ? 0.78 + 0.22 * Math.sin(time * 2.2 + sp.phase) : 0.9;
+        const len = sp.len * spScale * wave * (near ? 1.38 : 1);
+        ctx.strokeStyle = ink(near ? 0.95 : (sp.heavy ? 0.74 : 0.34));
+        ctx.lineWidth = near ? sp.thick * 1.45 : sp.thick;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * rSp, cy + Math.sin(ang) * rSp);
+        ctx.lineTo(cx + Math.cos(ang) * (rSp + len), cy + Math.sin(ang) * (rSp + len));
+        ctx.stroke();
+      }
+
+      // 4. Clean ring band
+      ctx.fillStyle = bgHex();
+      ctx.beginPath(); ctx.arc(cx, cy, rB1, 0, Math.PI * 2); ctx.arc(cx, cy, rB0, 0, Math.PI * 2, true); ctx.fill();
+      [rIn, rB0, rB1].forEach((rr, k) => {
+        ctx.strokeStyle = ink(k === 0 ? 0.36 : 0.86);
+        ctx.lineWidth = k === 0 ? 0.6 : 1;
+        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      // 5. Sector ticks, micro-lines & QR blocks around all 360°
+      for (let i = 0; i < N; i++) {
+        const s = sectors[i], a0 = i * stepA + rot - stepA / 2, aMid = i * stepA + rot, isF = i === focus;
+        if (isF) {
+          ctx.fillStyle = ink(0.11);
+          ctx.beginPath(); ctx.arc(cx, cy, rB1, a0, a0 + stepA); ctx.arc(cx, cy, rB0, a0 + stepA, a0, true); ctx.closePath(); ctx.fill();
+        }
+        ctx.strokeStyle = ink(isF ? 0.95 : 0.3);
+        ctx.lineWidth = isF ? 1.3 : 0.55;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a0) * rIn, cy + Math.sin(a0) * rIn);
+        ctx.lineTo(cx + Math.cos(a0) * rB1, cy + Math.sin(a0) * rB1);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy); ctx.rotate(aMid);
+        const bw = rB1 - rB0;
+        if (bw > 18) {
+          ctx.fillStyle = ink(isF ? 1 : 0.72);
+          ctx.font = `${isF ? "700" : "400"} ${Math.max(5.5, Math.min(8.5, bw * 0.16))}px monospace`;
+          ctx.textBaseline = "middle";
+          ctx.fillText(s.code, rB0 + 3.5, -2.5);
+          if (bw > 30) {
+            for (let l = 0; l < 4; l++) {
+              ctx.fillStyle = ink(isF ? 0.78 : 0.38);
+              ctx.fillRect(rB0 + Math.min(25, bw * 0.4), -4.5 + l * 2.8, (s.lines[l] / 14) * Math.max(5, bw * 0.28), 1.3);
+            }
+          }
+          if (bw > 38) {
+            const qx = rB1 - 15;
+            for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+              if (s.qr[y * 6 + x]) {
+                ctx.fillStyle = ink(isF ? 0.92 : 0.54);
+                ctx.fillRect(qx + x * 2.1, -5 + y * 2.1, 1.65, 1.65);
+              }
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      // Smart-flip callout around the full circle
+      const co = document.getElementById("callout"), fs = sectors[focus];
+      const ang = focus * stepA + rot;
+      const dist = rB1 + 26 + (viewMode === "full" ? R * 0.14 : 0);
+      const px = Math.max(12, Math.min(w - 12, cx + Math.cos(ang) * dist));
+      const py = Math.max(10, Math.min(h - 46, cy + Math.sin(ang) * dist));
+      co.classList.toggle("flip", Math.cos(ang) < 0);
+      co.style.left = px + "px"; co.style.top = py + "px";
+      document.getElementById("co-k").textContent = `${fs.code} · ${fs.adj.length} LINKS`;
+      document.getElementById("co-t").textContent = fs.name;
+      document.getElementById("co-f").textContent = fs.formula;
+      co.classList.add("show");
+    }
+
+    function drawMinis() {
+      const mm = cvMeta["cv-matrix"];
+      if (mm) {
+        const { ctx: c, w, h } = mm; c.clearRect(0, 0, w, h);
+        const cols = 20, rows = 7, cw = w / cols, ch = h / rows;
+        for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+          const v = Math.sin(x * 0.65 + selected + (animating ? time : 0)) * Math.cos(y * 0.9 - selected * 0.3);
+          if (v > -0.1) { c.fillStyle = ink(Math.min(0.9, (v + 0.1) * 0.8)); c.fillRect(x * cw + 1, y * ch + 1, cw - 2, ch - 2); }
+        }
+      }
+      const mw = cvMeta["cv-wave"];
+      if (mw) {
+        const { ctx: c, w, h } = mw; c.clearRect(0, 0, w, h);
+        for (let k = 0; k < 2; k++) {
+          c.strokeStyle = ink(k === 0 ? 0.9 : 0.4); c.lineWidth = 1.1; c.beginPath();
+          for (let x = 0; x <= w; x += 2) {
+            const u = x / w, y = h * (k === 0 ? 0.35 : 0.72) + Math.sin(u * 15 + (animating ? time * 2.4 : 0) + selected + k * 2) * h * 0.16 * Math.sin(u * Math.PI);
+            if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+          }
+          c.stroke();
+        }
+      }
+      const mf = cvMeta["cv-field"];
+      if (mf) {
+        const { ctx: c, w, h } = mf; c.clearRect(0, 0, w, h);
+        const bars = 30, bw = w / bars;
+        for (let i = 0; i < bars; i++) {
+          const u = i / bars, twin = Math.exp(-Math.pow((u - 0.28) * 6, 2)) + Math.exp(-Math.pow((u - 0.72) * 6, 2));
+          const bh = Math.min(h - 2, (0.14 + twin * 0.78) * h * (animating ? 0.8 + 0.2 * Math.sin(time * 2.2 + i * 0.4) : 0.9));
+          c.fillStyle = ink(i % 2 === 0 ? 0.85 : 0.4); c.fillRect(i * bw + 0.5, (h - bh) / 2, Math.max(1, bw - 1.5), bh);
+        }
+      }
+    }
+
+    function syncUI() {
+      const s = sectors[selected];
+      document.getElementById("m-act").textContent = s.code;
+      document.getElementById("insp-id").textContent = s.code;
+      document.getElementById("insp-title").textContent = s.name;
+      document.getElementById("insp-desc").textContent = s.desc;
+
+      const ml = document.getElementById("mod-list"); ml.innerHTML = "";
+      sectors.forEach(sec => {
+        const r = document.createElement("div");
+        r.className = `mod-row ${sec.idx === selected ? "active" : ""}`;
+        r.innerHTML = `<span>${sec.code}</span><span>${sec.name}</span><span>${sec.adj.length}</span>`;
+        r.onclick = () => selectSector(sec.idx);
+        ml.appendChild(r);
+      });
+
+      const ch = document.getElementById("insp-chips"); ch.innerHTML = "";
+      s.adj.slice(0, 5).forEach(ni => {
+        const el = document.createElement("span"); el.className = "chip"; el.textContent = sectors[ni].code;
+        el.onclick = () => selectSector(ni); ch.appendChild(el);
+      });
+
+      const bl = document.getElementById("bar-list"); bl.innerHTML = "";
+      [s, ...s.adj.slice(0, 3).map(i => sectors[i])].forEach(t => {
+        const pct = Math.round(t.weight * 100);
+        const r = document.createElement("div"); r.className = "bar-row";
+        r.innerHTML = `<span>${t.code}</span><div class="bar-t"><div class="bar-f" style="width:${pct}%"></div></div><span>${pct}%</span>`;
+        bl.appendChild(r);
+      });
+    }
+
+    function selectSector(i) {
+      selected = i;
+      trot = (viewMode === "arc" ? 0 : -Math.PI / 2) - (i / sectors.length) * Math.PI * 2;
+      syncUI();
+    }
+
+    function hit(mx, my) {
+      const { cx, cy, R } = geom();
+      const dx = mx - cx, dy = my - cy, d = Math.hypot(dx, dy);
+      if (d < R * 0.52 || d > R * 1.18) return -1;
+      const a = (((Math.atan2(dy, dx) - rot) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      return Math.floor((a + Math.PI / sectors.length) / ((Math.PI * 2) / sectors.length)) % sectors.length;
+    }
+
+    function loop() {
+      time += 0.016;
+      rot += (trot - rot) * 0.1;
+      zoom += (tzoom - zoom) * 0.12;
+      drawStage();
+      drawMinis();
+      requestAnimationFrame(loop);
+    }
+
+    // True circular angular spinning around center
+    const stage = document.getElementById("stage");
+    stage.addEventListener("pointerdown", e => {
+      const r = stage.getBoundingClientRect(), { cx, cy } = geom();
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const p = [...pointers.values()];
+        pinchDist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+        moved = true;
+      }
+      dragging = true; if (pointers.size === 1) moved = false;
+      downX = e.clientX; downY = e.clientY;
+      lastAng = Math.atan2(e.clientY - r.top - cy, e.clientX - r.left - cx);
+      stage.classList.add("grabbing");
+    });
+    window.addEventListener("pointermove", e => {
+      const r = stage.getBoundingClientRect(), { cx, cy } = geom();
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const p = [...pointers.values()];
+        const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+        if (pinchDist > 0) tzoom = Math.max(0.65, Math.min(2.2, tzoom * (d / pinchDist)));
+        pinchDist = d;
+        return;
+      }
+      if (dragging) {
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 3) moved = true;
+        const ang = Math.atan2(e.clientY - r.top - cy, e.clientX - r.left - cx);
+        let d = ang - lastAng;
+        if (d > Math.PI) d -= Math.PI * 2;
+        if (d < -Math.PI) d += Math.PI * 2;
+        trot += d;
+        lastAng = ang;
+      } else {
+        hovered = hit(e.clientX - r.left, e.clientY - r.top);
+      }
+    });
+    window.addEventListener("pointercancel", e => { pointers.delete(e.pointerId); });
+    window.addEventListener("pointerup", e => {
+      pointers.delete(e.pointerId);
+      if (dragging && !moved) {
+        const r = stage.getBoundingClientRect(), h = hit(e.clientX - r.left, e.clientY - r.top);
+        if (h !== -1) selectSector(h);
+      }
+      dragging = false; stage.classList.remove("grabbing");
+    });
+    stage.addEventListener("wheel", e => {
+      e.preventDefault(); tzoom = Math.max(0.65, Math.min(2.2, tzoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
+    }, { passive: false });
+
+    document.getElementById("btn-full").onclick = () => {
+      viewMode = "full"; tzoom = 1;
+      document.getElementById("btn-full").classList.add("on");
+      document.getElementById("btn-arc").classList.remove("on");
+      document.getElementById("ctrl-mode").textContent = "FULL";
+    };
+    document.getElementById("btn-arc").onclick = () => {
+      viewMode = "arc"; tzoom = 1;
+      document.getElementById("btn-arc").classList.add("on");
+      document.getElementById("btn-full").classList.remove("on");
+      document.getElementById("ctrl-mode").textContent = "ARC";
+    };
+    document.getElementById("btn-anim").onclick = e => {
+      animating = !animating; e.target.classList.toggle("on", animating);
+      e.target.textContent = animating ? "Play" : "Pause";
+    };
+    document.getElementById("btn-inv").onclick = e => {
+      document.body.classList.toggle("invert"); e.target.classList.toggle("on");
+    };
+    document.getElementById("btn-add").onclick = () => { build(sectors.length - SEEDS.length + 1); selectSector(sectors.length - 1); };
+    document.getElementById("btn-regen").onclick = () => build(0);
+
+    window.addEventListener("resize", resizeAll);
+    resizeAll();
+    build(0);
+    if (!animating) {
+      const b = document.getElementById("btn-anim");
+      b.classList.remove("on"); b.textContent = "Pause";
+    }
+    loop();
+  </script>
+</body>
+</html><button id="fsBtn" aria-label="Fullscreen" style="position:fixed;right:14px;top:14px;z-index:9999;width:38px;height:38px;border-radius:10px;border:1px solid rgba(0,0,0,.25);background:rgba(255,255,255,.7);color:#111;font-size:18px;line-height:1;cursor:pointer">⛶</button>
+<script>document.getElementById('fsBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};</script>
