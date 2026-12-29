@@ -1858,12 +1858,14 @@ setInterval(()=>{const e=document.getElementById('honestNote');if(e&&!e.textCont
 <script>
 (function(){
  let idx=0, down=null;
+ const GROUPS={brain:['PERSONAL','BHMS'],galaxy:['TECH'],dna:['EDITING'],blackhole:['DOOM','ZAHID','ANTIGEM','VENOM','ENTERTAINMENT']};
+ function pool(){const b=document.querySelector('.tab-btn.active');const mode=b?b.dataset.mode:'brain';const g=GROUPS[mode]||[];return window.AE_CYM_CLONE.map((m,i)=>({m,i})).filter(x=>g.includes(x.m.branch));}
  const panel=document.getElementById('memPanel');
- function show(i){idx=(i+window.AE_CYM_CLONE.length)%window.AE_CYM_CLONE.length;const m=window.AE_CYM_CLONE[idx];
+ function show(i){const p=pool();idx=((i%p.length)+p.length)%p.length;const m=p[idx].m;
   document.getElementById('memBranch').textContent=m.branch+' · '+m.tag+' · '+m.code;
   document.getElementById('memName').textContent=m.name;
   document.getElementById('memDesc').textContent=m.description;
-  document.getElementById('memCount').textContent=(idx+1)+' / '+window.AE_CYM_CLONE.length;
+  document.getElementById('memCount').textContent=(idx+1)+' / '+pool().length;
   panel.style.display='block';}
  document.getElementById('memClose').onclick=()=>panel.style.display='none';
  document.getElementById('memPrev').onclick=()=>show(idx-1);
@@ -1871,10 +1873,10 @@ setInterval(()=>{const e=document.getElementById('honestNote');if(e&&!e.textCont
  const c=document.getElementById('scene');
  c.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});
  c.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(d>6)return;
-  const h=Math.abs(Math.floor((e.clientX*7+e.clientY*13)))%window.AE_CYM_CLONE.length;show(h);});
+  const h=Math.abs(Math.floor((e.clientX*7+e.clientY*13)))%pool().length;show(h);});
  const si=document.getElementById('searchInput');
  if(si)si.addEventListener('input',()=>{const q=si.value.trim().toLowerCase();if(q.length<2)return;
-  const i=window.AE_CYM_CLONE.findIndex(m=>(m.name+' '+m.branch+' '+m.description).toLowerCase().includes(q));if(i>=0)show(i);});
+  const i=pool().findIndex(x=>(x.m.name+' '+x.m.branch+' '+x.m.description).toLowerCase().includes(q));if(i>=0)show(i);});
 })();
 </script>
 </body>
