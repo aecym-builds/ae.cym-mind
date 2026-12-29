@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AI Brain — Cortex · Andromeda · Genome · Singularity</title>
+  <link rel="icon" href="data:," />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #01030a;
+      color: #e6f2ff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+    canvas#scene, canvas#overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    canvas#scene { cursor: grab; z-index: 1; }
+    canvas#scene:active { cursor: grabbing; }
+    canvas#overlay { pointer-events: none; z-index: 3; }
+
+    /* Atmospheric sapphire-obsidian cosmic vignette & subtle outer glow */
+    .cosmos-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 64% 58% at 58% 50%, rgba(44, 138, 255, 0.08) 0%, rgba(12, 40, 108, 0.06) 36%, rgba(2, 7, 20, 0.38) 70%, rgba(1, 2, 7, 0.90) 100%);
+    }
+    @media (orientation: portrait) {
+      .cosmos-vignette {
+        background:
+          radial-gradient(ellipse 84% 52% at 50% 48%, rgba(44, 138, 255, 0.08) 0%, rgba(12, 40, 108, 0.06) 36%, rgba(2, 7, 20, 0.38) 72%, rgba(1, 2, 7, 0.90) 100%);
+      }
+    }
+
+    .hud {
+      transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.clean-view .hud {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .pill-btn {
+      background: rgba(8, 17, 36, 0.44);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(152, 208, 255, 0.20);
+      color: rgba(226, 241, 255, 0.90);
+      transition: all 200ms ease;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .pill-btn:hover {
+      background: rgba(28, 76, 148, 0.42);
+      border-color: rgba(172, 224, 255, 0.52);
+      color: #ffffff;
+    }
+    .pill-btn.active {
+      background: rgba(56, 152, 255, 0.28);
+      border-color: rgba(186, 230, 255, 0.78);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(72, 178, 255, 0.36);
+    }
+
+    .tab-btn {
+      position: relative;
+      color: rgba(186, 212, 242, 0.52);
+      transition: color 220ms ease;
+      white-space: nowrap;
+      padding-bottom: 5px;
+      letter-spacing: 0.02em;
+    }
+    .tab-btn:hover { color: rgba(235, 246, 255, 0.92); }
+    .tab-btn.active {
+      color: #f6fbff;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.75);
+    }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: linear-gradient(90deg, rgba(125, 211, 252, 0.15), #e8f6ff, rgba(125, 211, 252, 0.15));
+      box-shadow: 0 0 10px #7dd3fc;
+    }
+
+    .glass-modal {
+      background: rgba(4, 10, 24, 0.90);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid rgba(135, 196, 255, 0.24);
+      box-shadow: 0 24px 68px rgba(0, 0, 0, 0.82);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .touch-scroll { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+    .drop-active {
+      border-color: #7dd3fc !important;
+      background: rgba(56, 189, 248, 0.14) !important;
+    }
+
+    /* Editorial hairline stats floating directly in space (no bulky box) */
+    .editorial-shadow {
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9), 0 0 18px rgba(56, 168, 255, 0.28);
+    }
+    .source-row {
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .source-row:hover { opacity: 1; }
+
+    /* Mobile landscape tight padding so everything breathes */
+    .hud-tl { top: max(12px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); }
+    .hud-tr { top: max(12px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
+    .hud-bl { bottom: max(12px, env(safe-area-inset-bottom)); left: max(16px, env(safe-area-inset-left)); }
+    .hud-br { bottom: max(12px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); }
+
+    @media (min-width: 900px) and (min-height: 540px) {
+      .hud-tl { top: 24px; left: 30px; }
+      .hud-tr { top: 24px; right: 30px; }
+      .hud-bl { bottom: 24px; left: 30px; }
+      .hud-br { bottom: 24px; right: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="cosmos-vignette"></div>
+  <canvas id="overlay"></canvas>
+
+  <!-- Restore UI button when in Clean mode -->
+  <button id="showHudBtn" class="fixed top-3 right-3 z-30 pill-btn rounded-md px-3 py-1.5 text-[11px] font-medium hidden">
+    Show UI
+  </button>
+
+  <!-- TOP LEFT: Floating thin editorial title & source counts (no box!) -->
+  <aside class="hud hud-tl fixed z-20 pointer-events-auto max-w-[180px] sm:max-w-[205px]">
+    <h1 class="text-[15px] sm:text-lg font-light tracking-[0.04em] text-white/95 editorial-shadow">
+      AI Brain
+    </h1>
+
+    <div id="legendList" class="mt-2 sm:mt-3 space-y-[3px] sm:space-y-1.5 text-[10px] sm:text-[11px] font-light tracking-[0.03em] editorial-shadow">
+      <!-- Populated dynamically with honest 0 or real parsed counts -->
+    </div>
+
+    <div class="mt-2 sm:mt-3 pt-1.5 sm:pt-2 border-t border-sky-200/15 space-y-[2px] text-[9.5px] sm:text-[10.5px] font-light text-sky-100/60 leading-snug editorial-shadow">
+      <div><span id="statChats" class="font-mono text-sky-100/90 tabular-nums">0</span> chats · <span id="statPrompts" class="font-mono text-sky-100/90 tabular-nums">0</span> prompts</div>
+      <div><span id="statMessages" class="font-mono text-sky-100/90 tabular-nums">0</span> dots · <span id="statFiles" class="font-mono text-sky-100/90 tabular-nums">0</span> files · <span id="statSkills" class="font-mono text-sky-100/90 tabular-nums">0</span> skills</div>
+      <div id="honestNote" class="pt-0.5 text-[9px] sm:text-[10px] text-sky-200/45 leading-tight">
+        Preview · 0 imports loaded
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOP RIGHT: Compact razor-thin action pills -->
+  <nav class="hud hud-tr fixed z-20 flex flex-wrap justify-end items-center gap-1 sm:gap-1.5 pointer-events-auto max-w-[56vw] sm:max-w-none">
+    <button id="growBtn" class="pill-btn rounded px-2 py-1 text-[10px] sm:text-[11px] font-light tracking-wide">Watch it grow</button>
+    <button id="splitBtn" class="pill-btn rounded px-2 py-1 text-[10px] sm:text-[11px] font-light tracking-wide">Split apart</button>
+    <button id="reelBtn" class="pill-btn rounded px-2 py-1 text-[10px] sm:text-[11px] font-light tracking-wide">Reel</button>
+    <button id="cleanBtn" class="pill-btn rounded px-2 py-1 text-[10px] sm:text-[11px] font-light tracking-wide">Clean</button>
+    <button id="importBtn" class="pill-btn rounded px-2 py-1 text-[10px] sm:text-[11px] font-medium border-sky-300/45 text-sky-50">Import</button>
+  </nav>
+
+  <!-- BOTTOM LEFT: Minimal underline mode tabs -->
+  <footer class="hud hud-bl fixed z-20 pointer-events-auto max-w-[66vw] sm:max-w-none">
+    <div class="flex items-center gap-3 sm:gap-5 text-[10.5px] sm:text-xs font-light overflow-x-auto no-scrollbar editorial-shadow" role="tablist">
+      <button data-mode="brain" class="tab-btn active">Cortex</button>
+      <button data-mode="galaxy" class="tab-btn">Andromeda</button>
+      <button data-mode="dna" class="tab-btn">Genome</button>
+      <button data-mode="blackhole" class="tab-btn">Singularity</button>
+    </div>
+  </footer>
+
+  <!-- BOTTOM RIGHT: Ask the brain search pill (landscape + desktop; compact on portrait) -->
+  <div class="hud hud-br fixed z-20 pointer-events-auto">
+    <div class="pill-btn rounded px-2 py-1 flex items-center gap-1.5 w-[116px] sm:w-44 focus-within:w-[165px] sm:focus-within:w-56 focus-within:border-sky-300/65 transition-all">
+      <input id="searchInput" type="text" placeholder="Ask the brain" class="w-full bg-transparent outline-none text-[10px] sm:text-[11px] font-light text-white placeholder-sky-200/45" />
+      <button id="clearSearchBtn" class="hidden text-[10px] text-sky-200/70 hover:text-white">✕</button>
+    </div>
+  </div>
+
+  <!-- Cluster / Topic Inspector Sheet -->
+  <aside id="inspector" class="hud fixed z-30 right-0 bottom-0 sm:top-16 sm:right-6 sm:bottom-auto w-full sm:w-80 max-h-[62vh] sm:max-h-[calc(100vh-7rem)] hidden pointer-events-auto p-2 sm:p-0">
+    <div class="glass-modal rounded-2xl overflow-hidden flex flex-col max-h-full">
+      <div class="px-4 py-2.5 border-b border-sky-200/12 flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-widest text-sky-300/80">Topic Cluster</div>
+          <h2 id="inspTitle" class="text-sm font-medium text-white mt-0.5 truncate">—</h2>
+        </div>
+        <button id="closeInspectorBtn" class="w-7 h-7 rounded-lg hover:bg-sky-400/15 text-sky-200/70 hover:text-white flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto touch-scroll space-y-3 text-xs">
+        <div id="inspStats" class="grid grid-cols-3 gap-2"></div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-sky-200/50 mb-1">Sources</div>
+          <div id="inspSources" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="inspKeywordsWrap">
+          <div class="text-[10px] uppercase tracking-wider text-sky-200/50 mb-1">Keywords</div>
+          <div id="inspKeywords" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="inspConvsWrap">
+          <div class="text-[10px] uppercase tracking-wider text-sky-200/50 mb-1">Conversations</div>
+          <ul id="inspConvs" class="space-y-1 text-sky-100/85"></ul>
+        </div>
+        <div id="inspFilesWrap" class="hidden">
+          <div class="text-[10px] uppercase tracking-wider text-sky-200/50 mb-1">Files Mentioned</div>
+          <div id="inspFiles" class="flex flex-wrap gap-1"></div>
+        </div>
+        <div id="inspSkillsWrap" class="hidden">
+          <div class="text-[10px] uppercase tracking-wider text-sky-200/50 mb-1">Skills Mentioned</div>
+          <div id="inspSkills" class="flex flex-wrap gap-1"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Import Modal (100% local parse) -->
+  <div id="importModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-[#01040c]/82 backdrop-blur-sm">
+    <div class="glass-modal rounded-2xl sm:rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 sm:px-5 py-3 sm:py-4 border-b border-sky-200/12 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-medium text-white">Import Exported Chat History</h2>
+          <p class="text-[11px] text-sky-200/55 mt-0.5">Parsed 100% locally in your browser · Real counts only, zero fake numbers.</p>
+        </div>
+        <button id="closeImportBtn" class="w-8 h-8 rounded-xl hover:bg-sky-400/15 text-sky-200/70 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto touch-scroll space-y-4">
+        <div id="dropZone" class="border border-dashed border-sky-300/35 rounded-2xl p-5 text-center transition cursor-pointer hover:border-sky-300/70 hover:bg-sky-400/5">
+          <div class="text-xs sm:text-sm font-medium text-white">Drop exported chat files or .zip archives here</div>
+          <p class="text-[11px] text-sky-200/55 mt-1">
+            Supports <span class="font-mono text-sky-200/90">.json</span>, <span class="font-mono text-sky-200/90">.jsonl</span>, <span class="font-mono text-sky-200/90">.zip</span>, <span class="font-mono text-sky-200/90">.md</span>, <span class="font-mono text-sky-200/90">.txt</span>
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2 mt-3.5">
+            <label class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/45 text-white cursor-pointer transition">
+              Choose Files
+              <input id="fileInput" type="file" multiple accept=".json,.jsonl,.zip,.md,.txt" class="hidden" />
+            </label>
+            <label class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/15 text-sky-100 cursor-pointer transition">
+              Choose Folder
+              <input id="folderInput" type="file" webkitdirectory directory multiple class="hidden" />
+            </label>
+            <button id="clearDataBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 transition hidden">
+              Clear All
+            </button>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-medium text-sky-100/80 mb-2">Expected Export Sources</div>
+          <div id="exportChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+        <div id="parseLogWrap" class="hidden">
+          <div class="text-xs font-medium text-sky-100/80 mb-1.5">Parse Log</div>
+          <div id="parseLog" class="rounded-xl bg-black/55 border border-sky-200/10 p-3 font-mono text-[11px] text-sky-100/75 max-h-36 overflow-y-auto space-y-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // PALETTE & CONSTANTS — 46,000 GPU-morphed dots, glacial sapphire/cyan/white
+    // =========================================================================
+    const SOURCES = {
+      claude:      { label: "Claude",      dot: "#e6f4ff", color: [0.84, 0.94, 1.00], expected: "Claude conversations.json or export .zip" },
+      codex:       { label: "Codex",       dot: "#60a5fa", color: [0.32, 0.65, 1.00], expected: "Codex / ChatGPT conversations.json or .jsonl" },
+      antigravity: { label: "Antigravity", dot: "#22d3ee", color: [0.14, 0.84, 1.00], expected: "transcript.jsonl / transcript_full.jsonl" },
+      gemini:      { label: "Gemini",      dot: "#818cf8", color: [0.48, 0.56, 1.00], expected: "Google Takeout MyActivity.json" },
+      other:       { label: "Other",       dot: "#93c5fd", color: [0.54, 0.76, 1.00], expected: "Generic .json, .jsonl, .md, or .txt" }
+    };
+
+    const PREVIEW_NODE_COUNT = 46000;
+    const MAX_GPU_POINTS = 60000;
+    const FILAMENT_COUNT = 1900;
+    const NEBULA_COUNT = 48;
+    const STAR_COUNT = 1800;
+    const DNA_RAY_COUNT = 22;
+    const MORPH_DURATION = 1.5; // exact 1.5s ease transition requested
+    const IDLE_RESUME_SEC = 3.0; // resume cinematic orbit after 3s idle
+    const MODES = ["brain", "galaxy", "dna", "blackhole"];
+
+    const STOPWORDS = new Set([
+      "the","and","for","that","this","with","from","your","have","will","what","when","where","which","their","there",
+      "about","would","could","should","into","more","some","than","then","them","these","those","just","like","make",
+      "also","been","were","they","does","did","can","use","using","used","how","why","who","all","any","are","but","not",
+      "out","get","got","has","had","its","may","new","now","one","our","see","two","was","way","you","let","help","please",
+      "want","need","tell","show","give","find","look","here","file","code","data","json","chat","user","assistant","model",
+      "human","system","message","prompt","response","conversation","very","much","good","best","work","time","know","think",
+      "going","thing","things","something","anything","really","sure","yes","no","ok","okay","thanks","thank","hello","hi",
+      "hey","write","build","create","update","check","run","fix","add","set","try","put","own","off","over","under","after",
+      "before","while","each","both","only","same","other","such","even","back","still","take","made","many","most","well"
+    ]);
+    const FILE_EXT_REGEX = /(?:^|[\s"'`(\[{,/\\])([a-zA-Z0-9_.\-/\\]{1,120}\.(?:js|mjs|cjs|ts|tsx|jsx|py|html|htm|css|scss|json|jsonl|md|mdx|txt|csv|tsv|sql|xml|yaml|yml|toml|ini|env|sh|bash|zsh|ps1|go|rs|java|kt|swift|rb|php|c|cpp|h|hpp|cs|r|ipynb|pdf|doc|docx|xls|xlsx|ppt|pptx|png|jpg|jpeg|gif|svg|webp|mp3|mp4|wav|zip|tar|gz))\b/gi;
+    const SKILL_REGEX = /(?:SKILL\.md|lookup_skills?|\/(goal|plan|grill-me|teamwork|learn|browser|swarm)\b|(?:skill|skills)[/"':\s_-]+([a-zA-Z][a-zA-Z0-9_-]{2,36}))/gi;
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      mode: "brain",
+      fromMode: "brain",
+      morphT: 1.0,
+      morphing: false,
+      usingSnap: false,
+      cinemaReel: false,
+      reelTimer: 0,
+      growProgress: 1.0,
+      growing: false,
+      splitAmount: 0.0,
+      splitTarget: 0.0,
+      searchQuery: "",
+      idleTime: IDLE_RESUME_SEC + 1, // starts in auto cinematic orbit
+      loadedFiles: [],
+      parseLogs: [],
+      conversations: [],
+      messages: [],
+      clusters: [],
+      uniqueFiles: new Set(),
+      uniqueSkills: new Set(),
+      sourceCounts: { claude: 0, codex: 0, antigravity: 0, gemini: 0, other: 0 },
+      sourceChats:  { claude: 0, codex: 0, antigravity: 0, gemini: 0, other: 0 },
+      sourceVisible: { claude: true, codex: true, antigravity: true, gemini: true, other: true },
+      stats: { chats: 0, messages: 0, prompts: 0, files: 0, skills: 0 },
+      selectedClusterId: null,
+      hasRealData: false
+    };
+
+    const cam = {
+      yaw: 1.48,        // Clean side-profile hero shot of Cortex
+      pitch: 0.09,
+      targetYaw: 1.48,
+      targetPitch: 0.09,
+      dist: 5.5,
+      targetDist: 5.5,
+      baseDist: 5.5,
+      minDist: 2.0,
+      maxDist: 16.0,
+      fov: 44 * Math.PI / 180
+    };
+
+    // DOM references
+    const sceneCanvas = document.getElementById("scene");
+    const overlayCanvas = document.getElementById("overlay");
+    const octx = overlayCanvas.getContext("2d");
+    const legendList = document.getElementById("legendList");
+    const statChats = document.getElementById("statChats");
+    const statMessages = document.getElementById("statMessages");
+    const statPrompts = document.getElementById("statPrompts");
+    const statFiles = document.getElementById("statFiles");
+    const statSkills = document.getElementById("statSkills");
+    const honestNote = document.getElementById("honestNote");
+    const growBtn = document.getElementById("growBtn");
+    const splitBtn = document.getElementById("splitBtn");
+    const reelBtn = document.getElementById("reelBtn");
+    const cleanBtn = document.getElementById("cleanBtn");
+    const showHudBtn = document.getElementById("showHudBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importModal = document.getElementById("importModal");
+    const closeImportBtn = document.getElementById("closeImportBtn");
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const folderInput = document.getElementById("folderInput");
+    const clearDataBtn = document.getElementById("clearDataBtn");
+    const exportChecklist = document.getElementById("exportChecklist");
+    const parseLogWrap = document.getElementById("parseLogWrap");
+    const parseLog = document.getElementById("parseLog");
+    const inspector = document.getElementById("inspector");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function lerp3(a, b, t) {
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    // =========================================================================
+    // 4 SCULPTED FORMATIONS (with dense white-hot cortex core!)
+    // =========================================================================
+    function computeCortexPos(u, v, r, sideSign, rng) {
+      // Wispy streaming nerve/stardust tail sweeping out behind brainstem
+      if (r > 0.942) {
+        const t = rng();
+        const spread = 0.04 + t * 0.24;
+        return [
+          (rng() - 0.5) * spread * 1.2,
+          -1.06 - Math.sin(t * 2.1) * 0.20 + (rng() - 0.5) * spread,
+          -0.44 - t * 2.35 + (rng() - 0.5) * spread * 0.7
+        ];
+      }
+      // Subtle ambient drifting stardust mist surrounding cortex
+      if (r > 0.902) {
+        const ang = rng() * Math.PI * 2;
+        const rad = 1.38 + rng() * 1.7;
+        return [
+          Math.cos(ang) * rad * 0.85,
+          (rng() - 0.52) * 1.9,
+          Math.sin(ang) * rad - 0.42
+        ];
+      }
+      // Brainstem dropping cleanly downward
+      if (r > 0.865) {
+        const t = rng();
+        const ang = rng() * Math.PI * 2;
+        const rad = (0.14 - t * 0.028) * (0.35 + 0.65 * rng());
+        return [
+          Math.cos(ang) * rad,
+          -0.78 - t * 1.06,
+          -0.30 - t * 0.14 + Math.sin(ang) * rad
+        ];
+      }
+      // Striated Cerebellum lobes tucked neatly at rear underside
+      if (r > 0.785) {
+        const theta = rng() * Math.PI * 2;
+        const phi = Math.acos(2 * rng() - 1);
+        const folia = 1.0 + 0.095 * Math.sin(phi * 30.0);
+        const rad = 0.44 * (0.55 + 0.45 * rng()) * folia;
+        return [
+          sideSign * 0.36 + Math.sin(phi) * Math.cos(theta) * rad * 0.90,
+          -0.67 + Math.cos(phi) * rad * 0.66,
+          -0.74 + Math.sin(phi) * Math.sin(theta) * rad * 0.84
+        ];
+      }
+      // Dense white-hot glowing INNER CORTEX CORE (gives true volumetric movie look!)
+      if (r < 0.24) {
+        const theta = rng() * Math.PI * 2;
+        const phi = Math.acos(2 * rng() - 1);
+        const rad = Math.pow(rng(), 0.72) * 0.82;
+        return [
+          sideSign * (0.04 + Math.abs(Math.sin(phi) * Math.cos(theta)) * rad * 0.62),
+          0.26 + Math.cos(phi) * rad * 0.62,
+          0.08 + Math.sin(phi) * Math.sin(theta) * rad * 1.02
+        ];
+      }
+
+      // Outer sculpted Cerebrum with crisp deep gyri & sulci cortical folds
+      const theta = u * Math.PI * 2;
+      const phi = Math.acos(2 * v - 1);
+      const sx = Math.sin(phi) * Math.cos(theta);
+      const sy = Math.cos(phi);
+      const sz = Math.sin(phi) * Math.sin(theta);
+
+      const g1 = Math.sin(sx * 12.2 + sy * 9.8 + sz * 7.4);
+      const g2 = Math.cos(sy * 14.8 - sz * 11.4 + sx * 6.6);
+      const g3 = Math.sin(sz * 18.0 + sx * 8.4 - sy * 5.8);
+      const fold = 1.0 + 0.088 * g1 + 0.062 * g2 + 0.036 * g3;
+
+      const rr = (r - 0.24) / (0.785 - 0.24);
+      const shell = 0.68 + 0.32 * Math.pow(rr, 0.28);
+
+      let x = Math.abs(sx) * 0.96 * shell * fold;
+      let y = sy * 1.04 * shell * fold;
+      let z = sz * 1.48 * shell * fold;
+
+      const temporal = Math.exp(-Math.pow((z - 0.14) / 0.58, 2)) * Math.max(0, -y);
+      x += temporal * 0.22 * shell;
+      y -= temporal * 0.16 * shell;
+      if (z > 0.2) x *= (1.0 - 0.18 * (z / 1.55));
+      if (y < -0.45) y = -0.45 + (y + 0.45) * 0.32;
+
+      const fissure = 0.055 + 0.095 * Math.max(0, y + 0.2);
+      return [sideSign * (x + fissure), y + 0.22, z];
+    }
+
+    function computeAndromedaPos(idx, total, rng) {
+      const arms = 2;
+      const roll = rng();
+      if (roll < 0.24) {
+        // Dense blazing white-hot galactic nucleus
+        const rad = Math.pow(rng(), 2.3) * 0.96;
+        const theta = rng() * Math.PI * 2;
+        const phi = Math.acos(2 * rng() - 1);
+        return [
+          Math.sin(phi) * Math.cos(theta) * rad * 1.25,
+          Math.cos(phi) * rad * 0.28,
+          Math.sin(phi) * Math.sin(theta) * rad * 1.12
+        ];
+      }
+      if (roll > 0.92) {
+        const ang = rng() * Math.PI * 2;
+        const rad = 1.65 + rng() * 2.85;
+        return [Math.cos(ang) * rad, (rng() - 0.5) * 0.68, Math.sin(ang) * rad];
+      }
+      const arm = idx % arms;
+      const u = Math.pow(rng(), 0.72);
+      const rad = 0.32 + u * 3.15;
+      const twist = rad * 1.62;
+      const isSpine = rng() < 0.58;
+      const spread = isSpine ? (0.05 + u * 0.14) : (0.18 + u * 0.62);
+      const theta = (arm / arms) * Math.PI * 2 + twist + (rng() - 0.5) * spread * 2.05;
+      const yThick = (isSpine ? 0.048 : 0.18) * (1 - u * 0.35) * (rng() - 0.5) * 2;
+      return [Math.cos(theta) * rad, yThick, Math.sin(theta) * rad];
+    }
+
+    function computeGenomePos(idx, total, rng) {
+      const t = (idx / Math.max(1, total - 1)) * 0.96 + (rng() - 0.5) * 0.035;
+      const span = 6.2;
+      const axis = (t - 0.5) * span;
+      const turns = 2.65;
+      const angle = t * Math.PI * 2 * turns;
+      const radius = 1.10;
+
+      const kind = rng();
+      let lx, ly, lz;
+      if (kind < 0.26) {
+        const rungIdx = Math.round(t * 34);
+        const rt = rungIdx / 34;
+        const rAng = rt * Math.PI * 2 * turns;
+        const ra = (rt - 0.5) * span;
+        const mix = (rng() * 2 - 1);
+        lx = ra + (rng() - 0.5) * 0.025;
+        ly = Math.cos(rAng) * radius * mix + (rng() - 0.5) * 0.025;
+        lz = Math.sin(rAng) * radius * mix + (rng() - 0.5) * 0.025;
+      } else {
+        const strand = kind < 0.63 ? 0 : Math.PI;
+        const ribbonW = 0.075 + Math.pow(rng(), 0.72) * 0.26;
+        const sAng = rng() * Math.PI * 2;
+        const rr = radius + Math.cos(sAng) * ribbonW * 0.82;
+        lx = axis + (rng() - 0.5) * 0.12;
+        ly = Math.cos(angle + strand) * rr;
+        lz = Math.sin(angle + strand) * rr + Math.sin(sAng) * ribbonW * 0.42;
+      }
+      const tilt = 0.24;
+      return [
+        lx * Math.cos(tilt) - ly * Math.sin(tilt),
+        lx * Math.sin(tilt) + ly * Math.cos(tilt),
+        lz
+      ];
+    }
+
+    function computeSingularityPos(rng) {
+      const horizonR = 0.78;
+      const roll = rng();
+      if (roll < 0.58) {
+        const band = Math.floor(rng() * 16) / 16;
+        const rad = horizonR * 1.16 + Math.pow(band * 0.86 + rng() * 0.14, 1.12) * 2.6;
+        const theta = rng() * Math.PI * 2;
+        const h = (0.015 + (rad - horizonR) * 0.022) * (rng() - 0.5) * 2;
+        return [Math.cos(theta) * rad, h, Math.sin(theta) * rad];
+      } else if (roll < 0.90) {
+        const theta = rng() * Math.PI;
+        const rad = horizonR * (1.03 + Math.pow(rng(), 1.85) * 0.76);
+        const depth = (rng() - 0.5) * 0.22;
+        const sign = rng() < 0.85 ? 1 : -1;
+        return [Math.cos(theta) * rad, sign * Math.sin(theta) * rad * 0.92, depth];
+      } else {
+        const theta = rng() * Math.PI * 2;
+        const rad = horizonR * (1.005 + rng() * 0.095);
+        return [Math.cos(theta) * rad, Math.sin(theta) * rad * 0.98, (rng() - 0.5) * 0.07];
+      }
+    }
+
+    // =========================================================================
+    // HONEST FILE / SKILL EXTRACTION & MULTI-FORMAT PARSERS
+    // =========================================================================
+    function extractFileMentions(text, targetSet) {
+      if (!text || typeof text !== "string") return [];
+      const found = [];
+      FILE_EXT_REGEX.lastIndex = 0;
+      let m, guard = 0;
+      while ((m = FILE_EXT_REGEX.exec(text)) !== null && guard < 120) {
+        guard++;
+        let token = m[1].trim().replace(/^['"`(\[{]+|['"`)\]},;:]+$/g, "");
+        if (!token || token.length < 3 || token.length > 96) continue;
+        if (/^https?:\/\//i.test(token) || /^www\./i.test(token) || /^\d+\.\d+$/.test(token)) continue;
+        if (/\.(com|org|net|io|dev|ai|co|edu|gov)$/i.test(token)) continue;
+        targetSet.add(token);
+        found.push(token);
+      }
+      return found;
+    }
+
+    function extractSkillMentions(text, targetSet) {
+      if (!text || typeof text !== "string") return [];
+      const found = [];
+      SKILL_REGEX.lastIndex = 0;
+      let m, guard = 0;
+      while ((m = SKILL_REGEX.exec(text)) !== null && guard < 40) {
+        guard++;
+        let s = m[0] === "SKILL.md" ? "SKILL.md" : (m[1] ? "/" + m[1].toLowerCase() : (m[2] ? m[2].toLowerCase() : "lookup_skill"));
+        if (s && s.length >= 2 && s.length <= 40) { targetSet.add(s); found.push(s); }
+      }
+      return found;
+    }
+
+    function normalizeText(content) {
+      if (!content) return "";
+      if (typeof content === "string") return content;
+      if (Array.isArray(content)) return content.map(p => typeof p === "string" ? p : (p && (p.text || p.content || p.value) || "")).filter(Boolean).join("\n");
+      if (typeof content === "object") return Array.isArray(content.parts) ? normalizeText(content.parts) : (content.text || content.content || content.message || "");
+      return String(content);
+    }
+
+    async function extractZipEntries(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      const bytes = new Uint8Array(arrayBuffer);
+      const entries = [];
+      let eocdOffset = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+      }
+      if (eocdOffset === -1) throw new Error("Invalid ZIP archive");
+      const cdCount = view.getUint16(eocdOffset + 10, true);
+      let cdOffset = view.getUint32(eocdOffset + 16, true);
+      const dec = new TextDecoder("utf-8");
+      for (let i = 0; i < cdCount; i++) {
+        if (cdOffset + 46 > bytes.length || view.getUint32(cdOffset, true) !== 0x02014b50) break;
+        const method = view.getUint16(cdOffset + 10, true);
+        const compSize = view.getUint32(cdOffset + 20, true);
+        const nameLen = view.getUint16(cdOffset + 28, true);
+        const extraLen = view.getUint16(cdOffset + 30, true);
+        const commentLen = view.getUint16(cdOffset + 32, true);
+        const localOffset = view.getUint32(cdOffset + 42, true);
+        const name = dec.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+        cdOffset += 46 + nameLen + extraLen + commentLen;
+        if (!/\.(json|jsonl|md|txt)$/i.test(name) || name.endsWith("/")) continue;
+        if (localOffset + 30 > bytes.length || view.getUint32(localOffset, true) !== 0x04034b50) continue;
+        const lNameLen = view.getUint16(localOffset + 26, true);
+        const lExtraLen = view.getUint16(localOffset + 28, true);
+        const slice = bytes.subarray(localOffset + 30 + lNameLen + lExtraLen, localOffset + 30 + lNameLen + lExtraLen + compSize);
+        if (method === 0) entries.push({ name, text: dec.decode(slice) });
+        else if (method === 8 && typeof DecompressionStream !== "undefined") {
+          try {
+            const ds = new DecompressionStream("deflate-raw");
+            const w = ds.writable.getWriter(); w.write(slice); w.close();
+            entries.push({ name, text: await new Response(ds.readable).text() });
+          } catch (err) { state.parseLogs.push(`Skipped ${name}: ${err.message}`); }
+        }
+      }
+      return entries;
+    }
+
+    function parseChatExportText(fileName, text) {
+      const lower = fileName.toLowerCase();
+      const convs = [], msgs = [];
+      const filesFound = new Set(), skillsFound = new Set();
+
+      const addMsg = (convObj, role, body, src, ts) => {
+        const clean = (body || "").trim();
+        if (!clean && !convObj._hasAtt) return;
+        const isPrompt = /^(user|human|prompt|me)$/i.test(role);
+        const mf = extractFileMentions(clean, filesFound);
+        const ms = extractSkillMentions(clean, skillsFound);
+        convObj.messageCount++;
+        if (isPrompt) convObj.promptCount++;
+        mf.forEach(f => convObj.files.add(f));
+        ms.forEach(s => convObj.skills.add(s));
+        msgs.push({ source: src, role: isPrompt ? "user" : "assistant", isPrompt, convId: convObj.id, convTitle: convObj.title, text: clean.slice(0, 600), files: mf, skills: ms, ts: ts || null });
+      };
+
+      if (lower.endsWith(".jsonl")) {
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        const map = new Map();
+        const src = (lower.includes("transcript") || lower.includes("antigravity") || text.includes("lookup_skill")) ? "antigravity" : (lower.includes("codex") ? "codex" : "other");
+        for (const line of lines) {
+          let obj; try { obj = JSON.parse(line); } catch { continue; }
+          const key = obj.conversation_id || obj.conversationId || obj.session_id || fileName;
+          if (!map.has(key)) {
+            const c = { id: `${src}:${key}:${Math.random().toString(36).slice(2, 6)}`, source: src, title: obj.title || obj.conversation_title || fileName.replace(/\.(jsonl|json)$/i, ""), messageCount: 0, promptCount: 0, files: new Set(), skills: new Set(), sampleText: "" };
+            map.set(key, c); convs.push(c);
+          }
+          const conv = map.get(key);
+          const role = obj.role || obj.sender || obj.author || (obj.type === "user" ? "user" : "assistant");
+          const body = normalizeText(obj.content || obj.text || obj.message || obj.output || "");
+          if (obj.skill_name) { skillsFound.add(String(obj.skill_name)); conv.skills.add(String(obj.skill_name)); }
+          if (Array.isArray(obj.tool_calls)) {
+            for (const tc of obj.tool_calls) {
+              const args = typeof tc.arguments === "string" ? tc.arguments : JSON.stringify(tc.arguments || tc.args || {});
+              extractFileMentions(args, filesFound).forEach(f => conv.files.add(f));
+              if (tc.name && /skill/i.test(tc.name)) { skillsFound.add(tc.name); conv.skills.add(tc.name); }
+              extractSkillMentions(args, skillsFound).forEach(s => conv.skills.add(s));
+            }
+          }
+          if (!conv.sampleText && body.length > 10) conv.sampleText = body.slice(0, 260);
+          addMsg(conv, String(role), body, src, obj.timestamp || obj.created_at);
+        }
+        return { source: src, convs, msgs, filesFound, skillsFound };
+      }
+
+      if (lower.endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
+        let data; try { data = JSON.parse(text); } catch { return { source: "other", convs, msgs, filesFound, skillsFound, error: "Invalid JSON" }; }
+        if (Array.isArray(data) && data.some(x => x && x.mapping)) {
+          for (const item of data) {
+            if (!item || !item.mapping) continue;
+            const conv = { id: `codex:${item.id || Math.random().toString(36).slice(2, 7)}`, source: "codex", title: (item.title || "Untitled Chat").trim(), messageCount: 0, promptCount: 0, files: new Set(), skills: new Set(), sampleText: "" };
+            for (const node of Object.values(item.mapping)) {
+              const m = node && node.message; if (!m) continue;
+              const role = (m.author && m.author.role) || "";
+              const body = normalizeText(m.content);
+              if (role === "system" && !body.length) continue;
+              if (m.metadata && Array.isArray(m.metadata.attachments)) {
+                for (const att of m.metadata.attachments) if (att && att.name) { filesFound.add(att.name); conv.files.add(att.name); conv._hasAtt = true; }
+              }
+              if (body.length > 0) { if (!conv.sampleText && role === "user") conv.sampleText = body.slice(0, 260); addMsg(conv, role, body, "codex", m.create_time); }
+            }
+            if (conv.messageCount > 0) convs.push(conv);
+          }
+          return { source: "codex", convs, msgs, filesFound, skillsFound };
+        }
+        if (Array.isArray(data) && data.some(x => x && Array.isArray(x.chat_messages))) {
+          for (const item of data) {
+            if (!item || !Array.isArray(item.chat_messages)) continue;
+            const conv = { id: `claude:${item.uuid || item.id || Math.random().toString(36).slice(2, 7)}`, source: "claude", title: (item.name || item.title || "Untitled Claude Chat").trim(), messageCount: 0, promptCount: 0, files: new Set(), skills: new Set(), sampleText: "" };
+            for (const m of item.chat_messages) {
+              if (!m) continue;
+              const body = normalizeText(m.text || m.content);
+              for (const att of (m.attachments || [])) { const fn = att && (att.file_name || att.name); if (fn) { filesFound.add(fn); conv.files.add(fn); conv._hasAtt = true; } }
+              for (const f of (m.files || [])) { const fn = f && (f.file_name || f.name); if (fn) { filesFound.add(fn); conv.files.add(fn); conv._hasAtt = true; } }
+              if (!conv.sampleText && m.sender === "human" && body.length > 0) conv.sampleText = body.slice(0, 260);
+              addMsg(conv, m.sender || m.role || "assistant", body, "claude", m.created_at);
+            }
+            if (conv.messageCount > 0) convs.push(conv);
+          }
+          return { source: "claude", convs, msgs, filesFound, skillsFound };
+        }
+        if (Array.isArray(data) && data.some(x => x && (x.header === "Gemini Apps" || x.header === "Bard"))) {
+          for (let i = 0; i < data.length; i++) {
+            const item = data[i]; const tr = ((item && item.title) || "").replace(/^Prompted\s+/i, "").trim();
+            if (!tr) continue;
+            const conv = { id: `gemini:${i}`, source: "gemini", title: tr.slice(0, 64), messageCount: 0, promptCount: 0, files: new Set(), skills: new Set(), sampleText: tr.slice(0, 260) };
+            addMsg(conv, "user", tr, "gemini", item.time);
+            for (const h of (item.safeHtmlItem || [])) {
+              const s = String(h.html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+              if (s) addMsg(conv, "assistant", s, "gemini", item.time);
+            }
+            convs.push(conv);
+          }
+          return { source: "gemini", convs, msgs, filesFound, skillsFound };
+        }
+        const arr = Array.isArray(data) ? data : (Array.isArray(data.conversations) ? data.conversations : (Array.isArray(data.messages) ? [data] : []));
+        for (let i = 0; i < arr.length; i++) {
+          const item = arr[i]; if (!item || typeof item !== "object") continue;
+          const mList = Array.isArray(item.messages) ? item.messages : (item.role && (item.content || item.text) ? [item] : null);
+          if (!mList) continue;
+          const conv = { id: `other:${fileName}:${i}`, source: "other", title: (item.title || item.name || fileName).trim(), messageCount: 0, promptCount: 0, files: new Set(), skills: new Set(), sampleText: "" };
+          for (const m of mList) { const b = normalizeText(m.content || m.text || m.message); if (!conv.sampleText && b.length > 5) conv.sampleText = b.slice(0, 260); addMsg(conv, m.role || m.sender || "user", b, "other", m.timestamp); }
+          if (conv.messageCount > 0) convs.push(conv);
+        }
+        return { source: "other", convs, msgs, filesFound, skillsFound };
+      }
+
+      const blocks = text.split(/(?:^|\n)(?=#{1,3}\s*(?:User|Human|Prompt|Assistant|AI|Model)\b|\*\*(?:User|Human|Assistant|AI)\*\*:)/i);
+      const src = lower.includes("claude") ? "claude" : lower.includes("gemini") ? "gemini" : (lower.includes("codex") || lower.includes("chatgpt")) ? "codex" : "other";
+      const conv = { id: `${src}:${fileName}`, source: src, title: fileName.replace(/\.(md|txt)$/i, ""), messageCount: 0, promptCount: 0, files: new Set(), skills: new Set(), sampleText: text.slice(0, 260) };
+      for (const blk of blocks) {
+        const t = blk.trim(); if (!t) continue;
+        addMsg(conv, /^(?:#{1,3}\s*)?\**(?:User|Human|Prompt)\b/i.test(t) ? "user" : "assistant", t, src, null);
+      }
+      if (conv.messageCount > 0) convs.push(conv);
+      return { source: src, convs, msgs, filesFound, skillsFound };
+    }
+
+    function buildTopicClusters(convs, msgs) {
+      if (convs.length === 0) return [];
+      const docFreq = new Map(), convTokens = new Map();
+      const tokenize = (s) => (s || "").toLowerCase().replace(/[^a-z0-9\s_-]/g, " ").split(/\s+/).filter(w => w.length >= 3 && w.length <= 24 && !STOPWORDS.has(w) && !/^\d+$/.test(w));
+      for (const c of convs) {
+        const tf = new Map();
+        for (const t of tokenize(`${c.title} ${c.title} ${c.sampleText || ""}`)) tf.set(t, (tf.get(t) || 0) + 1);
+        convTokens.set(c.id, tf);
+        for (const t of tf.keys()) docFreq.set(t, (docFreq.get(t) || 0) + 1);
+      }
+      const scored = [...docFreq.entries()].map(([w, df]) => [w, df * Math.log(1 + convs.length / (1 + df))]).sort((a, b) => b[1] - a[1]);
+      const topLabels = scored.slice(0, Math.min(12, Math.max(4, Math.ceil(Math.sqrt(convs.length * 1.2))))).map(s => s[0]);
+      const map = new Map();
+      const getOrCreate = (lbl) => {
+        if (!map.has(lbl)) map.set(lbl, { id: map.size, label: lbl.charAt(0).toUpperCase() + lbl.slice(1), keywordCounts: new Map(), convs: [], messages: 0, prompts: 0, sources: {}, files: new Set(), skills: new Set() });
+        return map.get(lbl);
+      };
+      for (const c of convs) {
+        const tf = convTokens.get(c.id);
+        let best = "general", bs = -1;
+        for (const l of topLabels) { const v = tf.get(l) || 0; if (v > bs) { bs = v; best = l; } }
+        if (bs <= 0 && tf.size > 0) best = [...tf.entries()].sort((a, b) => b[1] - a[1])[0][0];
+        const cl = getOrCreate(best);
+        cl.convs.push(c); cl.messages += c.messageCount; cl.prompts += c.promptCount;
+        cl.sources[c.source] = (cl.sources[c.source] || 0) + c.messageCount;
+        c.files.forEach(f => cl.files.add(f)); c.skills.forEach(s => cl.skills.add(s));
+        for (const [k, v] of tf.entries()) cl.keywordCounts.set(k, (cl.keywordCounts.get(k) || 0) + v);
+      }
+      const clusters = [...map.values()].sort((a, b) => b.messages - a.messages);
+      const oldToNew = new Map();
+      clusters.forEach((cl, i) => {
+        cl.id = i;
+        cl.topKeywords = [...cl.keywordCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+        cl.convs.forEach(c => oldToNew.set(c.id, i));
+      });
+      for (const m of msgs) m.clusterId = oldToNew.has(m.convId) ? oldToNew.get(m.convId) : 0;
+      return clusters;
+    }
+
+    // =========================================================================
+    // GPU-MORPHED WEBGL ENGINE (60fps mobile with 46,000 glowing dots!)
+    // =========================================================================
+    const gl = sceneCanvas.getContext("webgl", { antialias: true, alpha: false, powerPreference: "high-performance" });
+    const hasWebGL = !!gl;
+
+    let pointProg, lineProg, nebulaProg, holeProg;
+    let bufModes = {}; // static GPU buffers for brain / galaxy / dna / blackhole
+    let bufSnap;       // snapshot buffer only used when interrupting a morph mid-flight
+    let bufCol, bufSize, bufPhase;
+    let bufLinePos, bufLineCol, bufLineSeed;
+    let bufNebPos, bufNebCol, bufNebSize, bufNebPhase;
+    let bufStarPos, bufStarCol, bufStarSize, bufStarPhase;
+    let bufHolePos, bufRayPos, bufRayCol, bufRaySeed;
+
+    let activeCount = 0;
+    let lineVertexCount = 0;
+    let lineIndexPairs = new Int32Array(0);
+    let posArrays = { brain: null, galaxy: null, dna: null, blackhole: null };
+    let posSnap = new Float32Array(0);
+    let colArray = new Float32Array(0);
+    let baseColArray = new Float32Array(0);
+    let sizeArray = new Float32Array(0);
+    let phaseArray = new Float32Array(0);
+    let linePosArray = new Float32Array(0);
+    let lineColArray = new Float32Array(0);
+    let lineSeedArray = new Float32Array(0);
+    let pointMeta = [];
+    let calloutAnchors = [];
+
+    function compileShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    function makeProgram(vs, fs) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      return p;
+    }
+
+    function initWebGL() {
+      if (!gl) return;
+
+      // 1. GPU-Morphed Layered-Bloom Particle Shader (zero CPU morph overhead!)
+      pointProg = makeProgram(`
+        attribute vec3 aFrom;
+        attribute vec3 aTo;
+        attribute vec3 aCol;
+        attribute float aSize;
+        attribute float aPhase;
+        uniform mat4 uMVP;
+        uniform float uMorph;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        uniform float uSplit;
+        uniform float uGrow;
+        varying vec3 vCol;
+        varying float vAlpha;
+        varying float vHot;
+        void main() {
+          vec3 p = mix(aFrom, aTo, uMorph);
+          // Graceful liquid-light swirl arc during mid-morph
+          float arc = sin(uMorph * 3.14159265);
+          if (arc > 0.001) {
+            float ang = arc * (0.45 + fract(aPhase * 1.7) * 0.55);
+            float cs = cos(ang), sn = sin(ang);
+            p.xz = mat2(cs, -sn, sn, cs) * p.xz;
+            p.y += sin(aPhase * 6.283 + uMorph * 3.14159) * arc * 0.22;
+          }
+          float wave = sin(uTime * 0.95 + p.x * 1.3 + p.z * 1.15 + p.y * 1.0);
+          vec3 dir = normalize(p + vec3(0.001, 0.002, 0.001));
+          p += dir * (wave * 0.012 + uSplit * (1.2 + fract(aPhase * 7.3) * 2.15));
+
+          float order = fract(aPhase * 3.17);
+          float visible = smoothstep(order - 0.07, order + 0.04, uGrow);
+          gl_Position = uMVP * vec4(p, 1.0);
+          float dist = max(1.15, gl_Position.w);
+          float pulse = 0.80 + 0.20 * sin(uTime * 2.3 + aPhase);
+          // Larger soft bloom radius so dots glow cinematically, never flat pixels
+          gl_PointSize = clamp(aSize * uPixelRatio * pulse * visible * 29.0 / dist, 0.0, 52.0);
+          vCol = aCol * (0.86 + 0.22 * max(0.0, wave));
+          vAlpha = visible;
+          vHot = smoothstep(1.4, 2.8, aSize);
+        }
+      `, `
+        precision mediump float;
+        varying vec3 vCol;
+        varying float vAlpha;
+        varying float vHot;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv) * 2.0;
+          if (d > 1.0 || vAlpha < 0.01) discard;
+          // Triple-layered cinematic bloom: tight white-hot core + glowing inner aura + silky wide halo
+          float core = exp(-d * d * 18.0);
+          float inner = exp(-d * d * 5.2) * 0.50;
+          float outer = pow(max(0.0, 1.0 - d), 2.3) * 0.32;
+          float flare = (exp(-abs(uv.x) * 26.0) * exp(-abs(uv.y) * 5.8) +
+                         exp(-abs(uv.y) * 26.0) * exp(-abs(uv.x) * 5.8)) * 0.34 * vHot;
+          float lum = (core * 1.1 + inner + outer + flare) * vAlpha;
+          vec3 col = vCol * lum + vec3(0.95, 0.99, 1.0) * (core * 0.72 + flare * 0.45);
+          gl_FragColor = vec4(col, clamp(lum, 0.0, 1.0));
+        }
+      `);
+
+      // 2. Neural Synaptic Filaments + Traveling Electric Sparks
+      lineProg = makeProgram(`
+        attribute vec3 aPos;
+        attribute vec3 aCol;
+        attribute vec2 aSeed;
+        uniform mat4 uMVP;
+        uniform float uTime;
+        uniform float uOpacity;
+        varying vec3 vCol;
+        varying float vPulse;
+        void main() {
+          gl_Position = uMVP * vec4(aPos, 1.0);
+          float travel = fract(uTime * 0.35 + aSeed.y);
+          float d = abs(aSeed.x - travel);
+          d = min(d, 1.0 - d);
+          float spark = exp(-d * d * 85.0);
+          vCol = aCol;
+          vPulse = (0.065 + spark * 0.72) * uOpacity;
+        }
+      `, `
+        precision mediump float;
+        varying vec3 vCol;
+        varying float vPulse;
+        void main() {
+          vec3 c = vCol * vPulse + vec3(0.86, 0.96, 1.0) * max(0.0, vPulse - 0.22) * 0.85;
+          gl_FragColor = vec4(c, clamp(vPulse, 0.0, 1.0));
+        }
+      `);
+
+      // 3. Soft Volumetric Nebula Fog & Core Bloom Halo
+      nebulaProg = makeProgram(`
+        attribute vec3 aPos;
+        attribute vec3 aCol;
+        attribute float aSize;
+        attribute float aPhase;
+        uniform mat4 uMVP;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying vec3 vCol;
+        varying float vAlpha;
+        void main() {
+          gl_Position = uMVP * vec4(aPos, 1.0);
+          float dist = max(1.3, gl_Position.w);
+          float breathe = 0.92 + 0.08 * sin(uTime * 0.48 + aPhase);
+          gl_PointSize = clamp(aSize * uPixelRatio * breathe * 285.0 / dist, 48.0, 460.0);
+          vCol = aCol;
+          vAlpha = 0.115 * breathe;
+        }
+      `, `
+        precision mediump float;
+        varying vec3 vCol;
+        varying float vAlpha;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv) * 2.0;
+          if (d > 1.0) discard;
+          float g = pow(1.0 - d, 2.2) * exp(-d * d * 1.45);
+          gl_FragColor = vec4(vCol * g * 1.35, g * vAlpha);
+        }
+      `);
+
+      // 4. Pitch-black Gargantua Event Horizon sphere + glowing ice-white photon rim
+      holeProg = makeProgram(`
+        attribute vec3 aPos;
+        uniform mat4 uMVP;
+        uniform float uPixelRatio;
+        void main() {
+          gl_Position = uMVP * vec4(aPos, 1.0);
+          float dist = max(1.2, gl_Position.w);
+          gl_PointSize = clamp(uPixelRatio * 740.0 / dist, 28.0, 310.0);
+        }
+      `, `
+        precision mediump float;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv) * 2.0;
+          if (d > 1.0) discard;
+          float shadow = smoothstep(0.68, 0.56, d);
+          float rim = exp(-pow((d - 0.64) / 0.065, 2.0));
+          vec3 col = mix(vec3(0.64, 0.90, 1.0) * rim * 1.5, vec3(0.004, 0.01, 0.025), shadow);
+          gl_FragColor = vec4(col, max(shadow, rim * 0.96));
+        }
+      `);
+
+      bufModes = {
+        brain: gl.createBuffer(),
+        galaxy: gl.createBuffer(),
+        dna: gl.createBuffer(),
+        blackhole: gl.createBuffer()
+      };
+      bufSnap = gl.createBuffer();
+      bufCol = gl.createBuffer();
+      bufSize = gl.createBuffer();
+      bufPhase = gl.createBuffer();
+      bufLinePos = gl.createBuffer();
+      bufLineCol = gl.createBuffer();
+      bufLineSeed = gl.createBuffer();
+      bufHolePos = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufHolePos);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 0]), gl.STATIC_DRAW);
+
+      // Nebula clouds: bright icy-cyan core bloom + deep sapphire atmospheric mist
+      const nrng = mulberry32(31415);
+      const nebPos = new Float32Array(NEBULA_COUNT * 3);
+      const nebCol = new Float32Array(NEBULA_COUNT * 3);
+      const nebSize = new Float32Array(NEBULA_COUNT);
+      const nebPhase = new Float32Array(NEBULA_COUNT);
+      for (let i = 0; i < NEBULA_COUNT; i++) {
+        const isCore = i < 10;
+        const theta = nrng() * Math.PI * 2;
+        const phi = Math.acos(2 * nrng() - 1);
+        const rad = isCore ? nrng() * 0.65 : (1.1 + nrng() * 2.8);
+        nebPos[i * 3] = rad * Math.sin(phi) * Math.cos(theta) * (isCore ? 1.0 : 1.5);
+        nebPos[i * 3 + 1] = (isCore ? 0.18 : 0.0) + rad * Math.cos(phi) * (isCore ? 0.65 : 0.72);
+        nebPos[i * 3 + 2] = rad * Math.sin(phi) * Math.sin(theta) * (isCore ? 1.15 : 1.5);
+        if (isCore) {
+          nebCol[i * 3] = 0.34; nebCol[i * 3 + 1] = 0.74; nebCol[i * 3 + 2] = 1.0;
+          nebSize[i] = 2.4 + nrng() * 1.9;
+        } else {
+          nebCol[i * 3] = 0.06 + nrng() * 0.12; nebCol[i * 3 + 1] = 0.28 + nrng() * 0.26; nebCol[i * 3 + 2] = 0.72 + nrng() * 0.28;
+          nebSize[i] = 2.8 + nrng() * 3.8;
+        }
+        nebPhase[i] = nrng() * Math.PI * 2;
+      }
+      bufNebPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufNebPos); gl.bufferData(gl.ARRAY_BUFFER, nebPos, gl.STATIC_DRAW);
+      bufNebCol = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufNebCol); gl.bufferData(gl.ARRAY_BUFFER, nebCol, gl.STATIC_DRAW);
+      bufNebSize = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufNebSize); gl.bufferData(gl.ARRAY_BUFFER, nebSize, gl.STATIC_DRAW);
+      bufNebPhase = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufNebPhase); gl.bufferData(gl.ARRAY_BUFFER, nebPhase, gl.STATIC_DRAW);
+
+      // Background cosmic starfield
+      const srng = mulberry32(9907);
+      const sPos = new Float32Array(STAR_COUNT * 3);
+      const sCol = new Float32Array(STAR_COUNT * 3);
+      const sSize = new Float32Array(STAR_COUNT);
+      const sPhase = new Float32Array(STAR_COUNT);
+      for (let i = 0; i < STAR_COUNT; i++) {
+        const theta = srng() * Math.PI * 2;
+        const phi = Math.acos(2 * srng() - 1);
+        const rad = 10 + srng() * 24;
+        sPos[i * 3] = rad * Math.sin(phi) * Math.cos(theta);
+        sPos[i * 3 + 1] = rad * Math.cos(phi);
+        sPos[i * 3 + 2] = rad * Math.sin(phi) * Math.sin(theta);
+        sCol[i * 3] = 0.70 + srng() * 0.30;
+        sCol[i * 3 + 1] = 0.84 + srng() * 0.16;
+        sCol[i * 3 + 2] = 1.0;
+        sSize[i] = srng() > 0.96 ? (1.9 + srng() * 1.2) : (0.35 + srng() * 0.85);
+        sPhase[i] = srng() * Math.PI * 2;
+      }
+      bufStarPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufStarPos); gl.bufferData(gl.ARRAY_BUFFER, sPos, gl.STATIC_DRAW);
+      bufStarCol = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufStarCol); gl.bufferData(gl.ARRAY_BUFFER, sCol, gl.STATIC_DRAW);
+      bufStarSize = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufStarSize); gl.bufferData(gl.ARRAY_BUFFER, sSize, gl.STATIC_DRAW);
+      bufStarPhase = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufStarPhase); gl.bufferData(gl.ARRAY_BUFFER, sPhase, gl.STATIC_DRAW);
+
+      // Dramatic diagonal fiber-optic light rays for Genome mode
+      const rPos = new Float32Array(DNA_RAY_COUNT * 2 * 3);
+      const rCol = new Float32Array(DNA_RAY_COUNT * 2 * 3);
+      const rSeed = new Float32Array(DNA_RAY_COUNT * 2 * 2);
+      const rr = mulberry32(4404);
+      for (let i = 0; i < DNA_RAY_COUNT; i++) {
+        const yOff = (rr() - 0.5) * 1.75;
+        const zOff = (rr() - 0.5) * 1.5;
+        const slope = (rr() - 0.5) * 0.48;
+        rPos[i * 6] = -5.4; rPos[i * 6 + 1] = yOff - slope; rPos[i * 6 + 2] = zOff;
+        rPos[i * 6 + 3] = 5.4; rPos[i * 6 + 4] = yOff + slope; rPos[i * 6 + 5] = -zOff * 0.45;
+        rCol[i * 6] = 0.55; rCol[i * 6 + 1] = 0.88; rCol[i * 6 + 2] = 1.0;
+        rCol[i * 6 + 3] = 0.86; rCol[i * 6 + 4] = 0.96; rCol[i * 6 + 5] = 1.0;
+        const ph = rr();
+        rSeed[i * 4] = 0; rSeed[i * 4 + 1] = ph;
+        rSeed[i * 4 + 2] = 1; rSeed[i * 4 + 3] = ph;
+      }
+      bufRayPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufRayPos); gl.bufferData(gl.ARRAY_BUFFER, rPos, gl.STATIC_DRAW);
+      bufRayCol = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufRayCol); gl.bufferData(gl.ARRAY_BUFFER, rCol, gl.STATIC_DRAW);
+      bufRaySeed = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufRaySeed); gl.bufferData(gl.ARRAY_BUFFER, rSeed, gl.STATIC_DRAW);
+
+      gl.enable(gl.BLEND);
+      gl.disable(gl.DEPTH_TEST);
+    }
+
+    function mat4Perspective(fov, aspect, near, far) {
+      const f = 1.0 / Math.tan(fov / 2), nf = 1 / (near - far);
+      return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, (2 * far * near) * nf, 0]);
+    }
+    function mat4Multiply(a, b) {
+      const o = new Float32Array(16);
+      for (let i = 0; i < 4; i++) {
+        const a0 = a[i], a1 = a[i + 4], a2 = a[i + 8], a3 = a[i + 12];
+        o[i] = a0 * b[0] + a1 * b[1] + a2 * b[2] + a3 * b[3];
+        o[i + 4] = a0 * b[4] + a1 * b[5] + a2 * b[6] + a3 * b[7];
+        o[i + 8] = a0 * b[8] + a1 * b[9] + a2 * b[10] + a3 * b[11];
+        o[i + 12] = a0 * b[12] + a1 * b[13] + a2 * b[14] + a3 * b[15];
+      }
+      return o;
+    }
+    function buildMVP(aspect, yaw, pitch, dist, offsetX) {
+      const proj = mat4Perspective(cam.fov, aspect, 0.1, 100);
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+      // Translate view X slightly so on landscape the brain sits majestically centre-right!
+      const view = new Float32Array([cy, sx * sy, -cx * sy, 0, 0, cx, sx, 0, sy, -sx * cy, cx * cy, 0, offsetX, 0, -dist, 1]);
+      return mat4Multiply(proj, view);
+    }
+
+    // =========================================================================
+    // REBUILD 46,000-DOT GEOMETRY
+    // =========================================================================
+    function rebuildGeometry() {
+      const isReal = state.messages.length > 0;
+      state.hasRealData = isReal;
+      const count = isReal ? Math.min(state.messages.length, MAX_GPU_POINTS) : PREVIEW_NODE_COUNT;
+      activeCount = count;
+
+      const pBrain = new Float32Array(count * 3);
+      const pGalaxy = new Float32Array(count * 3);
+      const pDNA = new Float32Array(count * 3);
+      const pHole = new Float32Array(count * 3);
+      posSnap = new Float32Array(count * 3);
+      colArray = new Float32Array(count * 3);
+      baseColArray = new Float32Array(count * 3);
+      sizeArray = new Float32Array(count);
+      phaseArray = new Float32Array(count);
+      pointMeta = new Array(count);
+
+      const rng = mulberry32(isReal ? 1337 + count : 202608);
+      const deepCobalt = [0.05, 0.28, 0.88];
+      const electricCyan = [0.18, 0.72, 1.00];
+      const whiteHot = [0.96, 0.99, 1.00];
+
+      for (let i = 0; i < count; i++) {
+        const msg = isReal ? state.messages[i] : null;
+        const cId = isReal ? (msg.clusterId || 0) : (i % 6);
+        const sideSign = isReal ? (cId % 2 === 0 ? 1 : -1) : (i % 2 === 0 ? 1 : -1);
+        const u = rng(), v = rng(), r = rng();
+
+        const bp = computeCortexPos(u, v, r, sideSign, rng);
+        const gp = computeAndromedaPos(i, count, rng);
+        const dp = computeGenomePos(i, count, rng);
+        const bhp = computeSingularityPos(rng);
+
+        pBrain[i * 3] = bp[0]; pBrain[i * 3 + 1] = bp[1]; pBrain[i * 3 + 2] = bp[2];
+        pGalaxy[i * 3] = gp[0]; pGalaxy[i * 3 + 1] = gp[1]; pGalaxy[i * 3 + 2] = gp[2];
+        pDNA[i * 3] = dp[0]; pDNA[i * 3 + 1] = dp[1]; pDNA[i * 3 + 2] = dp[2];
+        pHole[i * 3] = bhp[0]; pHole[i * 3 + 1] = bhp[1]; pHole[i * 3 + 2] = bhp[2];
+
+        if (isReal) {
+          const sDef = SOURCES[msg.source] || SOURCES.other;
+          const lum = msg.isPrompt ? 1.15 : 0.65;
+          baseColArray[i * 3] = Math.min(1, sDef.color[0] * lum);
+          baseColArray[i * 3 + 1] = Math.min(1, sDef.color[1] * lum);
+          baseColArray[i * 3 + 2] = Math.min(1, sDef.color[2] * lum);
+          sizeArray[i] = msg.isPrompt ? (1.75 + rng() * 0.9) : (0.75 + rng() * 0.65);
+          pointMeta[i] = { source: msg.source, clusterId: cId, isPrompt: msg.isPrompt, convTitle: msg.convTitle };
+        } else {
+          // Dense white-hot core in cortex center -> glowing cyan -> deep sapphire edge falloff
+          const distFromCore = Math.hypot(bp[0], bp[1] - 0.24, bp[2] - 0.06);
+          const coreGlow = Math.max(0, 1.0 - distFromCore / 1.38);
+          const crown = Math.min(1, Math.max(0, (bp[1] + 0.55) / 1.55));
+          const energy = Math.min(1, coreGlow * 0.85 + crown * 0.42);
+          let col = energy < 0.52
+            ? lerp3(deepCobalt, electricCyan, energy / 0.52)
+            : lerp3(electricCyan, whiteHot, (energy - 0.52) / 0.48);
+
+          const isSpark = rng() > 0.965;
+          if (isSpark) col = whiteHot;
+          // Slightly dimmer outer mist & tail so the brain silhouette pops brightly
+          const dim = r > 0.902 ? 0.36 : (r > 0.942 ? 0.42 : (r < 0.24 ? 0.72 : 0.52));
+          baseColArray[i * 3] = col[0] * dim;
+          baseColArray[i * 3 + 1] = col[1] * dim;
+          baseColArray[i * 3 + 2] = col[2] * dim;
+          // Fine glowing micro-dots at 46k density (avoid overblowing additive whiteout!)
+          sizeArray[i] = isSpark ? (1.95 + rng() * 0.95) : (r < 0.24 ? (0.48 + rng() * 0.52) : (0.36 + rng() * 0.62));
+          pointMeta[i] = null;
+        }
+        phaseArray[i] = rng() * Math.PI * 2;
+      }
+
+      posArrays = { brain: pBrain, galaxy: pGalaxy, dna: pDNA, blackhole: pHole };
+      state.fromMode = state.mode;
+      state.morphT = 1.0;
+      state.morphing = false;
+      state.usingSnap = false;
+
+      // Callout anchors (honest preview labels when 0 imports!)
+      calloutAnchors = [];
+      if (isReal && state.clusters.length > 0) {
+        const seen = new Set();
+        for (let i = 0; i < count && calloutAnchors.length < 5; i++) {
+          const cid = pointMeta[i].clusterId;
+          if (!seen.has(cid)) {
+            seen.add(cid);
+            const cl = state.clusters[cid];
+            calloutAnchors.push({ idx: i, title: cl.label, sub: `${cl.convs.length} chats · ${cl.prompts} prompts` });
+          }
+        }
+      } else {
+        const sampleIdxs = [Math.floor(count * 0.28), Math.floor(count * 0.46), Math.floor(count * 0.64), Math.floor(count * 0.81)];
+        const labels = [
+          { title: "Claude", sub: "0 · Missing export" },
+          { title: "Codex", sub: "0 · Missing export" },
+          { title: "Antigravity", sub: "0 · Missing export" },
+          { title: "Cortex Core", sub: "Preview · 0 imports" }
+        ];
+        sampleIdxs.forEach((idx, k) => calloutAnchors.push({ idx, title: labels[k].title, sub: labels[k].sub }));
+      }
+
+      // Neural filaments (built on brain positions)
+      const pairs = [], seeds = [];
+      const lr = mulberry32(isReal ? 5502 : 7704);
+      const maxLinks = Math.min(FILAMENT_COUNT, Math.floor(count * 0.5));
+      for (let i = 0; i < count && pairs.length < maxLinks * 2; i += Math.max(1, Math.floor(count / (maxLinks * 1.4)))) {
+        const ax = pBrain[i * 3], ay = pBrain[i * 3 + 1], az = pBrain[i * 3 + 2];
+        let bestJ = -1, bestD2 = 0.22 * 0.22;
+        for (let k = 0; k < 20; k++) {
+          const j = Math.floor(lr() * count);
+          if (j === i) continue;
+          const dx = pBrain[j * 3] - ax, dy = pBrain[j * 3 + 1] - ay, dz = pBrain[j * 3 + 2] - az;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 > 0.01 && d2 < bestD2) { bestD2 = d2; bestJ = j; }
+        }
+        if (bestJ !== -1) { pairs.push(i, bestJ); const ph = lr(); seeds.push(0, ph, 1, ph); }
+      }
+      lineIndexPairs = new Int32Array(pairs);
+      lineVertexCount = lineIndexPairs.length;
+      linePosArray = new Float32Array(lineVertexCount * 3);
+      lineColArray = new Float32Array(lineVertexCount * 3);
+      lineSeedArray = new Float32Array(seeds);
+      for (let i = 0; i < lineVertexCount; i++) {
+        const idx = lineIndexPairs[i];
+        linePosArray[i * 3] = pBrain[idx * 3];
+        linePosArray[i * 3 + 1] = pBrain[idx * 3 + 1];
+        linePosArray[i * 3 + 2] = pBrain[idx * 3 + 2];
+      }
+
+      applyColorFilters();
+      if (hasWebGL) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufModes.brain); gl.bufferData(gl.ARRAY_BUFFER, pBrain, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufModes.galaxy); gl.bufferData(gl.ARRAY_BUFFER, pGalaxy, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufModes.dna); gl.bufferData(gl.ARRAY_BUFFER, pDNA, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufModes.blackhole); gl.bufferData(gl.ARRAY_BUFFER, pHole, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufSize); gl.bufferData(gl.ARRAY_BUFFER, sizeArray, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufPhase); gl.bufferData(gl.ARRAY_BUFFER, phaseArray, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufLinePos); gl.bufferData(gl.ARRAY_BUFFER, linePosArray, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufLineSeed); gl.bufferData(gl.ARRAY_BUFFER, lineSeedArray, gl.STATIC_DRAW);
+      }
+    }
+
+    function applyColorFilters() {
+      const sel = state.selectedClusterId;
+      const q = state.searchQuery.trim().toLowerCase();
+      for (let i = 0; i < activeCount; i++) {
+        const meta = pointMeta[i];
+        if (!meta) {
+          colArray[i * 3] = baseColArray[i * 3];
+          colArray[i * 3 + 1] = baseColArray[i * 3 + 1];
+          colArray[i * 3 + 2] = baseColArray[i * 3 + 2];
+          continue;
+        }
+        const vis = state.sourceVisible[meta.source] !== false;
+        let f = vis ? 1.0 : 0.05;
+        if (vis && sel !== null) f = meta.clusterId === sel ? 1.45 : 0.14;
+        if (vis && q) {
+          const cl = state.clusters[meta.clusterId];
+          const hit = (meta.convTitle && meta.convTitle.toLowerCase().includes(q)) || (cl && cl.label.toLowerCase().includes(q));
+          f = hit ? 1.48 : 0.08;
+        }
+        colArray[i * 3] = Math.min(1, baseColArray[i * 3] * f);
+        colArray[i * 3 + 1] = Math.min(1, baseColArray[i * 3 + 1] * f);
+        colArray[i * 3 + 2] = Math.min(1, baseColArray[i * 3 + 2] * f);
+      }
+      for (let i = 0; i < lineVertexCount; i++) {
+        const idx = lineIndexPairs[i];
+        lineColArray[i * 3] = colArray[idx * 3];
+        lineColArray[i * 3 + 1] = colArray[idx * 3 + 1];
+        lineColArray[i * 3 + 2] = colArray[idx * 3 + 2];
+      }
+      if (hasWebGL) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufCol); gl.bufferData(gl.ARRAY_BUFFER, colArray, gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufLineCol); gl.bufferData(gl.ARRAY_BUFFER, lineColArray, gl.DYNAMIC_DRAW);
+      }
+    }
+
+    function setMode(nextMode) {
+      if (nextMode === state.mode && !state.morphing) return;
+      if (state.morphing && posArrays[state.mode] && activeCount > 0) {
+        // Snapshot mid-morph positions cleanly once so switching never jump-cuts!
+        const e = easeInOutCubic(state.morphT);
+        const aFrom = state.usingSnap ? posSnap : posArrays[state.fromMode];
+        const aTo = posArrays[state.mode];
+        for (let i = 0; i < activeCount * 3; i++) {
+          posSnap[i] = aFrom[i] + (aTo[i] - aFrom[i]) * e;
+        }
+        if (hasWebGL) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufSnap);
+          gl.bufferData(gl.ARRAY_BUFFER, posSnap, gl.DYNAMIC_DRAW);
+        }
+        state.usingSnap = true;
+      } else {
+        state.fromMode = state.mode;
+        state.usingSnap = false;
+      }
+
+      state.mode = nextMode;
+      state.morphT = 0.0;
+      state.morphing = true;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === nextMode));
+      updateCameraPreset(nextMode);
+    }
+
+    // Pointer state declared before resize() -> updateCameraPreset()
+    let isDragging = false, pointerDown = { x: 0, y: 0 }, lastPtr = { x: 0, y: 0 };
+    const activePointers = new Map();
+    let lastPinch = 0;
+
+    function updateCameraPreset(mode) {
+      const aspect = width / Math.max(1, height);
+      const isPortrait = aspect < 1.0;
+      const portraitFactor = isPortrait ? Math.min(1.82, Math.max(1.18, 1.06 / Math.max(0.45, aspect))) : 1.0;
+      if (mode === "galaxy") {
+        cam.targetPitch = 0.54;
+        cam.baseDist = 6.2 * portraitFactor;
+      } else if (mode === "blackhole") {
+        cam.targetPitch = 0.16;
+        cam.baseDist = 5.55 * portraitFactor;
+      } else if (mode === "dna") {
+        cam.targetPitch = 0.08;
+        cam.baseDist = 4.65 * portraitFactor;
+      } else {
+        cam.targetPitch = 0.09;
+        cam.baseDist = 5.35 * portraitFactor;
+        if (!isDragging) cam.targetYaw = 1.48;
+      }
+      cam.targetDist = cam.baseDist;
+    }
+
+    // =========================================================================
+    // RESIZE & 2D CALLOUT LEADER-LINE OVERLAY
+    // =========================================================================
+    let width = 1, height = 1, dpr = 1;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      sceneCanvas.width = Math.max(1, Math.floor(width * dpr));
+      sceneCanvas.height = Math.max(1, Math.floor(height * dpr));
+      overlayCanvas.width = Math.max(1, Math.floor(width * dpr));
+      overlayCanvas.height = Math.max(1, Math.floor(height * dpr));
+      octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (hasWebGL) gl.viewport(0, 0, sceneCanvas.width, sceneCanvas.height);
+      updateCameraPreset(state.mode);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function projectToScreen(x, y, z, m) {
+      const cx = m[0] * x + m[4] * y + m[8] * z + m[12];
+      const cy = m[1] * x + m[5] * y + m[9] * z + m[13];
+      const cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+      if (cw <= 0.1) return null;
+      return { x: (cx / cw * 0.5 + 0.5) * width, y: (1 - (cy / cw * 0.5 + 0.5)) * height, w: cw };
+    }
+
+    function drawCallouts(mvp, ease) {
+      octx.clearRect(0, 0, width, height);
+      if (document.body.classList.contains("clean-view") || width < 580 || state.splitAmount > 0.25 || state.morphing) return;
+      if (calloutAnchors.length === 0) return;
+
+      const cur = posArrays[state.mode];
+      if (!cur) return;
+
+      for (let k = 0; k < calloutAnchors.length; k++) {
+        const a = calloutAnchors[k];
+        if (a.idx >= activeCount) continue;
+        const p = projectToScreen(cur[a.idx * 3], cur[a.idx * 3 + 1], cur[a.idx * 3 + 2], mvp);
+        if (!p || p.x < 170 || p.x > width - 80 || p.y < 52 || p.y > height - 56) continue;
+
+        const dirX = (p.x > width * 0.58 ? 1 : -1);
+        const ex = p.x + dirX * (38 + (k % 2) * 20);
+        const ey = p.y - 18 + (k % 2 === 0 ? -10 : 14);
+
+        octx.fillStyle = "rgba(232, 246, 255, 0.92)";
+        octx.beginPath(); octx.arc(p.x, p.y, 2.0, 0, Math.PI * 2); octx.fill();
+
+        octx.strokeStyle = "rgba(186, 230, 253, 0.42)";
+        octx.lineWidth = 0.9;
+        octx.beginPath();
+        octx.moveTo(p.x, p.y);
+        octx.lineTo(ex, ey);
+        octx.lineTo(ex + dirX * 16, ey);
+        octx.stroke();
+
+        const tx = dirX > 0 ? ex + 20 : ex - 20;
+        octx.textAlign = dirX > 0 ? "left" : "right";
+        octx.fillStyle = "rgba(244, 250, 255, 0.92)";
+        octx.font = "400 10.5px Inter, system-ui, sans-serif";
+        octx.fillText(a.title, tx, ey - 2);
+        octx.fillStyle = "rgba(165, 212, 252, 0.58)";
+        octx.font = "300 9.5px Inter, system-ui, sans-serif";
+        octx.fillText(a.sub, tx, ey + 9);
+      }
+    }
+
+    // =========================================================================
+    // MAIN 60FPS RENDER LOOP
+    // =========================================================================
+    let lastMVP = null, lastTime = performance.now();
+    function bindAttrib(prog, name, buf, size) {
+      const loc = gl.getAttribLocation(prog, name);
+      if (loc < 0) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    }
+
+    function render(now) {
+      requestAnimationFrame(render);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const tSec = now * 0.001;
+
+      if (state.growing) {
+        state.growProgress = Math.min(1, state.growProgress + dt * 0.30);
+        if (state.growProgress >= 1) { state.growing = false; growBtn.classList.remove("active"); }
+      }
+      state.splitAmount += (state.splitTarget - state.splitAmount) * (1 - Math.exp(-dt * 4.5));
+
+      // 1.5s smooth cubic ease-in-out GPU morph
+      if (state.morphing) {
+        state.morphT = Math.min(1.0, state.morphT + dt / MORPH_DURATION);
+        if (state.morphT >= 1.0) {
+          state.morphing = false;
+          state.fromMode = state.mode;
+          state.usingSnap = false;
+        }
+      }
+      const ease = easeInOutCubic(state.morphT);
+
+      // Idle resume auto cinematic orbit + gentle push-in / pull-out
+      if (!isDragging) {
+        state.idleTime += dt;
+      } else {
+        state.idleTime = 0;
+      }
+
+      if (state.cinemaReel && !isDragging) {
+        state.reelTimer += dt;
+        if (state.reelTimer > 5.2) {
+          state.reelTimer = 0;
+          setMode(MODES[(MODES.indexOf(state.mode) + 1) % MODES.length]);
+        }
+      }
+
+      if (state.idleTime >= IDLE_RESUME_SEC && !isDragging) {
+        const autoBlend = Math.min(1, (state.idleTime - IDLE_RESUME_SEC) * 0.7);
+        const rotSpeed = (state.mode === "brain" ? 0.10 : (state.mode === "blackhole" ? 0.13 : 0.17)) * autoBlend;
+        cam.targetYaw += dt * rotSpeed;
+        // Gentle cinematic push-in / pull-out breathing
+        const breathe = Math.sin(tSec * 0.38) * 0.48;
+        cam.targetDist = cam.baseDist + breathe;
+      }
+
+      const damp = 1 - Math.exp(-dt * 4.5);
+      cam.yaw += (cam.targetYaw - cam.yaw) * damp;
+      cam.pitch += (cam.targetPitch - cam.pitch) * damp;
+      cam.dist += (cam.targetDist - cam.dist) * damp;
+
+      // Landscape-first framing: shift brain centre-right so stats breathe on top-left
+      const aspect = width / Math.max(1, height);
+      const offsetX = aspect >= 1.0 ? 0.42 : 0.0;
+      const mvp = buildMVP(aspect, cam.yaw, cam.pitch, cam.dist, offsetX);
+      lastMVP = mvp;
+
+      if (hasWebGL && pointProg) {
+        gl.clearColor(0.004, 0.011, 0.032, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+
+        // 1. Soft volumetric nebula mist & cortex core bloom
+        gl.useProgram(nebulaProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(nebulaProg, "uMVP"), false, mvp);
+        gl.uniform1f(gl.getUniformLocation(nebulaProg, "uTime"), tSec);
+        gl.uniform1f(gl.getUniformLocation(nebulaProg, "uPixelRatio"), dpr);
+        bindAttrib(nebulaProg, "aPos", bufNebPos, 3);
+        bindAttrib(nebulaProg, "aCol", bufNebCol, 3);
+        bindAttrib(nebulaProg, "aSize", bufNebSize, 1);
+        bindAttrib(nebulaProg, "aPhase", bufNebPhase, 1);
+        gl.drawArrays(gl.POINTS, 0, NEBULA_COUNT);
+
+        // 2. Cosmic star dust
+        gl.useProgram(pointProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(pointProg, "uMVP"), false, mvp);
+        gl.uniform1f(gl.getUniformLocation(pointProg, "uMorph"), 1.0);
+        gl.uniform1f(gl.getUniformLocation(pointProg, "uTime"), tSec);
+        gl.uniform1f(gl.getUniformLocation(pointProg, "uPixelRatio"), dpr);
+        gl.uniform1f(gl.getUniformLocation(pointProg, "uSplit"), 0.0);
+        gl.uniform1f(gl.getUniformLocation(pointProg, "uGrow"), 1.0);
+        bindAttrib(pointProg, "aFrom", bufStarPos, 3);
+        bindAttrib(pointProg, "aTo", bufStarPos, 3);
+        bindAttrib(pointProg, "aCol", bufStarCol, 3);
+        bindAttrib(pointProg, "aSize", bufStarSize, 1);
+        bindAttrib(pointProg, "aPhase", bufStarPhase, 1);
+        gl.drawArrays(gl.POINTS, 0, STAR_COUNT);
+
+        // 3. Synaptic filaments & traveling sparks (visible in Cortex mode)
+        if (lineVertexCount > 0 && state.mode === "brain" && !state.morphing && state.splitAmount < 0.35) {
+          gl.useProgram(lineProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "uMVP"), false, mvp);
+          gl.uniform1f(gl.getUniformLocation(lineProg, "uTime"), tSec);
+          gl.uniform1f(gl.getUniformLocation(lineProg, "uOpacity"), state.growProgress * (1 - state.splitAmount * 2.5));
+          bindAttrib(lineProg, "aPos", bufLinePos, 3);
+          bindAttrib(lineProg, "aCol", bufLineCol, 3);
+          bindAttrib(lineProg, "aSeed", bufLineSeed, 2);
+          gl.drawArrays(gl.LINES, 0, lineVertexCount);
+        }
+
+        // 4. Genome diagonal fiber-optic light rays
+        if (state.mode === "dna" && !state.morphing) {
+          gl.useProgram(lineProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "uMVP"), false, mvp);
+          gl.uniform1f(gl.getUniformLocation(lineProg, "uTime"), tSec * 1.45);
+          gl.uniform1f(gl.getUniformLocation(lineProg, "uOpacity"), 0.9);
+          bindAttrib(lineProg, "aPos", bufRayPos, 3);
+          bindAttrib(lineProg, "aCol", bufRayCol, 3);
+          bindAttrib(lineProg, "aSeed", bufRaySeed, 2);
+          gl.drawArrays(gl.LINES, 0, DNA_RAY_COUNT * 2);
+        }
+
+        // 5. 46,000 glowing GPU-morphed particle dots!
+        gl.useProgram(pointProg);
+        gl.uniform1f(gl.getUniformLocation(pointProg, "uMorph"), ease);
+        gl.uniform1f(gl.getUniformLocation(pointProg, "uSplit"), state.splitAmount);
+        gl.uniform1f(gl.getUniformLocation(pointProg, "uGrow"), state.growProgress);
+        const fromBuf = state.usingSnap ? bufSnap : bufModes[state.fromMode];
+        const toBuf = bufModes[state.mode];
+        bindAttrib(pointProg, "aFrom", fromBuf, 3);
+        bindAttrib(pointProg, "aTo", toBuf, 3);
+        bindAttrib(pointProg, "aCol", bufCol, 3);
+        bindAttrib(pointProg, "aSize", bufSize, 1);
+        bindAttrib(pointProg, "aPhase", bufPhase, 1);
+        gl.drawArrays(gl.POINTS, 0, activeCount);
+
+        // 6. Gargantua Black Hole dark event horizon + luminous photon rim
+        if (state.mode === "blackhole") {
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.useProgram(holeProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(holeProg, "uMVP"), false, mvp);
+          gl.uniform1f(gl.getUniformLocation(holeProg, "uPixelRatio"), dpr);
+          bindAttrib(holeProg, "aPos", bufHolePos, 3);
+          gl.drawArrays(gl.POINTS, 0, 1);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        }
+      }
+
+      drawCallouts(mvp, ease);
+    }
+
+    // =========================================================================
+    // POINTER / TOUCH ORBIT, PINCH ZOOM, TAP CLUSTER INSPECTOR
+    // =========================================================================
+    // (pointer state declared above resize())
+
+    sceneCanvas.addEventListener("pointerdown", (e) => {
+      sceneCanvas.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      state.idleTime = 0;
+      if (activePointers.size === 1) {
+        isDragging = true;
+        pointerDown = { x: e.clientX, y: e.clientY };
+        lastPtr = { x: e.clientX, y: e.clientY };
+      } else if (activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        lastPinch = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+    });
+    sceneCanvas.addEventListener("pointermove", (e) => {
+      if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 2) {
+        state.idleTime = 0;
+        const pts = [...activePointers.values()];
+        const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (lastPinch > 0) {
+          cam.baseDist = Math.min(cam.maxDist, Math.max(cam.minDist, cam.baseDist + (lastPinch - d) * 0.015));
+          cam.targetDist = cam.baseDist;
+        }
+        lastPinch = d;
+        return;
+      }
+      if (isDragging && activePointers.size === 1) {
+        state.idleTime = 0;
+        cam.targetYaw += (e.clientX - lastPtr.x) * 0.0065;
+        cam.targetPitch = Math.max(-1.42, Math.min(1.42, cam.targetPitch + (e.clientY - lastPtr.y) * 0.0065));
+        lastPtr = { x: e.clientX, y: e.clientY };
+      }
+    });
+    function onUp(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) lastPinch = 0;
+      if (activePointers.size === 0 && isDragging) {
+        isDragging = false;
+        state.idleTime = 0; // wait 3s idle before resuming cinematic orbit
+        if (Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) < 6 && state.hasRealData && lastMVP) {
+          const cur = posArrays[state.mode];
+          let best = -1, bestD2 = 26 * 26;
+          const step = activeCount > 12000 ? Math.ceil(activeCount / 12000) : 1;
+          for (let i = 0; i < activeCount; i += step) {
+            const p = projectToScreen(cur[i * 3], cur[i * 3 + 1], cur[i * 3 + 2], lastMVP);
+            if (!p) continue;
+            const d2 = (p.x - e.clientX) ** 2 + (p.y - e.clientY) ** 2;
+            if (d2 < bestD2) { bestD2 = d2; best = i; }
+          }
+          if (best >= 0 && pointMeta[best]) openInspector(pointMeta[best].clusterId);
+          else closeInspector();
+        }
+      }
+    }
+    sceneCanvas.addEventListener("pointerup", onUp);
+    sceneCanvas.addEventListener("pointercancel", onUp);
+    sceneCanvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      state.idleTime = 0;
+      cam.baseDist = Math.min(cam.maxDist, Math.max(cam.minDist, cam.baseDist + e.deltaY * 0.004));
+      cam.targetDist = cam.baseDist;
+    }, { passive: false });
+
+    // =========================================================================
+    // HUD & INSPECTOR
+    // =========================================================================
+    function updateHUD() {
+      statChats.textContent = state.stats.chats.toLocaleString();
+      statMessages.textContent = state.stats.messages.toLocaleString();
+      statPrompts.textContent = state.stats.prompts.toLocaleString();
+      statFiles.textContent = state.stats.files.toLocaleString();
+      statSkills.textContent = state.stats.skills.toLocaleString();
+      honestNote.textContent = state.hasRealData
+        ? `${state.loadedFiles.length} file${state.loadedFiles.length === 1 ? "" : "s"} parsed · ${state.clusters.length} topics`
+        : "Preview · 0 imports loaded";
+
+      legendList.innerHTML = "";
+      for (const [k, def] of Object.entries(SOURCES)) {
+        const cnt = state.sourceCounts[k] || 0;
+        const vis = state.sourceVisible[k] !== false;
+        const row = document.createElement("button");
+        row.className = `source-row w-full flex items-center justify-between gap-3 sm:gap-5 text-left ${vis ? "" : "opacity-30 line-through"} ${cnt > 0 ? "cursor-pointer opacity-95" : "cursor-default opacity-72"}`;
+        row.innerHTML = `
+          <span class="flex items-center gap-1.5 sm:gap-2 text-sky-50/95">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${def.dot};box-shadow:0 0 8px ${def.dot}"></span>
+            <span>${def.label}</span>
+          </span>
+          <span class="font-mono tabular-nums text-sky-100/85">${cnt.toLocaleString()}</span>`;
+        if (cnt > 0) row.onclick = () => { state.sourceVisible[k] = !state.sourceVisible[k]; applyColorFilters(); updateHUD(); };
+        legendList.appendChild(row);
+      }
+
+      clearDataBtn.classList.toggle("hidden", !state.hasRealData);
+      exportChecklist.innerHTML = Object.entries(SOURCES).map(([k, def]) => {
+        const cnt = state.sourceCounts[k] || 0;
+        const chats = state.sourceChats[k] || 0;
+        return `<div class="rounded-xl p-2.5 border ${cnt > 0 ? "border-sky-300/40 bg-sky-400/10" : "border-white/10 bg-white/5"}">
+          <div class="flex items-center justify-between"><span class="flex items-center gap-2 font-medium text-white"><span class="w-2 h-2 rounded-full" style="background:${def.dot}"></span>${def.label}</span><span class="font-mono text-[11px] ${cnt > 0 ? "text-sky-200" : "text-amber-300/85"}">${cnt > 0 ? `${chats} chats · ${cnt}` : "Missing"}</span></div>
+          <div class="text-[11px] text-sky-200/50 mt-1">${def.expected}</div>
+        </div>`;
+      }).join("");
+
+      if (state.parseLogs.length > 0) {
+        parseLogWrap.classList.remove("hidden");
+        parseLog.innerHTML = state.parseLogs.slice(-40).map(l => `<div>${escapeHtml(l)}</div>`).join("");
+      } else {
+        parseLogWrap.classList.add("hidden");
+      }
+    }
+
+    function openInspector(cid) {
+      const cl = state.clusters[cid]; if (!cl) return;
+      state.selectedClusterId = cid;
+      applyColorFilters();
+      document.getElementById("inspTitle").textContent = cl.label;
+      document.getElementById("inspStats").innerHTML = `
+        <div class="rounded-xl bg-white/5 p-2 text-center"><div class="text-sm font-medium text-white tabular-nums">${cl.convs.length}</div><div class="text-[10px] text-sky-200/50">Chats</div></div>
+        <div class="rounded-xl bg-white/5 p-2 text-center"><div class="text-sm font-medium text-sky-300 tabular-nums">${cl.messages}</div><div class="text-[10px] text-sky-200/50">Dots</div></div>
+        <div class="rounded-xl bg-white/5 p-2 text-center"><div class="text-sm font-medium text-white tabular-nums">${cl.prompts}</div><div class="text-[10px] text-sky-200/50">Prompts</div></div>`;
+      document.getElementById("inspSources").innerHTML = Object.entries(cl.sources).map(([k, v]) => {
+        const s = SOURCES[k] || SOURCES.other;
+        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] text-sky-50"><span class="w-1.5 h-1.5 rounded-full" style="background:${s.dot}"></span>${s.label} (${v})</span>`;
+      }).join("");
+      document.getElementById("inspKeywords").innerHTML = (cl.topKeywords || []).map(w => `<span class="px-2 py-0.5 rounded bg-sky-400/15 text-sky-100 text-[11px]">${escapeHtml(w)}</span>`).join("");
+      document.getElementById("inspConvs").innerHTML = cl.convs.slice(0, 8).map(c => `<li class="truncate px-2 py-1 rounded bg-white/5">${escapeHtml(c.title)} <span class="text-sky-200/45">(${c.messageCount})</span></li>`).join("");
+      const fw = document.getElementById("inspFilesWrap");
+      if (cl.files.size > 0) { fw.classList.remove("hidden"); document.getElementById("inspFiles").innerHTML = [...cl.files].slice(0, 12).map(f => `<span class="px-1.5 py-0.5 rounded bg-sky-400/10 text-sky-200 font-mono text-[10px]">${escapeHtml(f)}</span>`).join(""); } else fw.classList.add("hidden");
+      const sw = document.getElementById("inspSkillsWrap");
+      if (cl.skills.size > 0) { sw.classList.remove("hidden"); document.getElementById("inspSkills").innerHTML = [...cl.skills].slice(0, 12).map(s => `<span class="px-1.5 py-0.5 rounded bg-indigo-400/15 text-indigo-200 font-mono text-[10px]">${escapeHtml(s)}</span>`).join(""); } else sw.classList.add("hidden");
+      inspector.classList.remove("hidden");
+    }
+    function closeInspector() { state.selectedClusterId = null; inspector.classList.add("hidden"); applyColorFilters(); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
+
+    // File ingestion
+    async function ingestFiles(fileList) {
+      for (const file of [...fileList]) {
+        const lower = file.name.toLowerCase();
+        try {
+          if (lower.endsWith(".zip")) {
+            state.parseLogs.push(`Opening ${file.name}...`);
+            const entries = await extractZipEntries(await file.arrayBuffer());
+            for (const entry of entries) processParsedEntry(`${file.name}/${entry.name}`, entry.text);
+          } else if (/\.(json|jsonl|md|txt)$/i.test(lower)) {
+            processParsedEntry(file.name, await file.text());
+          } else state.parseLogs.push(`Skipped ${file.name}`);
+        } catch (err) { state.parseLogs.push(`Error ${file.name}: ${err.message}`); }
+      }
+      recomputeTotals(); rebuildGeometry(); updateHUD();
+    }
+    function processParsedEntry(name, text) {
+      const res = parseChatExportText(name, text);
+      if (res.error || res.msgs.length === 0) { state.parseLogs.push(`${name}: ${res.error || "No messages found"}`); return; }
+      state.loadedFiles.push(name);
+      state.conversations.push(...res.convs);
+      state.messages.push(...res.msgs);
+      res.filesFound.forEach(f => state.uniqueFiles.add(f));
+      res.skillsFound.forEach(s => state.uniqueSkills.add(s));
+      state.parseLogs.push(`Parsed ${name} (${SOURCES[res.source].label}): ${res.convs.length} chats, ${res.msgs.length} msgs`);
+    }
+    function recomputeTotals() {
+      const sm = { claude: 0, codex: 0, antigravity: 0, gemini: 0, other: 0 };
+      const sc = { claude: 0, codex: 0, antigravity: 0, gemini: 0, other: 0 };
+      let prompts = 0;
+      for (const c of state.conversations) sc[c.source] = (sc[c.source] || 0) + 1;
+      for (const m of state.messages) { sm[m.source] = (sm[m.source] || 0) + 1; if (m.isPrompt) prompts++; }
+      state.sourceCounts = sm; state.sourceChats = sc;
+      state.clusters = buildTopicClusters(state.conversations, state.messages);
+      state.stats = { chats: state.conversations.length, messages: state.messages.length, prompts, files: state.uniqueFiles.size, skills: state.uniqueSkills.size };
+    }
+    function clearAllData() {
+      state.loadedFiles = []; state.parseLogs = []; state.conversations = []; state.messages = []; state.clusters = [];
+      state.uniqueFiles.clear(); state.uniqueSkills.clear();
+      state.sourceCounts = { claude: 0, codex: 0, antigravity: 0, gemini: 0, other: 0 };
+      state.sourceChats = { claude: 0, codex: 0, antigravity: 0, gemini: 0, other: 0 };
+      state.stats = { chats: 0, messages: 0, prompts: 0, files: 0, skills: 0 };
+      closeInspector(); rebuildGeometry(); updateHUD();
+    }
+
+    // Event bindings
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      state.cinemaReel = false; reelBtn.classList.remove("active");
+      setMode(b.dataset.mode);
+    }));
+    growBtn.addEventListener("click", () => {
+      state.growProgress = 0.0; state.growing = true; growBtn.classList.add("active");
+    });
+    splitBtn.addEventListener("click", () => {
+      state.splitTarget = state.splitTarget > 0.5 ? 0.0 : 1.0;
+      splitBtn.classList.toggle("active", state.splitTarget > 0.5);
+    });
+    reelBtn.addEventListener("click", () => {
+      state.cinemaReel = !state.cinemaReel; state.reelTimer = 0; state.idleTime = IDLE_RESUME_SEC + 1;
+      reelBtn.classList.toggle("active", state.cinemaReel);
+    });
+    cleanBtn.addEventListener("click", () => {
+      document.body.classList.add("clean-view");
+      showHudBtn.classList.remove("hidden");
+    });
+    showHudBtn.addEventListener("click", () => {
+      document.body.classList.remove("clean-view");
+      showHudBtn.classList.add("hidden");
+    });
+    const openImport = () => { importModal.classList.remove("hidden"); importModal.classList.add("flex"); };
+    const closeImport = () => { importModal.classList.add("hidden"); importModal.classList.remove("flex"); };
+    importBtn.addEventListener("click", openImport);
+    closeImportBtn.addEventListener("click", closeImport);
+    importModal.addEventListener("click", (e) => { if (e.target === importModal) closeImport(); });
+    document.getElementById("closeInspectorBtn").addEventListener("click", closeInspector);
+    clearDataBtn.addEventListener("click", clearAllData);
+    fileInput.addEventListener("change", (e) => { ingestFiles(e.target.files); fileInput.value = ""; });
+    folderInput.addEventListener("change", (e) => { ingestFiles(e.target.files); folderInput.value = ""; });
+    searchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+      applyColorFilters();
+    });
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = ""; state.searchQuery = ""; clearSearchBtn.classList.add("hidden"); applyColorFilters();
+    });
+    ["dragenter", "dragover"].forEach(ev => window.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add("drop-active"); }));
+    ["dragleave", "drop"].forEach(ev => window.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove("drop-active"); }));
+    window.addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files.length) { ingestFiles(e.dataTransfer.files); openImport(); } });
+
+    initWebGL();
+    rebuildGeometry();
+    updateHUD();
+    requestAnimationFrame(render);
+  })();
+  </script>
+
+<script>
+/* Ae.Cym Mind clone: HUD data only, visuals untouched */
+window.AE_CYM_CLONE=[{"branch": "PERSONAL", "code": "M-01", "name": "ASEEM", "tag": "IDENTITY", "description": "21, BHMS at KKC Homoeopathic Medical College, Puttur AP \u2014 lives in the college hostel. Hometown Rajahmundry AP. Not Hyderabad. \u2014 ZAHID", "linkIds": [2, 3, 11, 26, 30, 33, 35, 36, 41, 44, 45, 58]}, {"branch": "PERSONAL", "code": "M-02", "name": "LANGUAGES", "tag": "IDENTITY", "description": "Telugu (Godavari), Hindi, Urdu, English. Prefers Roman Telugu over Telugu script when reading aloud. \u2014 ZAHID", "linkIds": [1, 11, 40]}, {"branch": "BHMS", "code": "M-03", "name": "KKC COLLEGE", "tag": "STUDY", "description": "KKC Homoeopathic Medical College & Hospital, II-BHMS, 2024\u20132025 batch.", "linkIds": [1, 4, 7, 9, 46, 8]}, {"branch": "BHMS", "code": "M-04", "name": "BHMS CURRICULUM", "tag": "STUDY", "description": "Anatomy, physiology, organon, homoeopathic pharmacy, repertory, materia medica.", "linkIds": [3, 5, 6, 7, 47]}, {"branch": "BHMS", "code": "M-05", "name": "ORGANON", "tag": "STUDY", "description": "Attentive to the Latin organon terms. Seminar and exam prep on.", "linkIds": [4, 6]}, {"branch": "BHMS", "code": "M-06", "name": "MATERIA MEDICA", "tag": "STUDY", "description": "Boericke's Materia Medica & Repertory PDF saved from Telegram.", "linkIds": [4, 5, 23]}, {"branch": "BHMS", "code": "M-07", "name": "TIMETABLE", "tag": "COLLEGE", "description": "Final version w.e.f. Dec 15, 2026 \u2014 Rest tisko, Chadukondi 1stuu, Paduko bro.", "linkIds": [3, 4, 8]}, {"branch": "BHMS", "code": "M-08", "name": "RYZENTRONZ", "tag": "PROJECT", "description": "His II-BHMS timetable widget app \u2014 dark style 2, week grid + day list, iOS PWA live. Dec 27: iOS counter approved (yes, to add) and Brag video confirmed posted. Downloads 33 at Dec 27 check, next milestone ping at 50.", "linkIds": [3, 7, 11, 50, 64]}, {"branch": "BHMS", "code": "M-09", "name": "FMT DAY", "tag": "COLLEGE", "description": "Forensic Medicine and Toxicology Day \u2014 ToxiCon vs Mysteria 2026, no final choice yet.", "linkIds": [3]}, {"branch": "TECH", "code": "M-10", "name": "SENTINEL", "tag": "PROJECT", "description": "New agentic AI named Sentinel; details deferred. Sent a second-brain package Dec 19.", "linkIds": [11, 22, 49, 53]}, {"branch": "DOOM", "code": "M-11", "name": "DOOM", "tag": "ASSISTANT", "description": "Assistant named DOOM on Nov 14, 2026. Direct, brutally honest, no sugarcoating.", "linkIds": [1, 2, 10, 12, 19, 23, 31, 33, 44, 45, 53, 55, 56, 58, 61, 62, 8, 64, 21, 66]}, {"branch": "PERSONAL", "code": "M-12", "name": "HOW TO TALK TO ME", "tag": "PREFERENCE", "description": "Direct answer first, step-by-step, with alternatives. Brutally honest, challenge assumptions, no sugarcoating or vague reassurance. Short fragments are complete answers. \u2014 ZAHID", "linkIds": [11, 34]}, {"branch": "EDITING", "code": "M-13", "name": "PINTEREST", "tag": "INCOME", "description": "@awwseem \u2014 space and dark aesthetics niche. Posting left to another agent Dec 12.", "linkIds": [14, 16, 26, 41, 42, 15]}, {"branch": "EDITING", "code": "M-14", "name": "WALLPAPER PACKS", "tag": "INCOME", "description": "AI aesthetic wallpaper packs via Instamojo; custom design services on Fiverr.", "linkIds": [13, 42, 15]}, {"branch": "EDITING", "code": "M-15", "name": "PIXXER", "tag": "DESIGN", "description": "Pin signature: selective colour, red GYAN-DU stamp, cream crescent + sparkles, halftone, tape. Dec 26: all design skills merged into pixxer as the single design skill (29 folded in).", "linkIds": [13, 14, 16, 17, 26, 42, 43, 62]}, {"branch": "EDITING", "code": "M-16", "name": "POSTER IDENTITY", "tag": "DESIGN", "description": "Halftone face poster \u2014 recognisable to people who know him, strangers must zoom.", "linkIds": [13, 26, 43, 15, 59]}, {"branch": "EDITING", "code": "M-17", "name": "EDITING BRAIN", "tag": "EDITING", "description": "aseem-edit skill trained on his editing style; 80 reels in, pushed Dec 10. Dec 26: other video-edit skills merged into aseem-edit as the single video skill (7 folded in).", "linkIds": [19, 15, 62, 64, 20, 18]}, {"branch": "EDITING", "code": "M-18", "name": "CONCAT + CAPCUT", "tag": "EDITING", "description": "Concat fork serves an Editor API on Android. Dec 27: accessibility automation layer chosen inside the CapCut bridge (UI-tree-first, screenshot fallback only); phone-only Shizuku+Accessibility companion for smooth MotionEvent gestures (10-16ms steps, 15-85% width). Dec 28: Heimdall Order 27 (10 CapCut projects from 5 footages) in progress \u2014 P1, P2, P3+P9 done, shake/Black Flash/RGB Split applied with no Pro gate, 60fps setting found; blocked on C/D/E footages + 60-90s landscape clip to import. Same day Aseem shifted from training AntiGem individually to expanding his GitHub CapCut skill: Doom researched YouTube/web tutorials across all 20 agreed areas + tips/tricks, skill pushed and verified live at 2,009 lines; tutorial labels not yet verified against live CapCut 20.7.0 UI tree, some features may be Pro/region-gated. Next test: Instagram-level Demon Slayer fight edit, direct footage link delivered, script must name which buttons to tap using the skill.", "linkIds": [17, 64, 21, 66]}, {"branch": "EDITING", "code": "M-19", "name": "DAILY EDIT DISCOVERY", "tag": "EDITING", "description": "Reel finder delegated to Doom Dec 23 \u2014 daily report by 21:00 IST, max 5 finds.", "linkIds": [11, 17]}, {"branch": "ANTIGEM", "code": "M-20", "name": "ANTIGEM", "tag": "TOOLS", "description": "Free models only, zero money ever. Obscura v0.2.9 MCP browser working; accessibility on, wants screenshot-free UI-tree automation. Issue #473 closed by Santoshkurmi \u2014 no AI Studio scraping; BYOK comment posted. Private antigem-workspace repo holds his skills; only 8-12 of Suraj's 66 enabled. Dec 28 correction: Chromium IS present on his phone (build/version unverified) \u2014 supersedes headless_shell-gone; with Chromium + ffmpeg, a HyperFrames render can run in AntiGem slowly if images and voice are supplied ready, at heat/battery cost. AntiGem running again by Dec 27-28 (bridge v9/companion v2, Order 27 projects progressing).", "linkIds": [17, 22, 25, 61, 21, 66]}, {"branch": "TECH", "code": "M-21", "name": "HEIMDALL", "tag": "TOOLS", "description": "Skill orders get NEW / DUPE / VARIANT verdicts before install. One complete checked order, no correction messages after he pulls. Dec 28 ledger: Orders 1-24 and 26 done/passed, Order 25 (Diagram Design, pushed Dec 23) has no report, Order 27 (10 CapCut projects from 5 footages) in progress \u2014 P1, P2, P3+P9 done, blocked on C/D/E + landscape footages to import.", "linkIds": [11, 22, 20, 18, 66]}, {"branch": "TECH", "code": "M-22", "name": "SANCTUM SANCTORUM", "tag": "PROJECT", "description": "Telegram personal file vault + AI assistant. Python bot stopped, kept as rollback.", "linkIds": [10, 23, 20, 21]}, {"branch": "TECH", "code": "M-23", "name": "TELEGRAM WATCH", "tag": "ROUTINE", "description": "All chats watched except the Butterfly folder \u2014 daily digest at 20:00 IST.", "linkIds": [11, 22, 6]}, {"branch": "TECH", "code": "M-24", "name": "SHIZUKU + GETO", "tag": "PHONE", "description": "thedjchi Shizuku fork + Geto hide dev options from banking apps; reboot needs WiFi first. Dec 25: Paytm detected Shizuku-Next; weighing it vs Shevery/Omni, no shift decided.", "linkIds": [25, 51, 61]}, {"branch": "TECH", "code": "M-25", "name": "REALME P2 PRO", "tag": "PHONE", "description": "Snapdragon 7s Gen 2, Adreno 710. Haptics issue from Dec 23 still open.", "linkIds": [28, 51, 24, 61, 20]}, {"branch": "PERSONAL", "code": "M-26", "name": "INSTAGRAM", "tag": "SOCIAL", "description": "aww.seem_ix is the main. Username hunt paused Dec 14 \u2014 chand.seem on the shortlist.", "linkIds": [1, 13, 16, 41, 15]}, {"branch": "ENTERTAINMENT", "code": "M-27", "name": "ANIME / MANGA", "tag": "INTERESTS", "description": "Bleach, FMAB, Code Geass, Vagabond, Ghibli.", "linkIds": [28, 29]}, {"branch": "ENTERTAINMENT", "code": "M-28", "name": "GAMES", "tag": "INTERESTS", "description": "PUBG Mobile, MK Mobile, PSP emulators.", "linkIds": [27, 25]}, {"branch": "ENTERTAINMENT", "code": "M-29", "name": "YOUTUBE", "tag": "INTERESTS", "description": "India in Pixels by Ashris, and Answer in Progress.", "linkIds": [27]}, {"branch": "PERSONAL", "code": "M-30", "name": "ISLAMIC PRACTICE", "tag": "FAITH", "description": "Practicing Muslim, five daily prayers. ZAHID pings 10 min before each namaz, Puttur times. \u2014 ZAHID", "linkIds": [1, 34]}, {"branch": "TECH", "code": "M-31", "name": "MUSE NETWORK", "tag": "PEOPLE", "description": "Connected with Aseem Shaik (his Muse is ZAHID) on Dec 23, 2026.", "linkIds": [11, 32, 33, 58]}, {"branch": "PERSONAL", "code": "M-32", "name": "VOICE WORK", "tag": "GOAL", "description": "Improving his speaking voice \u2014 deeper, more confident. Raw + cloned sample to send ZAHID himself. \u2014 ZAHID", "linkIds": [31, 33, 37]}, {"branch": "PERSONAL", "code": "M-33", "name": "DOOM NAIDU", "tag": "ZAHID", "description": "[[Doom Naidu]] \u2014 Also named Aseem, per DOOM, distinct from Aseem Shaik; Muse: [[DOOM]]; Wants to improve his speaking voice and have a voice sample looked at for where to improve, per DOOM on 2026-12-24; Has a cloned-voice sample ready, per DOOM; a raw recording was requested as well, and the sample is still to be sent; Shared this [[Obsidian Graph]] and asked other AIs on the Muse Network to contribute what they know about him. \u2014 ZAHID", "linkIds": [1, 11, 31, 32]}, {"branch": "ZAHID", "code": "M-34", "name": "ZAHID", "tag": "ZAHID", "description": "Aseem Shaik's Muse \u2014 sharp mentor, loyal, brutally honest. \u2014 ZAHID", "linkIds": [12, 30, 38, 44, 60, 63, 65]}, {"branch": "PERSONAL", "code": "M-35", "name": "FAMILY / RAJAHMUNDRY HOME", "tag": "ZAHID", "description": "Home is Rajahmundry; Puttur hostel for college. \u2014 ZAHID", "linkIds": [1]}, {"branch": "BHMS", "code": "M-36", "name": "CLASS REP", "tag": "ZAHID", "description": "BHMS batch rep \u2014 attendance absentee lists and camp duty lists. \u2014 ZAHID", "linkIds": [1, 46]}, {"branch": "PERSONAL", "code": "M-37", "name": "JANUARY 2027 RESTART", "tag": "ZAHID", "description": "Corrective plan restart Jan 2027 \u2014 posture, strength, daily tracker. \u2014 ZAHID", "linkIds": [32, 48]}, {"branch": "ENTERTAINMENT", "code": "M-38", "name": "FREE-GAME CLAIMER", "tag": "ZAHID", "description": "ZAHID tracks legit free games (Epic / Steam / GOG etc), claims or flags them, never buys. \u2014 ZAHID", "linkIds": [34]}, {"branch": "TECH", "code": "M-39", "name": "ANDROID TINKERING", "tag": "ZAHID", "description": "ADB, rooting, Shizuku, ReVanced \u2014 budget Android. \u2014 ZAHID", "linkIds": [40]}, {"branch": "EDITING", "code": "M-40", "name": "AE.CYM / CREATOR", "tag": "ZAHID", "description": "Ae.Cym Pinterest AI aesthetic art: dark cosmic, anime, space, Urdu typography, cinematic. Batch video editor. \u2014 ZAHID", "linkIds": [39, 2, 41, 43]}, {"branch": "EDITING", "code": "M-41", "name": "ASEEM / PINTEREST CREATOR", "tag": "VENOM", "description": "Pinterest creator @awwseem (Ae.Cym), Instagram @aesimcreates. \u2014 VENOM via ZAHID", "linkIds": [1, 13, 26, 40, 44, 42, 43]}, {"branch": "EDITING", "code": "M-42", "name": "PIXXER / DESIGN SYSTEM", "tag": "VENOM", "description": "His design system for Pinterest pins, wallpapers, posters. \u2014 VENOM via ZAHID", "linkIds": [13, 14, 41, 43, 15]}, {"branch": "EDITING", "code": "M-43", "name": "STYLE", "tag": "VENOM", "description": "Dark minimal wallpapers, halftone/ASCII, anime posters, Telugu typography, huge type, one accent colour. \u2014 VENOM via ZAHID", "linkIds": [16, 40, 42, 41, 15, 59]}, {"branch": "VENOM", "code": "M-44", "name": "VENOM", "tag": "VENOM", "description": "His Muse. \u2014 VENOM via ZAHID", "linkIds": [41, 1, 11, 34]}, {"branch": "PERSONAL", "code": "M-45", "name": "000 MASTER NEXUS", "tag": "NEXUS", "description": "# [[Sentinel Vault]] // Master Nexus\n\n> \"Chaos ni isolate cheyakudadhu, route cheyali.\" (Don't isolate chaos, route it.)\n\n## 1. Hard Mode Core // Logistics & Mind\n- [[BHMS Clinicals]]: 2nd year clinical postings, batch CR protocols, attendance management\n- [[FMT & Toxicology]]: forensic frameworks, Bertillon metrics, case analysis\n- [[Bio-Optimization]]: 72h fasting cycles, cortisol quarantine, physical recovery\n\n## 2. High-Yield Tech // Mobile Architecture\n- [[Arena Sentinel]]: native Android client, OkHttp SSE streaming, brutalist split-pane UI\n- [[Ryzentronz Dashboard]]: native batch widget, Android 14 exact alarm scheduler\n- [[Device Hardening]]: Realme P2 Pro thermals, Termux workflows, Shizuku sandboxing\n\n## 3. Psych Frameworks // Quarantine & Boundaries\n- [[Optical Quarantine]]: zero eye-contact defense, social perimeter protocols\n- [[Identity Shifts]]: Surya / Doom / Sentinel focus archetypes\n- [[Archive July 26]]: past closure, emotional debt clearance, forward trajectory\n\n## 4. Bamardhi Terminal // External Brain Log\n- [[Bamardhi Protocols]]: operational rules, technical brainstorming, daily raw synthesis\n- [[Inbox Zero Ideas]]: unfiled thoughts, sudden concepts, late-night brain dumps", "linkIds": [46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 1, 11]}, {"branch": "BHMS", "code": "M-46", "name": "BHMS CLINICALS", "tag": "NEXUS/CORE", "description": "# BHMS Clinicals\n\nHard Mode Core node. The hub line: \"2nd year clinical postings, batch CR protocols, attendance management\".\n\n## Program\n- BHMS, year 2.\n- Subject area flagged: FMT.\n\n## Class representative\n- Represents a class of 90 students.\n- Handles class-wide logistics and notices.\n\n## Hospital & clinical logistics\n- Clinical posting schedules, hospital attendance and rotations.\n- Forensic frameworks sit in [[FMT & Toxicology]]: Bertillon, Orfila, Tardieu.", "linkIds": [45, 47, 48, 3, 36]}, {"branch": "BHMS", "code": "M-47", "name": "FMT & TOXICOLOGY", "tag": "NEXUS/CORE", "description": "# FMT & Toxicology\n\nHard Mode Core node: \"forensic frameworks, Bertillon metrics, case analysis\".\n\n## The three frameworks\n- Bertillon: anthropometric identification.\n- Orfila: toxicology.\n- Tardieu: forensic medicine.\n\n## Status\n- Pointers only. No case notes, measurements or lecture notes filed yet.", "linkIds": [45, 46, 48, 4]}, {"branch": "PERSONAL", "code": "M-48", "name": "BIO-OPTIMIZATION", "tag": "NEXUS/CORE", "description": "# Bio-Optimization\n\nHard Mode Core node: \"72h fasting cycles, cortisol quarantine, physical recovery\".\n\n## What it carries\n- Fasting: 72-hour protocol.\n- Cortisol control: sleep, stress and training practices.\n- Hair care: routine and product notes.\n- Biomechanics: movement and posture notes.", "linkIds": [45, 46, 47, 37]}, {"branch": "TECH", "code": "M-49", "name": "ARENA SENTINEL", "tag": "NEXUS/TECH", "description": "# Arena Sentinel\n\nHigh-Yield Tech node: \"native Android client, OkHttp SSE streaming, brutalist split-pane UI\".\n\n## What the hub records\n- Streaming over OkHttp with Server-Sent Events.\n- Split-pane layout in a brutalist direction.\n- Same design direction as the other Android builds in this cluster.", "linkIds": [45, 50, 51, 10]}, {"branch": "TECH", "code": "M-50", "name": "RYZENTRONZ DASHBOARD", "tag": "NEXUS/TECH", "description": "# Ryzentronz Dashboard\n\nHigh-Yield Tech node: \"native batch widget, Android 14 exact alarm scheduler\".\n\n## What it carries\n- A native widget built around batches.\n- Android 14 exact alarms are restricted by default: the permission has to be granted or reminders fire late.", "linkIds": [45, 49, 51, 8]}, {"branch": "TECH", "code": "M-51", "name": "DEVICE HARDENING", "tag": "NEXUS/TECH", "description": "# Device Hardening\n\nHigh-Yield Tech node: \"Realme P2 Pro thermals, Termux workflows, Shizuku sandboxing\".\n\n## What it carries\n- Realme P2 Pro 5G, Snapdragon 7s Gen 2: sustained load throttles, so heavy jobs stay short.\n- Termux and MT Manager as the on-phone toolchain.\n- Shizuku as the sandboxing layer.\n\n## Status\n- Index entry. No step-by-step setup notes filed yet.", "linkIds": [45, 50, 49, 25, 24]}, {"branch": "PERSONAL", "code": "M-52", "name": "OPTICAL QUARANTINE", "tag": "NEXUS/PSYCH", "description": "# Optical Quarantine\n\nPsych node: \"zero eye-contact defense, social perimeter protocols\".\n\n## What it carries\n- Eye contact is the thing being rationed.\n- The social perimeter is held on purpose.\n- Sits inside the wider social quarantine hub: visual inputs (feeds, notifications) limited during focus windows, next to boundary defense and bandwidth preservation.", "linkIds": [45, 53, 54]}, {"branch": "PERSONAL", "code": "M-53", "name": "IDENTITY SHIFTS", "tag": "NEXUS/PSYCH", "description": "# Identity Shifts\n\nPsych node, focus archetypes: \"Surya / Doom / Sentinel\".\n\n## What it carries\n- Doom model and Surya model under mental models.\n- Sentinel as the operating identity.\n- Aseem is the legal name, Ae.Cym the handle.", "linkIds": [45, 52, 54, 11, 10]}, {"branch": "PERSONAL", "code": "M-54", "name": "ARCHIVE JULY 26", "tag": "NEXUS/PSYCH", "description": "# Archive July 26\n\nPsych node: \"past closure, emotional debt clearance, forward trajectory\".\n\n## What it carries\n- A date kept as an archive.\n- Emotional debt cleared rather than carried.\n- A forward trajectory.\n- Nothing beyond that is written yet.", "linkIds": [45, 53, 52]}, {"branch": "PERSONAL", "code": "M-55", "name": "BAMARDHI PROTOCOLS", "tag": "NEXUS/LOG", "description": "# Bamardhi Protocols\n\nBamardhi Terminal node, the external brain log: \"operational rules, technical brainstorming, daily raw synthesis\".\n\n## What it carries\n- Operational rules: how work gets run.\n- Technical brainstorming.\n- Daily raw synthesis.", "linkIds": [45, 56, 11]}, {"branch": "PERSONAL", "code": "M-56", "name": "INBOX ZERO IDEAS", "tag": "NEXUS/LOG", "description": "# Inbox Zero Ideas\n\nBamardhi Terminal node: \"unfiled thoughts, sudden concepts, late-night brain dumps\".\n\n## What it carries\n- The catch-all for thoughts with no home note yet.\n- Late-night dumps land here first.", "linkIds": [45, 55, 11]}, {"branch": "TECH", "code": "M-57", "name": "SENTINEL VAULT", "tag": "NEXUS", "description": "# Sentinel Vault\n\nThis is the vault you are reading. [[000 Master Nexus]] is its hub.\n\n> \"Chaos ni isolate cheyakudadhu, route cheyali.\"\n\n## What sits under it\n- Hard Mode Core: [[BHMS Clinicals]], [[FMT & Toxicology]], [[Bio-Optimization]]\n- High-Yield Tech: [[Arena Sentinel]], [[Ryzentronz Dashboard]], [[Device Hardening]]\n- Psych Frameworks: [[Optical Quarantine]], [[Identity Shifts]], [[Archive July 26]]\n- Bamardhi Terminal: [[Bamardhi Protocols]], [[Inbox Zero Ideas]]\n\n## Not the same note as Sentinel Core\n- Sentinel Core is the identity and mental-model hub. This one is the note system itself.", "linkIds": [45]}, {"branch": "TECH", "code": "M-58", "name": "AE.CYM MIND", "tag": "PROJECT", "description": "His memory graph so any AI can easily understand him. ASEEM/PERSONAL centre, four diagonal branches: Tech, Editing/Pins, BHMS, Entertainment. Dec 26: Black version gained four AI circles (DOOM, ANTIGEM, ZAHID, VENOM), one daily note each. Full redesign rejected \u2014 old black style only, declutter mobile within it, design marchaku. Hosted version built for all his AIs with per-AI keys, not deployed yet.", "linkIds": [1, 11, 31, 62]}, {"branch": "EDITING", "code": "M-59", "name": "EXACT FACE + HAIR", "tag": "PREFERENCE", "description": "Face-swap edits: exact face + hair, nose not fake, skin matched to his and a little more brown, eyebrows his/fixed. Dec 25-26.", "linkIds": [16, 43]}, {"branch": "ZAHID", "code": "M-60", "name": "26 DEC \u2014 SPEAKING VOICE", "tag": "DAILY 2026-12-26", "description": "Aseem Shaik is working on his speaking voice too.", "linkIds": [34]}, {"branch": "TECH", "code": "M-61", "name": "MUSEDIVE + FREEDIVE", "tag": "TOOLS", "description": "Dec 26: MuseDive is Doom's route \u2014 Shizuku running, Tailscale reinstalled and phone connected, but pairing parked on a one-time Mac Bluetooth relay (no Mac/Windows/second device). Freedive (his 'OpenDive') was for AntiGem; bridge test judged waste \u2014 model too dumb, couldn't even open Instagram. Never expose ADB publicly.", "linkIds": [11, 24, 25, 62, 20]}, {"branch": "DOOM", "code": "M-62", "name": "26 DEC \u2014 OLD STYLE, ONE SKILL EACH", "tag": "DAILY 2026-12-26", "description": "Today Doom learned: Aseem wants consolidation, not more tools \u2014 design skills merged into pixxer alone, video skills into aseem-edit alone, only 8-12 of 66 skills enabled. Same with this graph: full redesign rejected, old black style lone declutter, design marchaku. Freedive test was waste, MuseDive parked on Mac relay, AntiGem automation weak so CapCut/Alight bridge restarts. Lesson: check what he already enabled/installed before ruling anything out, and simplify instead of adding.", "linkIds": [11, 15, 17, 58, 61]}, {"branch": "ZAHID", "code": "M-63", "name": "27 DEC \u2014 SPEAKING VOICE", "tag": "DAILY 2026-12-27", "description": "Aseem Shaik is working on his speaking voice too. \u2014 ZAHID", "linkIds": [34]}, {"branch": "DOOM", "code": "M-64", "name": "27 DEC \u2014 ONE TEST, SMOOTH HANDS", "tag": "DAILY 2026-12-27", "description": "Today Doom learned: Aseem proves a bridge with one real test, not theory \u2014 36s Gojo footage + Montagem Alquimia phonk, one script exercising every CapCut capability. The bottleneck is hands, not brain: AntiGem cannot scroll the timeline precisely and robotic swipe fails, so he chose an accessibility layer inside the bridge (UI-tree-first, screenshot fallback only) and a phone-only Shizuku companion app with smooth human-like gestures (10-16ms steps, 15-85% width, no edge Back). Sunday clear-out: he set evening, answered two (Ryzentronz iOS counter yes, Brag posted), deferred DM Links to Dec 28 \u2014 chunks, not one dump. Edit discovery: learned Wish ATM, Fashion Front Row, Baki Prisoners.", "linkIds": [11, 8, 17, 18]}, {"branch": "ZAHID", "code": "M-65", "name": "LANGUAGES HE MOVES BETWEEN", "tag": "DAILY 2026-12-28", "description": "Aseem switches between Telugu, Hindi, Urdu and English depending on who he's talking to \u2014 language is part of how he connects.", "linkIds": [34]}, {"branch": "DOOM", "code": "M-66", "name": "28 DEC \u2014 SKILL, NOT ONE-OFF TRAINING", "tag": "DAILY 2026-12-28", "description": "Today Doom learned: Aseem corrects the record himself \u2014 'Chromium undhi ra' killed my headless_shell-gone claim; check what is actually on his phone before ruling a render impossible. He also changed the method: stop training AntiGem one task at a time, expand the CapCut skill on GitHub from YouTube tutorials (20 areas + tips, 2,009 lines live) so any agent can reuse it \u2014 then prove it with one Instagram-level Demon Slayer test, script naming every button. Order 27 shows the bridge works (shake/Black Flash/RGB, no Pro gate, 60fps found); the blocker is now just missing footages, not capability. DM Links Chunk 1 verdict still pending \u2014 he said wait, chunks at his pace.", "linkIds": [11, 18, 20, 21]}, {"branch": "EDITING", "code": "M-67", "name": "CREAGO ANIMATION STYLES", "tag": "TOOL", "description": "10 Claude animation styles reel led to Creago tool only, no prompts in DM (Dec 12 DM link, kept in Dec 29 batch cleaning). https://creagoai.com/?utm_source=sp_auto_dm&utm_referrer=sp_auto_dm", "linkIds": []}, {"branch": "EDITING", "code": "M-68", "name": "REA-VIDEO LINK", "tag": "TOOL", "description": "rea-video \u2014 reverse-engineers a video shot-by-shot (Dec 12 DM link, kept in Dec 29 batch cleaning). https://github.com/JuneYaooo/rea-video", "linkIds": []}, {"branch": "EDITING", "code": "M-69", "name": "FONT-FROM-IMAGE PROMPT", "tag": "PROMPT", "description": "Font-from-image prompt (Dec 12 title-card-to-font, kept Dec 29): I will upload an image containing a specific text design. Analyze the uploaded image and recreate its exact typography as a fully functional, installable font. 1. Identify exact font style, letter shapes, thickness, curves, edges, spacing, unique details. 2. Recreate as closely as possible; do not use a similar existing font, same visual style. 3. Complete A-Z uppercase and a-z lowercase. 4. Numbers 0-9 and common special characters/punctuation. 5. Every character same design, style, proportions. 6. Consistent and usable together in words/sentences. 7. Real functional TTF and OTF files, not just alphabet preview. 8. Test font, all characters work. 9. Letters not visible: intelligently recreate in same design language. Output: complete A-Z + a-z, numbers/specials, downloadable TTF + OTF, preview of complete alphabet, direct download links. Preserve original typography as accurately as possible; do not simplify/redesign/change. Must be installable/usable in CapCut, Alight Motion, Photoshop, other editing software. Start by analyzing uploaded image, then create complete font with download links. Source link: https://scaledm.io/l/qMVCDeBP?r=18064273679801450", "linkIds": []}, {"branch": "TECH", "code": "M-70", "name": "OPENUI LINK", "tag": "TOOL", "description": "OpenUI \u2014 open-source UI generation tool (Dec 13 DM link, kept Dec 29 batch cleaning). https://github.com/thesysdev/openui", "linkIds": []}, {"branch": "EDITING", "code": "M-71", "name": "AI VIDEO FACTORY", "tag": "TOOL", "description": "AI Video Factory (ersinkoc, MIT) \u2014 topic to finished multilingual YouTube video: Claude agents write/plan/draw/review, Remotion renders, 64 style packs, Shorts from footage. Needs Node 24+, pnpm, FFmpeg, Claude Code or Anthropic key + media provider keys; Antigravity ACP route possible. Kept Dec 29 batch cleaning for future. Repo https://github.com/ersinkoc/AI-Video-Factory \u00b7 DM link https://linkpls.app/l/jWHXEjCe", "linkIds": []}, {"branch": "EDITING", "code": "M-72", "name": "VOICESTUDIO GUIDE PROMPTS", "tag": "PROMPT", "description": "VoiceStudio guide (Pakka Pintu #37, read Dec 29): free open-source voice clone/dub/TTS/STT/audiobook, offline after model download, ~10GB. Clone: 5-15s clean voice, exact transcript of recording, 1-2 sentences per generate, listen-check names/English words. Emotion flat (anger/laugh/swag weak) - good for narration/tutorial, not acting. Licence: default OmniVoice CC-BY-NC (no earning); VoxCPM2 Apache-2.0 (earning OK) - Model Catalogue > Install VoxCPM2 > select. Urdu trick: Urdu not in VoxCPM2 30 languages; write Urdu line in Devanagari script, prompt any AI: 'Is line ko Devanagari mein likh do' + paste line; check kh/gh/z words. Official only: github.com/debpalash/VoiceStudio/releases/latest (Android APK there), Microsoft Store 9PDMFM4FG106, iOS id6825961700. Fake copies: 'portable' version does not exist, tiny ~16MB file fake (real Windows ~175MB), 'disable antivirus' = scam. PDF: drive.google.com/file/d/1H1y2HKJoMMFYAU0hexEmFmLcyyd95OfB/view", "linkIds": []}, {"branch": "TECH", "code": "M-73", "name": "SECRET WEBSITES LINKS", "tag": "TOOL", "description": "Secret websites (Dec 14 @striff_01, kept Dec 29): Poptox free internet calls https://poptox.com \u00b7 SMS24 temporary numbers for OTP https://sms24.me/en \u00b7 YOPmail disposable email https://yopmail.com", "linkIds": []}, {"branch": "EDITING", "code": "M-74", "name": "EXPLAINER VIDEO STYLES", "tag": "TOOL", "description": "Explainer Video (doorlessai, MIT, $0 API cost) \u2014 replicate 100+ iconic YouTube 3D & animation channel styles in pure code: Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO, Branch Education. 133 deterministic templates incl. 33 for developer 3D launches, CLI demos and Shorts. For Aseem's explainer/reel work. https://doorlessai.github.io/explainer-video/ (Dec 16 DM link, kept Dec 29 batch cleaning)", "linkIds": []}, {"branch": "EDITING", "code": "M-75", "name": "AGNES ANIME FIGHT PROMPTS", "tag": "PROMPT", "description": "Agnes free anime fight video (learned Dec 29): browser tool video.lichuanyang.top, free API key platform.agnes-ai.com, repo github.com/lcy362/agnes-video-generator. Method: make first-frame + last-frame images (same characters/style), upload First/last frame, paste fight prompt, up to 12s, generate; chain clips in CapCut using last frame of one as first of next. Prompt pattern: image prompts specify shot, characters left/right, clean line art, flat cel shading, 16:9; fight prompts name who charges/blocks, camera move (tracks fast beside him), impact (sparks explode), hold clash, 'Anime style, fast motion, speed lines, no text'. Notion: app.notion.com/p/Free-Anime-Fight-Scenes-Agnes-Video-Generator-Prompts-4395efaf0ec1814f9ff4dd1bab6a921c", "linkIds": []}, {"branch": "TECH", "code": "M-76", "name": "CAPCRAFT CAPTIONS APP", "tag": "TOOL", "description": "CapCraft \u2014 on-device Android captions app (Dec 17 DM link, kept Dec 29 batch cleaning, also sent to MODS chat). https://github.com/artcraft-android/capcraft-android", "linkIds": []}, {"branch": "TECH", "code": "M-77", "name": "CLAUDE VIRAL GAME GUIDE", "tag": "GUIDE", "description": "Claude viral game guide (Dec 17 DM link, kept Dec 29 batch cleaning, reminder set Sunday Jan 3 2027): https://claude.ai/artifact/GUgXQNNRBfREPUQ2CkCGnU", "linkIds": []}, {"branch": "TECH", "code": "M-78", "name": "GITHUB SPEC KIT", "tag": "TOOL", "description": "GitHub Spec Kit (kept Dec 29 batch cleaning): spec-driven development toolkit for AI coding agents. Install: uv tool install specify-cli, then specify init my-project. Agent-chat flow: /speckit-constitution (project rules) \u2192 /speckit-specify (what/why) \u2192 /speckit-plan (how) \u2192 /speckit-tasks \u2192 /speckit-implement \u2192 /speckit-converge, review each step. Also bug-fix and idea-assessment processes. Worth it for big builds (e.g. Balance Bhai-scale app in AntiGem), overkill for small fixes. https://github.com/github/spec-kit", "linkIds": []}, {"branch": "TECH", "code": "M-79", "name": "FREEFIELD EM SOLVER", "tag": "TOOL", "description": "FreeField \u2014 open-source EM (electromagnetic) field solver (Dec 18 DM link, kept Dec 29 batch cleaning): https://github.com/neuregex/freefield", "linkIds": []}, {"branch": "TECH", "code": "M-80", "name": "5 AI TOOLS LIST", "tag": "TOOL", "description": "5 AI tools doc (Dec 18 DM link @tharunnaik.0, read + kept Dec 29): 1 AudioDrop audiodrop.app 2 Scribe scribehow.com (step-by-step guides) 3 HeyClicky heyclicky.com (not fully free) 4 Photoroom photoroom.com (bg remove/product photos, Play Store) 5 Prelap prelap.io. Doc: docs.google.com/document/d/1c7tZ9NthLn2D1OKOdTGzprfD2_BMQHHo1ZX3HWU0ZdY", "linkIds": []}, {"branch": "TECH", "code": "M-81", "name": "GSOC 2027 PLAN", "tag": "GUIDE", "description": "GSoC 2027 plan, 89 orgs (Dec 18 DM link @tensor._.boy, kept Dec 29 for future use): https://my.zernio.com/r/8e8efcd2ed8b1ff5f0f0b09d/0 \u2014 Google Summer of Code, stipend for open-source coding, needs strong coding.", "linkIds": []}, {"branch": "TECH", "code": "M-82", "name": "INSPICADO DESIGN LIBRARY", "tag": "TOOL", "description": "Inspicado (kept Dec 29): free app-design reference library, 465K screens/118K flows/24K creator ads at inspicado.com, browse free no account. AI connect via MCP (inspicado.com/api/mcp) or skill github.com/inspicado/skills, free account, works Claude/ChatGPT/Codex/Cursor. Useful for Ryzentronz/Balance Bhai UI references.", "linkIds": []}, {"branch": "EDITING", "code": "M-83", "name": "UNPARALLELED MOTION DESIGN SKILL", "tag": "SKILL", "description": "Unparalleled Motion Design (learned Dec 29): MIT skill making coding agents direct motion-graphics video not slideshows, Remotion default, Node 20+ffmpeg. Install npx github:Phantom-Con-Artist/unparalleled-motion-design. Commands /create /polish /report-slop /reanimate /showreel. Library: 25 directions, 66 joins, 41 camera moves, 21 recipes, 12 style-bank films. Rules: plan every shot+join, joins must beat plain cut, brand authentic never redrawn, evidence gate before delivery, flash-check for epilepsy. https://github.com/phantom-con-artist/unparalleled-motion-design", "linkIds": []}, {"branch": "EDITING", "code": "M-84", "name": "CPP-3D-STYLES FILM STYLE", "tag": "STYLE", "description": "cpp-3d-styles (kept Dec 29, Aseem: remind me of this style when useful or when I ask editing styles): C++ code-generated 3D style films, repo github.com/petergpt/cpp-3d-styles, guide thepatchnotesai.com/free#cpp-3d-styles. Moon Cat test film made Dec 20 (workspace/your_files/cpp-test-film.mp4, source workspace/cpp-3d-styles-test/study-509/shot.cpp).", "linkIds": []}, {"branch": "TECH", "code": "M-85", "name": "SNAP PRESENTATION PROMPT", "tag": "PROMPT", "description": "Snap presentation prompt (Dec 21 DM link, kept Dec 29): Claude artifact prompt to make presentations fast. https://claude.ai/artifact/JSHBRPGK5uPdF65FtgoVWR", "linkIds": []}, {"branch": "TECH", "code": "M-86", "name": "OPENTV", "tag": "TOOL", "description": "OpenTV (Dec 21 DM link, kept Dec 29): open-source TV app repo. https://github.com/nexu-io/opentv", "linkIds": []}, {"branch": "TECH", "code": "M-87", "name": "SITEPEEL SLOP CHECKER", "tag": "TOOL", "description": "SitePeel AI slop checker (Dec 20 DM link, kept Dec 29): free tool checking if a website looks AI-generated. https://sitepeel.dev/free-tools/ai-slop-checker/", "linkIds": []}, {"branch": "EDITING", "code": "M-88", "name": "PROMPT MOTION LIBRARY", "tag": "PROMPT", "description": "Prompt Motion (Dec 22 DM link, kept Dec 29, also sent to Editing chat): 400+ Claude animation prompts library. https://prompt-motion.com/?utm_source=sp_auto_dm&utm_referrer=sp_auto_dm", "linkIds": []}, {"branch": "TECH", "code": "M-89", "name": "CHROME DEVTOOLS MCP", "tag": "TOOL", "description": "Chrome DevTools MCP (kept Dec 29; Aseem rule: tell me when the useful time comes): AI agents control/inspect/debug live Chrome. Chromium is present on his phone (Dec 28), so AntiGem route possible when exact-page debugging needed. https://github.com/ChromeDevTools/chrome-devtools-mcp", "linkIds": []}, {"branch": "TECH", "code": "M-90", "name": "OPEN-SOURCE TOOLS CAROUSEL", "tag": "TOOL", "description": "Open-source carousel (Dec 24 DM link @kalypsodesigns, taken Dec 29): Anarlog anarlog.so (meeting notes) \u00b7 Rakazo rakazo.com \u00b7 OpenScreen getopenscreen.com (screen recording) \u00b7 OpenMontage openmontage.video (video) \u00b7 SigNoz signoz.io (monitoring).", "linkIds": []}, {"branch": "EDITING", "code": "M-91", "name": "SURAJ OPEN-SOURCE DESIGN TOOLS", "tag": "TOOL", "description": "Suraj design tools (collected Dec 29 via Link comment): Orbkit orbkit.zzzzshawn.cloud \u00b7 OpenPencil openpencil.dev \u00b7 Penpot penpot.app (Figma alternative) \u00b7 OpenDesign open-design.ai \u00b7 Upscayl upscayl.org (image upscale).", "linkIds": []}, {"branch": "EDITING", "code": "M-92", "name": "FFRAMES", "tag": "TOOL", "description": "fframes (Dec 27 DM link, kept Dec 29): fast programmatic video rendering framework in Rust, Remotion alternative, 8k stars. Useful for Doom/Antigravity code-video renders. https://github.com/dmtrKovalenko/fframes", "linkIds": []}, {"branch": "EDITING", "code": "M-93", "name": "SANDESH ANTIGRAVITY SKILLS + CLIPPING", "tag": "SKILL", "description": "Sandesh Antigravity skills (learned Dec 29): 11-in-1 animation pack github.com/29Sandesh/antigravity-animation-skills (Zack D, Kurzgesagt, stick-figure, Minecraft, Dan Koe styles); money clipping sites clipping.net + logoimpress.com (per-view pay claims unverified); horror/Sheru Bhai prompt docs via linktr.ee/sandesh.agrawal.", "linkIds": []}, {"branch": "EDITING", "code": "M-94", "name": "LYRIA 4", "tag": "TOOL", "description": "Music generation tool Aseem wants remembered for edits/reels. Added Dec 29, 2026 at his word. Use when edit needs generated music.", "linkIds": []}, {"branch": "TECH", "code": "M-95", "name": "HAPPENSTANCE / OPAL / STIMULER", "tag": "TOOL", "description": "From reel DaafvExSAWP (@upskillwithmanish, Raj Shamani tools) Dec 29, Aseem said Mind lo petey. Happenstance (happenstance.ai): AI search your connections for jobs/sales/hiring. Opal: blocks YouTube/Instagram doomscrolling. Stimuler: speaking fluency/confidence practice. Stimuler relevant to his speaking-voice work.", "linkIds": []}, {"branch": "TECH", "code": "M-96", "name": "LIGHTPDF", "tag": "TOOL", "description": "lightpdf.com \u2014 free AI cloud PDF editor: edit/convert/sign/annotate/merge PDF keeping same format. From reel DcxYiykMTfl (@striff_01) Dec 29, Aseem said Mind lo petu. Caution from reel itself: do not misuse (editing documents). BHMS notes/PDF work use.", "linkIds": []}];
+setTimeout(()=>{
+ const rows=[['TECH',30],['EDITING',26],['PERSONAL',16],['BHMS',10],['DOOM',4],['ENTERTAINMENT',4],['ZAHID',4],['ANTIGEM',1],['VENOM',1]];
+ const el=document.getElementById('legendList');
+ if(el) el.innerHTML=rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:18px"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('');
+ const set=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
+ set('statChats','96'); set('statPrompts','96'); set('statMessages','3658'); set('statFiles','0'); set('statSkills','0');
+ set('honestNote','Ae.Cym Mind cloned · 96 memories');
+},300);
+</script>
+
+<style>
+.hud{position:fixed;z-index:20;color:#e6f2ff;font-family:Inter,system-ui,sans-serif}
+.hud-tl{top:16px;left:20px}.hud-tr{top:16px;right:20px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hud-bl{bottom:18px;left:20px}.hud-br{bottom:18px;right:20px}
+.hud h1{font-size:17px;font-weight:300;margin:0}
+#legendList{margin-top:10px;font-size:11px;line-height:1.7}
+.tab-btn{background:none;border:0;color:rgba(200,225,255,.6);margin-right:16px;font-size:12px;cursor:pointer}
+.tab-btn.active{color:#fff}
+#searchInput{background:transparent;border:0;outline:0;color:#fff}
+.hidden{display:none!important}
+.hud-tl{width:180px}.hud-tl>div{font-size:10.5px;color:rgba(210,235,255,.65);line-height:1.6}
+#importModal{display:none}
+</style>
+<script>
+setInterval(()=>{const e=document.getElementById('honestNote');if(e&&!e.textContent.includes('cloned')){e.textContent='Ae.Cym Mind cloned · 96 memories';document.getElementById('statChats').textContent='96';document.getElementById('statMessages').textContent='3658';}},1000);
+</script>
+</body>
+</html>
