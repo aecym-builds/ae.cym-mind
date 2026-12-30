@@ -2,6 +2,15 @@
 
 One entry per night, newest first. Written by Ultron.
 
+## December 30, 2026
+
+- 29 commits today, all in ai-brain.html and index.html (still identical). The memory data file did not change.
+- Realms pass: 275 merged memories mapped into realms, realms wired into the HUD, one realm name in the UI, realm button moved to the corner, bottom option row removed, dots updated.
+- Card pass: glass card opens from the right and slides on tap, next and previous inside the card, blur limited to the realm, tags hidden, realm fonts fixed, side dialogue card, important count on tap fixed.
+- Extras: small looping background music with a toggle button, and the zoom lag fixed.
+
+Ultron
+
 ## December 29, 2026
 
 - Split the site into three files: index.html now serves the AI Brain, ai-brain.html holds the brain page itself, and the wheel moved out to its own wheel.html.
