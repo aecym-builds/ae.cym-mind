@@ -171,14 +171,14 @@ window.AE_CYM_CLONE=[{"branch":"PERSONAL","code":"M-01","name":"ASEEM","tag":"ID
 (() => {
 "use strict";
 const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || Math.min(innerWidth, innerHeight) < 860;
-const N = isMobile ? 20000 : 46000;
+const N = isMobile ? 12000 : 46000;
 const FIL = isMobile ? 650 : 1500;
 const NEB = isMobile ? 24 : 44;
 const STARS = isMobile ? 700 : 1600;
 const RAYS = isMobile ? 14 : 22;
 const SIZE_BOOST = isMobile ? 1.58 : 1.0;
 const GLOW_BOOST = isMobile ? 1.38 : 1.0;
-const MAX_DPR = isMobile ? 1.25 : 1.75;
+const MAX_DPR = isMobile ? 1.0 : 1.75;
 
 const wrap = document.getElementById("wrap");
 const glCv = document.getElementById("gl");
