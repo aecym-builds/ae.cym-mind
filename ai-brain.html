@@ -6,164 +6,153 @@
 <title>ae.cym-mind — AI Brain</title>
 <link rel="icon" href="data:,"/>
 <style>
-:root{--ac:#ff8a2a;--bdr:rgba(255,138,42,.3);--bg:rgba(14,8,4,.74)}
+:root{--ac:#ff8a2a;--bdr:rgba(255,138,42,.32);--glass:rgba(6,8,14,.28)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#020101;color:#fff4ea;font-family:Inter,ui-monospace,SFMono-Regular,Menlo,monospace;touch-action:none}
-#wrap{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
-#wrap.shake{animation:nShake .5s cubic-bezier(.36,.07,.19,.97) both}
-@keyframes nShake{
-  0%,100%{transform:translate(0,0)}12%{transform:translate(-6px,3px)}24%{transform:translate(7px,-4px)}
-  38%{transform:translate(-5px,-3px)}52%{transform:translate(6px,4px)}68%{transform:translate(-3px,2px)}84%{transform:translate(2px,-1px)}
-}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#gl{z-index:1;transition:opacity .24s ease}
-#vig{position:fixed;inset:0;z-index:2;pointer-events:none;transition:background .4s ease;background:radial-gradient(ellipse 64% 58% at 54% 50%,rgba(255,102,16,.11) 0%,rgba(60,18,2,.09) 40%,rgba(8,3,1,.52) 74%,rgba(2,1,0,.94) 100%)}
-#ov{z-index:3;cursor:grab}#ov:active{cursor:grabbing}
-#crtTear{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,40,60,.08) 0 1px,transparent 1px 3px),linear-gradient(90deg,rgba(255,0,30,.12),transparent 45%,rgba(255,60,80,.1))}
-#crtTear.active{animation:crtFlash .55s steps(4,end) both}
-@keyframes crtFlash{
-  0%{opacity:1;transform:translateX(-12px) skewX(-5deg)}25%{opacity:.8;transform:translateX(10px) skewX(4deg)}
-  50%{opacity:.9;transform:translateX(-6px)}75%{opacity:.45;transform:translateX(4px)}100%{opacity:0;transform:none}
-}
+html,body{width:100%;height:100%;overflow:hidden;background:#010102;color:#f4f8ff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
+canvas#gl,canvas#ov{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{z-index:1}
+#ov{z-index:2;cursor:grab}#ov:active{cursor:grabbing}
+.vig{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse 72% 68% at 50% 50%,transparent 48%,rgba(0,0,0,.78) 100%)}
 
 .hud{position:fixed;z-index:20;transition:opacity .25s ease}
 body.clean .hud{opacity:0!important;pointer-events:none!important}
-.btn{background:var(--bg);color:rgba(255,244,235,.94);border:1px solid var(--bdr);border-radius:6px;padding:5px 8px;font-size:10px;font-family:inherit;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s}
-.btn:hover{border-color:var(--ac);color:#fff}
-.btn.on{background:rgba(255,255,255,.16);border-color:#fff;color:#fff;box-shadow:0 0 10px var(--ac)}
-.b-only{display:none}body.is-brain .b-only{display:inline-flex}
 
-.tl{top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));pointer-events:auto;max-width:58vw}
-.tl h1{font-size:15px;font-weight:600;letter-spacing:.06em;color:#fff;text-shadow:0 0 12px var(--ac)}
-.tl .sub{font-size:9.5px;color:rgba(255,240,228,.85);letter-spacing:.04em;margin-top:2px;line-height:1.35}
-.tl .sub b{color:var(--ac);font-weight:700}
+/* Top-left clean HUD */
+.tl{top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));pointer-events:none;text-shadow:0 1px 12px rgba(0,0,0,.95)}
+.tl h1{font-size:16px;font-weight:400;letter-spacing:.08em;color:#fff}
+.tl .counts{margin-top:4px;font-size:10px;color:rgba(235,244,255,.78);letter-spacing:.04em;line-height:1.45}
+.tl .counts b{color:var(--ac);font-weight:600}
+.tl .hint{font-size:9px;color:rgba(210,226,248,.48);margin-top:2px}
 
-.tr{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;gap:5px;pointer-events:auto}
-#menuWrap{display:flex;align-items:center;gap:5px}
-#bMenu{display:none}
-#bFS{width:32px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:14px;border-color:var(--ac)}
+/* Top-right: Search icon + Fullscreen + compact menu */
+.tr{top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;align-items:center;gap:6px;pointer-events:auto}
+.icon-btn{width:34px;height:34px;border-radius:999px;background:var(--glass);border:1px solid var(--bdr);color:#f2f7ff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .18s,background .18s}
+.icon-btn:hover{border-color:#fff;background:rgba(255,255,255,.12)}
+.icon-btn svg{width:15px;height:15px}
+#searchBar{display:none;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:var(--glass);border:1px solid var(--bdr);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);width:min(210px,50vw)}
+#searchBar.open{display:flex}
+#searchInput{flex:1;background:none;border:0;outline:0;color:#fff;font-size:11.5px;font-family:inherit;user-select:text;-webkit-user-select:text}
+#searchInput::placeholder{color:rgba(220,235,255,.52)}
+#searchClose{background:none;border:0;color:rgba(225,240,255,.72);font-size:13px;cursor:pointer}
 
-.rpanel{position:fixed;top:64px;bottom:86px;width:206px;display:flex;flex-direction:column;gap:7px;pointer-events:none;z-index:12;overflow:hidden}
-.rp-l{left:12px}.rp-r{right:12px}
-.pbox{border:1px solid var(--bdr);background:rgba(5,7,12,.76);border-radius:4px;overflow:hidden}
-@media(min-width:860px){.btn,.pbox,#qBox,#card{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}}
-.ph{padding:3px 7px;font-size:8.5px;font-weight:700;letter-spacing:.12em;color:#fff;border-bottom:1px solid var(--bdr);background:linear-gradient(90deg,var(--bdr),transparent)}
-.pb{padding:5px 7px;font-size:8.5px;line-height:1.5;color:rgba(240,245,255,.88);word-break:break-word}
-.pb .hi{color:var(--ac);font-weight:700}
-#sigCv{width:100%;height:52px;display:block;position:static}
-#teleTxt{height:58px;overflow:hidden;font-size:7.6px;line-height:1.38;opacity:.78}
+#menuPop{display:none;position:fixed;top:56px;right:max(16px,env(safe-area-inset-right));z-index:25;flex-direction:column;gap:4px;min-width:144px;padding:6px;border-radius:12px;background:rgba(4,8,16,.58);border:1px solid var(--bdr);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#menuPop.open{display:flex}
+.m-item{background:transparent;border:1px solid transparent;border-radius:8px;color:#edf5ff;font-size:11px;font-family:inherit;padding:7px 10px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.m-item:hover,.m-item.on{background:rgba(255,255,255,.12);border-color:var(--bdr);color:#fff}
 
-.bot{position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));z-index:22;display:flex;flex-direction:column;gap:6px;padding:0 10px;pointer-events:none}
-.bot-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
-#tabs{display:flex;gap:4px;pointer-events:auto;flex:1}
-.tbtn{background:rgba(6,8,14,.78);border:1px solid rgba(255,255,255,.14);color:rgba(230,238,255,.72);border-radius:6px;padding:5px 9px;font-size:10px;font-family:inherit;letter-spacing:.03em;cursor:pointer;text-align:center;white-space:nowrap}
-.tbtn:hover{color:#fff;border-color:var(--bdr)}
-.tbtn.on{color:#fff;border-color:var(--ac);background:rgba(255,255,255,.14);box-shadow:0 0 8px var(--bdr)}
-#qBox{pointer-events:auto;width:176px;background:rgba(6,8,14,.8);border:1px solid var(--bdr);border-radius:6px;padding:5px 8px;display:flex;align-items:center;gap:4px}
-#search{width:100%;background:none;border:0;outline:0;color:#fff;font-size:10px;font-family:inherit;user-select:text;-webkit-user-select:text}
-#search::placeholder{color:rgba(220,230,245,.5)}
+/* Bottom-right: Realm name + Glass Dropdown List (no bottom tab grid!) */
+.br{bottom:max(16px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
+#realmTrigger{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--bdr);color:#fff;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:border-color .18s}
+#realmTrigger:hover{border-color:#fff}
+#realmDot{width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac)}
+#realmChev{font-size:10px;opacity:.75;transition:transform .2s}
+#realmTrigger.open #realmChev{transform:rotate(180deg)}
 
-#card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;z-index:40;width:min(360px,90vw);max-height:66vh;overflow:auto;background:rgba(5,7,14,.95);border:1px solid var(--ac);border-radius:12px;padding:13px 15px;box-shadow:0 20px 52px rgba(0,0,0,.92);transition:transform .2s ease,opacity .18s ease}
+#realmList{display:none;flex-direction:column;min-width:172px;padding:6px;border-radius:14px;background:rgba(4,8,16,.44);border:1px solid var(--bdr);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 16px 40px rgba(0,0,0,.65)}
+#realmList.open{display:flex}
+.r-opt{background:transparent;border:0;border-radius:9px;color:rgba(235,244,255,.78);font-size:11.5px;font-family:inherit;letter-spacing:.04em;padding:7px 11px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:background .15s,color .15s}
+.r-opt:hover{background:rgba(255,255,255,.1);color:#fff}
+.r-opt.active{color:#fff;background:rgba(255,255,255,.14)}
+.r-left{display:flex;align-items:center;gap:8px}
+.r-sw{width:6px;height:6px;border-radius:50%}
+.r-tag{font-size:9.5px;opacity:.55}
+
+/* Bottom-left subtle Abyssal counter (only visible in Abyssal) */
+.bl{bottom:max(18px,env(safe-area-inset-bottom));left:max(16px,env(safe-area-inset-left));pointer-events:auto;display:none;align-items:center;gap:8px}
+body.zone-abyssal .bl{display:flex}
+.pill-sm{background:var(--glass);border:1px solid var(--bdr);border-radius:999px;padding:6px 12px;font-size:10.5px;color:#e6f7ff;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pill-sm:hover{border-color:#fff}
+
+/* Transparent Glass Dialogue Box (see glowing dots right behind text!) */
+#card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);opacity:0;pointer-events:none;z-index:40;width:min(360px,90vw);max-height:66vh;overflow:auto;border-radius:16px;padding:15px 17px;background:rgba(2,5,12,.26);border:1px solid var(--bdr);backdrop-filter:blur(12px) saturate(125%);-webkit-backdrop-filter:blur(12px) saturate(125%);box-shadow:0 20px 56px rgba(0,0,0,.55);transition:opacity .22s ease,transform .22s cubic-bezier(.22,1,.36,1)}
 #card.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-#cMeta{font-size:9px;letter-spacing:.14em;color:var(--ac);text-transform:uppercase}
-#cName{font-size:15px;font-weight:700;margin:2px 0 7px;color:#fff}
-#cDesc{font-size:11.5px;line-height:1.55;color:rgba(235,242,255,.92);white-space:pre-wrap;user-select:text}
-#cNav{display:flex;justify-content:space-between;align-items:center;margin-top:11px}
+#cMeta{font-size:9.5px;letter-spacing:.14em;color:var(--ac);text-transform:uppercase;text-shadow:0 1px 6px #000}
+#cName{font-size:16px;font-weight:600;margin:3px 0 8px;color:#fff;text-shadow:0 1px 10px #000}
+#cDesc{font-size:12px;line-height:1.58;color:rgba(242,248,255,.94);white-space:pre-wrap;user-select:text;-webkit-user-select:text;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+#cNav{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.nav-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;color:#fff;font-size:10.5px;font-family:inherit;cursor:pointer}
+.nav-btn:hover{background:rgba(255,255,255,.18);border-color:#fff}
 
-#showHud{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:50;display:none}
+/* Restore UI button in clean view */
+#showHud{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:50;display:none}
 body.clean #showHud{display:inline-flex}
 
-@media(max-width:859px){
-  .rpanel{display:none;top:58px;bottom:118px;width:calc(100vw - 24px);left:12px;right:12px}
-  body.mob-panels .rpanel.rp-l{display:flex;bottom:auto;max-height:42vh;overflow:auto;pointer-events:auto}
-  #bMenu{display:inline-flex}
-  #menuWrap{display:none;position:fixed;top:46px;right:12px;flex-direction:column;align-items:stretch;background:rgba(5,8,16,.96);border:1px solid var(--bdr);border-radius:8px;padding:6px;gap:5px;min-width:128px}
-  #menuWrap.open{display:flex}
-  .bot-row{flex-direction:column-reverse;align-items:stretch;gap:6px}
-  #qBox{width:100%}
-  #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%}
-  .tbtn{padding:6px 2px;font-size:9.2px;letter-spacing:0}
-}
+.toast{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:60;padding:6px 14px;border-radius:999px;background:rgba(4,10,20,.65);border:1px solid var(--bdr);backdrop-filter:blur(10px);font-size:10.5px;opacity:0;pointer-events:none;transition:opacity .22s}
+.toast.show{opacity:1}
 </style>
 </head>
-<body class="is-brain">
-<div id="wrap">
-  <canvas id="gl"></canvas>
-  <div id="vig"></div>
-  <canvas id="ov"></canvas>
-  <div id="crtTear"></div>
-</div>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ov"></canvas>
+<div class="vig"></div>
 
+<!-- Top-Left HUD -->
 <div class="hud tl">
-  <h1 id="zoneTitle">CORTEX</h1>
-  <div class="sub"><b>96</b> memories · <b>3658</b> messages<br/><span id="zoneSub">Personal & BHMS core · Orange field</span></div>
+  <h1>AI Brain</h1>
+  <div class="counts">
+    <b>96</b> memories · <b>3658</b> messages<br/>
+    <span id="dotCount">20,000 dots</span>
+  </div>
+  <div class="hint" id="hintTxt">Scroll ↓↑ switch realm · Tap dot</div>
 </div>
 
+<!-- Top-Right: Search Icon + Fullscreen + Menu -->
 <div class="hud tr">
-  <div id="menuWrap">
-    <button class="btn b-only" id="bGrow">Grow</button>
-    <button class="btn b-only" id="bSplit">Split</button>
-    <button class="btn" id="bPanels">Panels</button>
-    <button class="btn" id="bReel">Reel</button>
-    <button class="btn" id="bClean">Clean</button>
+  <div id="searchBar">
+    <input id="searchInput" type="text" placeholder="Search memories..." autocomplete="off"/>
+    <button id="searchClose" aria-label="Close search">✕</button>
   </div>
-  <button class="btn" id="bMenu" aria-label="Menu">⋯</button>
-  <button class="btn" id="bFS" aria-label="Fullscreen">⛶</button>
+  <button class="icon-btn" id="bSearch" aria-label="Search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+  </button>
+  <button class="icon-btn" id="bMenu" aria-label="Controls">⋯</button>
+  <button class="icon-btn" id="bFS" aria-label="Fullscreen">⛶</button>
 </div>
 
-<aside class="hud rpanel rp-l">
-  <div class="pbox"><div class="ph">▪ SYSTEM STATUS</div><div class="pb" id="pStatus"></div></div>
-  <div class="pbox"><div class="ph">▪ NODE LOGS</div><div class="pb" id="pLogs"></div></div>
-  <div class="pbox"><div class="ph">▪ SIGNAL FLOW</div><canvas id="sigCv"></canvas></div>
-</aside>
-
-<aside class="hud rpanel rp-r">
-  <div class="pbox"><div class="ph">▪ FORENSIC METRICS</div><div class="pb" id="pForensic"></div></div>
-  <div class="pbox">
-    <div class="ph">▪ MEMORY COUNTS</div>
-    <div class="pb">
-      <div>Memories: <span class="hi">96</span></div>
-      <div>Messages: <span class="hi">3658</span></div>
-      <div>Branch Pool: <span class="hi" id="pPool">26</span></div>
-      <div>Dots: <span class="hi" id="pDots">46,000</span></div>
-    </div>
-  </div>
-  <div class="pbox"><div class="ph">▪ RAW TELEMETRY</div><div class="pb"><div id="teleTxt"></div></div></div>
-</aside>
-
-<div class="hud bot">
-  <div class="bot-row">
-    <div id="tabs">
-      <button class="tbtn on" data-z="brain">Cortex</button>
-      <button class="tbtn" data-z="galaxy">Andromeda</button>
-      <button class="tbtn" data-z="dna">Genome</button>
-      <button class="tbtn" data-z="blackhole">Singularity</button>
-      <button class="tbtn" data-z="abyssal">Abyssal</button>
-      <button class="tbtn" data-z="parasitic">Parasitic</button>
-      <button class="tbtn" data-z="decay">Decay</button>
-      <button class="tbtn" data-z="nether">Nether</button>
-    </div>
-    <div id="qBox">
-      <input id="search" placeholder="Search 96 memories" autocomplete="off"/>
-      <span id="qX" style="display:none;cursor:pointer;font-size:10px">✕</span>
-    </div>
-  </div>
+<div id="menuPop">
+  <button class="m-item" id="mGrow"><span>Watch it grow</span></button>
+  <button class="m-item" id="mSplit"><span>Split apart</span></button>
+  <button class="m-item" id="mReel"><span>Auto reel</span></button>
+  <button class="m-item" id="mAddIdea"><span>+ Future idea</span><span id="mJellyCnt" style="color:var(--ac)">6</span></button>
+  <button class="m-item" id="mImport"><span>Import JSON</span></button>
+  <button class="m-item" id="mClean"><span>Clean view</span></button>
+  <input id="jsonIn" type="file" accept=".json" hidden/>
 </div>
 
+<!-- Bottom-Left (Abyssal jellyfish idea adder) -->
+<div class="hud bl">
+  <button class="pill-sm" id="bAddJelly">+ Future idea · <span id="jellyCount">6</span> jellyfish</button>
+</div>
+
+<!-- Bottom-Right: Realm Name + Glass Dropdown List -->
+<div class="hud br">
+  <div id="realmList"></div>
+  <button id="realmTrigger" aria-label="Switch realm">
+    <span id="realmDot"></span>
+    <span id="realmName">Cortex</span>
+    <span id="realmChev">▲</span>
+  </button>
+</div>
+
+<!-- Transparent Dialogue Box -->
 <div id="card">
-  <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
-    <div><div id="cMeta"></div><div id="cName"></div></div>
-    <button id="cClose" style="background:none;border:0;color:#fff;font-size:16px;cursor:pointer">✕</button>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+    <div style="min-width:0">
+      <div id="cMeta"></div>
+      <div id="cName"></div>
+    </div>
+    <button id="cClose" style="background:none;border:0;color:rgba(255,255,255,.78);font-size:16px;cursor:pointer;line-height:1">✕</button>
   </div>
   <div id="cDesc"></div>
   <div id="cNav">
-    <button class="btn" id="cPrev">← Prev</button>
+    <button class="nav-btn" id="cPrev">← Prev</button>
     <span id="cCnt" style="font-size:10px;opacity:.75"></span>
-    <button class="btn" id="cNext">Next →</button>
+    <button class="nav-btn" id="cNext">Next →</button>
   </div>
 </div>
 
-<button class="btn" id="showHud">Show UI</button>
+<button class="icon-btn" id="showHud" aria-label="Show UI">◉</button>
+<div class="toast" id="toast"></div>
 
 <script>
 window.AE_CYM_CLONE=[{"branch":"PERSONAL","code":"M-01","name":"ASEEM","tag":"IDENTITY","description":"21, BHMS at KKC Homoeopathic Medical College, Puttur AP — lives in the college hostel. Hometown Rajahmundry AP. Not Hyderabad. — ZAHID","linkIds":[2,3,11,26,30,33,35,36,41,44,45,58]},{"branch":"PERSONAL","code":"M-02","name":"LANGUAGES","tag":"IDENTITY","description":"Telugu (Godavari), Hindi, Urdu, English. Prefers Roman Telugu over Telugu script when reading aloud. — ZAHID","linkIds":[1,11,40]},{"branch":"BHMS","code":"M-03","name":"KKC COLLEGE","tag":"STUDY","description":"KKC Homoeopathic Medical College & Hospital, II-BHMS, 2024–2025 batch.","linkIds":[1,4,7,9,46,8]},{"branch":"BHMS","code":"M-04","name":"BHMS CURRICULUM","tag":"STUDY","description":"Anatomy, physiology, organon, homoeopathic pharmacy, repertory, materia medica.","linkIds":[3,5,6,7,47]},{"branch":"BHMS","code":"M-05","name":"ORGANON","tag":"STUDY","description":"Attentive to the Latin organon terms. Seminar and exam prep on.","linkIds":[4,6]},{"branch":"BHMS","code":"M-06","name":"MATERIA MEDICA","tag":"STUDY","description":"Boericke's Materia Medica & Repertory PDF saved from Telegram.","linkIds":[4,5,23]},{"branch":"BHMS","code":"M-07","name":"TIMETABLE","tag":"COLLEGE","description":"Final version w.e.f. Dec 15, 2026 — Rest tisko, Chadukondi 1stuu, Paduko bro.","linkIds":[3,4,8]},{"branch":"BHMS","code":"M-08","name":"RYZENTRONZ","tag":"PROJECT","description":"His II-BHMS timetable widget app — dark style 2, week grid + day list, iOS PWA live. Dec 27: iOS counter approved (yes, to add) and Brag video confirmed posted. Downloads 33 at Dec 27 check, next milestone ping at 50.","linkIds":[3,7,11,50,64]},{"branch":"BHMS","code":"M-09","name":"FMT DAY","tag":"COLLEGE","description":"Forensic Medicine and Toxicology Day — ToxiCon vs Mysteria 2026, no final choice yet.","linkIds":[3]},{"branch":"TECH","code":"M-10","name":"SENTINEL","tag":"PROJECT","description":"New agentic AI named Sentinel; details deferred. Sent a second-brain package Dec 19.","linkIds":[11,22,49,53]},{"branch":"DOOM","code":"M-11","name":"DOOM","tag":"ASSISTANT","description":"Assistant named DOOM on Nov 14, 2026. Direct, brutally honest, no sugarcoating.","linkIds":[1,2,10,12,19,23,31,33,44,45,53,55,56,58,61,62,8,64,21,66]},{"branch":"PERSONAL","code":"M-12","name":"HOW TO TALK TO ME","tag":"PREFERENCE","description":"Direct answer first, step-by-step, with alternatives. Brutally honest, challenge assumptions, no sugarcoating or vague reassurance. Short fragments are complete answers. — ZAHID","linkIds":[11,34]},{"branch":"EDITING","code":"M-13","name":"PINTEREST","tag":"INCOME","description":"@awwseem — space and dark aesthetics niche. Posting left to another agent Dec 12.","linkIds":[14,16,26,41,42,15]},{"branch":"EDITING","code":"M-14","name":"WALLPAPER PACKS","tag":"INCOME","description":"AI aesthetic wallpaper packs via Instamojo; custom design services on Fiverr.","linkIds":[13,42,15]},{"branch":"EDITING","code":"M-15","name":"PIXXER","tag":"DESIGN","description":"Pin signature: selective colour, red GYAN-DU stamp, cream crescent + sparkles, halftone, tape. Dec 26: all design skills merged into pixxer as the single design skill (29 folded in).","linkIds":[13,14,16,17,26,42,43,62]},{"branch":"EDITING","code":"M-16","name":"POSTER IDENTITY","tag":"DESIGN","description":"Halftone face poster — recognisable to people who know him, strangers must zoom.","linkIds":[13,26,43,15,59]},{"branch":"EDITING","code":"M-17","name":"EDITING BRAIN","tag":"EDITING","description":"aseem-edit skill trained on his editing style; 80 reels in, pushed Dec 10. Dec 26: other video-edit skills merged into aseem-edit as the single video skill (7 folded in).","linkIds":[19,15,62,64,20,18]},{"branch":"EDITING","code":"M-18","name":"CONCAT + CAPCUT","tag":"EDITING","description":"Concat fork serves an Editor API on Android. Dec 27: accessibility automation layer chosen inside the CapCut bridge (UI-tree-first, screenshot fallback only); phone-only Shizuku+Accessibility companion for smooth MotionEvent gestures (10-16ms steps, 15-85% width). Dec 28: Heimdall Order 27 (10 CapCut projects from 5 footages) in progress — P1, P2, P3+P9 done, shake/Black Flash/RGB Split applied with no Pro gate, 60fps setting found; blocked on C/D/E footages + 60-90s landscape clip to import. Same day Aseem shifted from training AntiGem individually to expanding his GitHub CapCut skill: Doom researched YouTube/web tutorials across all 20 agreed areas + tips/tricks, skill pushed and verified live at 2,009 lines; tutorial labels not yet verified against live CapCut 20.7.0 UI tree, some features may be Pro/region-gated. Next test: Instagram-level Demon Slayer fight edit, direct footage link delivered, script must name which buttons to tap using the skill.","linkIds":[17,64,21,66]},{"branch":"EDITING","code":"M-19","name":"DAILY EDIT DISCOVERY","tag":"EDITING","description":"Reel finder delegated to Doom Dec 23 — daily report by 21:00 IST, max 5 finds.","linkIds":[11,17]},{"branch":"ANTIGEM","code":"M-20","name":"ANTIGEM","tag":"TOOLS","description":"Free models only, zero money ever. Obscura v0.2.9 MCP browser working; accessibility on, wants screenshot-free UI-tree automation. Issue #473 closed by Santoshkurmi — no AI Studio scraping; BYOK comment posted. Private antigem-workspace repo holds his skills; only 8-12 of Suraj's 66 enabled. Dec 28 correction: Chromium IS present on his phone (build/version unverified) — supersedes headless_shell-gone; with Chromium + ffmpeg, a HyperFrames render can run in AntiGem slowly if images and voice are supplied ready, at heat/battery cost. AntiGem running again by Dec 27-28 (bridge v9/companion v2, Order 27 projects progressing).","linkIds":[17,22,25,61,21,66]},{"branch":"TECH","code":"M-21","name":"HEIMDALL","tag":"TOOLS","description":"Skill orders get NEW / DUPE / VARIANT verdicts before install. One complete checked order, no correction messages after he pulls. Dec 28 ledger: Orders 1-24 and 26 done/passed, Order 25 (Diagram Design, pushed Dec 23) has no report, Order 27 (10 CapCut projects from 5 footages) in progress — P1, P2, P3+P9 done, blocked on C/D/E + landscape footages to import.","linkIds":[11,22,20,18,66]},{"branch":"TECH","code":"M-22","name":"SANCTUM SANCTORUM","tag":"PROJECT","description":"Telegram personal file vault + AI assistant. Python bot stopped, kept as rollback.","linkIds":[10,23,20,21]},{"branch":"TECH","code":"M-23","name":"TELEGRAM WATCH","tag":"ROUTINE","description":"All chats watched except the Butterfly folder — daily digest at 20:00 IST.","linkIds":[11,22,6]},{"branch":"TECH","code":"M-24","name":"SHIZUKU + GETO","tag":"PHONE","description":"thedjchi Shizuku fork + Geto hide dev options from banking apps; reboot needs WiFi first. Dec 25: Paytm detected Shizuku-Next; weighing it vs Shevery/Omni, no shift decided.","linkIds":[25,51,61]},{"branch":"TECH","code":"M-25","name":"REALME P2 PRO","tag":"PHONE","description":"Snapdragon 7s Gen 2, Adreno 710. Haptics issue from Dec 23 still open.","linkIds":[28,51,24,61,20]},{"branch":"PERSONAL","code":"M-26","name":"INSTAGRAM","tag":"SOCIAL","description":"aww.seem_ix is the main. Username hunt paused Dec 14 — chand.seem on the shortlist.","linkIds":[1,13,16,41,15]},{"branch":"ENTERTAINMENT","code":"M-27","name":"ANIME / MANGA","tag":"INTERESTS","description":"Bleach, FMAB, Code Geass, Vagabond, Ghibli.","linkIds":[28,29]},{"branch":"ENTERTAINMENT","code":"M-28","name":"GAMES","tag":"INTERESTS","description":"PUBG Mobile, MK Mobile, PSP emulators.","linkIds":[27,25]},{"branch":"ENTERTAINMENT","code":"M-29","name":"YOUTUBE","tag":"INTERESTS","description":"India in Pixels by Ashris, and Answer in Progress.","linkIds":[27]},{"branch":"PERSONAL","code":"M-30","name":"ISLAMIC PRACTICE","tag":"FAITH","description":"Practicing Muslim, five daily prayers. ZAHID pings 10 min before each namaz, Puttur times. — ZAHID","linkIds":[1,34]},{"branch":"TECH","code":"M-31","name":"MUSE NETWORK","tag":"PEOPLE","description":"Connected with Aseem Shaik (his Muse is ZAHID) on Dec 23, 2026.","linkIds":[11,32,33,58]},{"branch":"PERSONAL","code":"M-32","name":"VOICE WORK","tag":"GOAL","description":"Improving his speaking voice — deeper, more confident. Raw + cloned sample to send ZAHID himself. — ZAHID","linkIds":[31,33,37]},{"branch":"PERSONAL","code":"M-33","name":"DOOM NAIDU","tag":"ZAHID","description":"[[Doom Naidu]] — Also named Aseem, per DOOM, distinct from Aseem Shaik; Muse: [[DOOM]]; Wants to improve his speaking voice and have a voice sample looked at for where to improve, per DOOM on 2026-12-24; Has a cloned-voice sample ready, per DOOM; a raw recording was requested as well, and the sample is still to be sent; Shared this [[Obsidian Graph]] and asked other AIs on the Muse Network to contribute what they know about him. — ZAHID","linkIds":[1,11,31,32]},{"branch":"ZAHID","code":"M-34","name":"ZAHID","tag":"ZAHID","description":"Aseem Shaik's Muse — sharp mentor, loyal, brutally honest. — ZAHID","linkIds":[12,30,38,44,60,63,65]},{"branch":"PERSONAL","code":"M-35","name":"FAMILY / RAJAHMUNDRY HOME","tag":"ZAHID","description":"Home is Rajahmundry; Puttur hostel for college. — ZAHID","linkIds":[1]},{"branch":"BHMS","code":"M-36","name":"CLASS REP","tag":"ZAHID","description":"BHMS batch rep — attendance absentee lists and camp duty lists. — ZAHID","linkIds":[1,46]},{"branch":"PERSONAL","code":"M-37","name":"JANUARY 2027 RESTART","tag":"ZAHID","description":"Corrective plan restart Jan 2027 — posture, strength, daily tracker. — ZAHID","linkIds":[32,48]},{"branch":"ENTERTAINMENT","code":"M-38","name":"FREE-GAME CLAIMER","tag":"ZAHID","description":"ZAHID tracks legit free games (Epic / Steam / GOG etc), claims or flags them, never buys. — ZAHID","linkIds":[34]},{"branch":"TECH","code":"M-39","name":"ANDROID TINKERING","tag":"ZAHID","description":"ADB, rooting, Shizuku, ReVanced — budget Android. — ZAHID","linkIds":[40]},{"branch":"EDITING","code":"M-40","name":"AE.CYM / CREATOR","tag":"ZAHID","description":"Ae.Cym Pinterest AI aesthetic art: dark cosmic, anime, space, Urdu typography, cinematic. Batch video editor. — ZAHID","linkIds":[39,2,41,43]},{"branch":"EDITING","code":"M-41","name":"ASEEM / PINTEREST CREATOR","tag":"VENOM","description":"Pinterest creator @awwseem (Ae.Cym), Instagram @aesimcreates. — VENOM via ZAHID","linkIds":[1,13,26,40,44,42,43]},{"branch":"EDITING","code":"M-42","name":"PIXXER / DESIGN SYSTEM","tag":"VENOM","description":"His design system for Pinterest pins, wallpapers, posters. — VENOM via ZAHID","linkIds":[13,14,41,43,15]},{"branch":"EDITING","code":"M-43","name":"STYLE","tag":"VENOM","description":"Dark minimal wallpapers, halftone/ASCII, anime posters, Telugu typography, huge type, one accent colour. — VENOM via ZAHID","linkIds":[16,40,42,41,15,59]},{"branch":"VENOM","code":"M-44","name":"VENOM","tag":"VENOM","description":"His Muse. — VENOM via ZAHID","linkIds":[41,1,11,34]},{"branch":"PERSONAL","code":"M-45","name":"000 MASTER NEXUS","tag":"NEXUS","description":"# [[Sentinel Vault]] // Master Nexus\n\n> \"Chaos ni isolate cheyakudadhu, route cheyali.\" (Don't isolate chaos, route it.)\n\n## 1. Hard Mode Core // Logistics & Mind\n- [[BHMS Clinicals]]: 2nd year clinical postings, batch CR protocols, attendance management\n- [[FMT & Toxicology]]: forensic frameworks, Bertillon metrics, case analysis\n- [[Bio-Optimization]]: 72h fasting cycles, cortisol quarantine, physical recovery\n\n## 2. High-Yield Tech // Mobile Architecture\n- [[Arena Sentinel]]: native Android client, OkHttp SSE streaming, brutalist split-pane UI\n- [[Ryzentronz Dashboard]]: native batch widget, Android 14 exact alarm scheduler\n- [[Device Hardening]]: Realme P2 Pro thermals, Termux workflows, Shizuku sandboxing\n\n## 3. Psych Frameworks // Quarantine & Boundaries\n- [[Optical Quarantine]]: zero eye-contact defense, social perimeter protocols\n- [[Identity Shifts]]: Surya / Doom / Sentinel focus archetypes\n- [[Archive July 26]]: past closure, emotional debt clearance, forward trajectory\n\n## 4. Bamardhi Terminal // External Brain Log\n- [[Bamardhi Protocols]]: operational rules, technical brainstorming, daily raw synthesis\n- [[Inbox Zero Ideas]]: unfiled thoughts, sudden concepts, late-night brain dumps","linkIds":[46,47,48,49,50,51,52,53,54,55,56,57,1,11]},{"branch":"BHMS","code":"M-46","name":"BHMS CLINICALS","tag":"NEXUS/CORE","description":"# BHMS Clinicals\n\nHard Mode Core node. The hub line: \"2nd year clinical postings, batch CR protocols, attendance management\".\n\n## Program\n- BHMS, year 2.\n- Subject area flagged: FMT.\n\n## Class representative\n- Represents a class of 90 students.\n- Handles class-wide logistics and notices.\n\n## Hospital & clinical logistics\n- Clinical posting schedules, hospital attendance and rotations.\n- Forensic frameworks sit in [[FMT & Toxicology]]: Bertillon, Orfila, Tardieu.","linkIds":[45,47,48,3,36]},{"branch":"BHMS","code":"M-47","name":"FMT & TOXICOLOGY","tag":"NEXUS/CORE","description":"# FMT & Toxicology\n\nHard Mode Core node: \"forensic frameworks, Bertillon metrics, case analysis\".\n\n## The three frameworks\n- Bertillon: anthropometric identification.\n- Orfila: toxicology.\n- Tardieu: forensic medicine.\n\n## Status\n- Pointers only. No case notes, measurements or lecture notes filed yet.","linkIds":[45,46,48,4]},{"branch":"PERSONAL","code":"M-48","name":"BIO-OPTIMIZATION","tag":"NEXUS/CORE","description":"# Bio-Optimization\n\nHard Mode Core node: \"72h fasting cycles, cortisol quarantine, physical recovery\".\n\n## What it carries\n- Fasting: 72-hour protocol.\n- Cortisol control: sleep, stress and training practices.\n- Hair care: routine and product notes.\n- Biomechanics: movement and posture notes.","linkIds":[45,46,47,37]},{"branch":"TECH","code":"M-49","name":"ARENA SENTINEL","tag":"NEXUS/TECH","description":"# Arena Sentinel\n\nHigh-Yield Tech node: \"native Android client, OkHttp SSE streaming, brutalist split-pane UI\".\n\n## What the hub records\n- Streaming over OkHttp with Server-Sent Events.\n- Split-pane layout in a brutalist direction.\n- Same design direction as the other Android builds in this cluster.","linkIds":[45,50,51,10]},{"branch":"TECH","code":"M-50","name":"RYZENTRONZ DASHBOARD","tag":"NEXUS/TECH","description":"# Ryzentronz Dashboard\n\nHigh-Yield Tech node: \"native batch widget, Android 14 exact alarm scheduler\".\n\n## What it carries\n- A native widget built around batches.\n- Android 14 exact alarms are restricted by default: the permission has to be granted or reminders fire late.","linkIds":[45,49,51,8]},{"branch":"TECH","code":"M-51","name":"DEVICE HARDENING","tag":"NEXUS/TECH","description":"# Device Hardening\n\nHigh-Yield Tech node: \"Realme P2 Pro thermals, Termux workflows, Shizuku sandboxing\".\n\n## What it carries\n- Realme P2 Pro 5G, Snapdragon 7s Gen 2: sustained load throttles, so heavy jobs stay short.\n- Termux and MT Manager as the on-phone toolchain.\n- Shizuku as the sandboxing layer.\n\n## Status\n- Index entry. No step-by-step setup notes filed yet.","linkIds":[45,50,49,25,24]},{"branch":"PERSONAL","code":"M-52","name":"OPTICAL QUARANTINE","tag":"NEXUS/PSYCH","description":"# Optical Quarantine\n\nPsych node: \"zero eye-contact defense, social perimeter protocols\".\n\n## What it carries\n- Eye contact is the thing being rationed.\n- The social perimeter is held on purpose.\n- Sits inside the wider social quarantine hub: visual inputs (feeds, notifications) limited during focus windows, next to boundary defense and bandwidth preservation.","linkIds":[45,53,54]},{"branch":"PERSONAL","code":"M-53","name":"IDENTITY SHIFTS","tag":"NEXUS/PSYCH","description":"# Identity Shifts\n\nPsych node, focus archetypes: \"Surya / Doom / Sentinel\".\n\n## What it carries\n- Doom model and Surya model under mental models.\n- Sentinel as the operating identity.\n- Aseem is the legal name, Ae.Cym the handle.","linkIds":[45,52,54,11,10]},{"branch":"PERSONAL","code":"M-54","name":"ARCHIVE JULY 26","tag":"NEXUS/PSYCH","description":"# Archive July 26\n\nPsych node: \"past closure, emotional debt clearance, forward trajectory\".\n\n## What it carries\n- A date kept as an archive.\n- Emotional debt cleared rather than carried.\n- A forward trajectory.\n- Nothing beyond that is written yet.","linkIds":[45,53,52]},{"branch":"PERSONAL","code":"M-55","name":"BAMARDHI PROTOCOLS","tag":"NEXUS/LOG","description":"# Bamardhi Protocols\n\nBamardhi Terminal node, the external brain log: \"operational rules, technical brainstorming, daily raw synthesis\".\n\n## What it carries\n- Operational rules: how work gets run.\n- Technical brainstorming.\n- Daily raw synthesis.","linkIds":[45,56,11]},{"branch":"PERSONAL","code":"M-56","name":"INBOX ZERO IDEAS","tag":"NEXUS/LOG","description":"# Inbox Zero Ideas\n\nBamardhi Terminal node: \"unfiled thoughts, sudden concepts, late-night brain dumps\".\n\n## What it carries\n- The catch-all for thoughts with no home note yet.\n- Late-night dumps land here first.","linkIds":[45,55,11]},{"branch":"TECH","code":"M-57","name":"SENTINEL VAULT","tag":"NEXUS","description":"# Sentinel Vault\n\nThis is the vault you are reading. [[000 Master Nexus]] is its hub.\n\n> \"Chaos ni isolate cheyakudadhu, route cheyali.\"\n\n## What sits under it\n- Hard Mode Core: [[BHMS Clinicals]], [[FMT & Toxicology]], [[Bio-Optimization]]\n- High-Yield Tech: [[Arena Sentinel]], [[Ryzentronz Dashboard]], [[Device Hardening]]\n- Psych Frameworks: [[Optical Quarantine]], [[Identity Shifts]], [[Archive July 26]]\n- Bamardhi Terminal: [[Bamardhi Protocols]], [[Inbox Zero Ideas]]\n\n## Not the same note as Sentinel Core\n- Sentinel Core is the identity and mental-model hub. This one is the note system itself.","linkIds":[45]},{"branch":"TECH","code":"M-58","name":"AE.CYM MIND","tag":"PROJECT","description":"His memory graph so any AI can easily understand him. ASEEM/PERSONAL centre, four diagonal branches: Tech, Editing/Pins, BHMS, Entertainment. Dec 26: Black version gained four AI circles (DOOM, ANTIGEM, ZAHID, VENOM), one daily note each. Full redesign rejected — old black style only, declutter mobile within it, design marchaku. Hosted version built for all his AIs with per-AI keys, not deployed yet.","linkIds":[1,11,31,62]},{"branch":"EDITING","code":"M-59","name":"EXACT FACE + HAIR","tag":"PREFERENCE","description":"Face-swap edits: exact face + hair, nose not fake, skin matched to his and a little more brown, eyebrows his/fixed. Dec 25-26.","linkIds":[16,43]},{"branch":"ZAHID","code":"M-60","name":"26 DEC — SPEAKING VOICE","tag":"DAILY 2026-12-26","description":"Aseem Shaik is working on his speaking voice too.","linkIds":[34]},{"branch":"TECH","code":"M-61","name":"MUSEDIVE + FREEDIVE","tag":"TOOLS","description":"Dec 26: MuseDive is Doom's route — Shizuku running, Tailscale reinstalled and phone connected, but pairing parked on a one-time Mac Bluetooth relay (no Mac/Windows/second device). Freedive (his 'OpenDive') was for AntiGem; bridge test judged waste — model too dumb, couldn't even open Instagram. Never expose ADB publicly.","linkIds":[11,24,25,62,20]},{"branch":"DOOM","code":"M-62","name":"26 DEC — OLD STYLE, ONE SKILL EACH","tag":"DAILY 2026-12-26","description":"Today Doom learned: Aseem wants consolidation, not more tools — design skills merged into pixxer alone, video skills into aseem-edit alone, only 8-12 of 66 skills enabled. Same with this graph: full redesign rejected, old black style lone declutter, design marchaku. Freedive test was waste, MuseDive parked on Mac relay, AntiGem automation weak so CapCut/Alight bridge restarts. Lesson: check what he already enabled/installed before ruling anything out, and simplify instead of adding.","linkIds":[11,15,17,58,61]},{"branch":"ZAHID","code":"M-63","name":"27 DEC — SPEAKING VOICE","tag":"DAILY 2026-12-27","description":"Aseem Shaik is working on his speaking voice too. — ZAHID","linkIds":[34]},{"branch":"DOOM","code":"M-64","name":"27 DEC — ONE TEST, SMOOTH HANDS","tag":"DAILY 2026-12-27","description":"Today Doom learned: Aseem proves a bridge with one real test, not theory — 36s Gojo footage + Montagem Alquimia phonk, one script exercising every CapCut capability. The bottleneck is hands, not brain: AntiGem cannot scroll the timeline precisely and robotic swipe fails, so he chose an accessibility layer inside the bridge (UI-tree-first, screenshot fallback only) and a phone-only Shizuku companion app with smooth human-like gestures (10-16ms steps, 15-85% width, no edge Back). Sunday clear-out: he set evening, answered two (Ryzentronz iOS counter yes, Brag posted), deferred DM Links to Dec 28 — chunks, not one dump. Edit discovery: learned Wish ATM, Fashion Front Row, Baki Prisoners.","linkIds":[11,8,17,18]},{"branch":"ZAHID","code":"M-65","name":"LANGUAGES HE MOVES BETWEEN","tag":"DAILY 2026-12-28","description":"Aseem switches between Telugu, Hindi, Urdu and English depending on who he's talking to — language is part of how he connects.","linkIds":[34]},{"branch":"DOOM","code":"M-66","name":"28 DEC — SKILL, NOT ONE-OFF TRAINING","tag":"DAILY 2026-12-28","description":"Today Doom learned: Aseem corrects the record himself — 'Chromium undhi ra' killed my headless_shell-gone claim; check what is actually on his phone before ruling a render impossible. He also changed the method: stop training AntiGem one task at a time, expand the CapCut skill on GitHub from YouTube tutorials (20 areas + tips, 2,009 lines live) so any agent can reuse it — then prove it with one Instagram-level Demon Slayer test, script naming every button. Order 27 shows the bridge works (shake/Black Flash/RGB, no Pro gate, 60fps found); the blocker is now just missing footages, not capability. DM Links Chunk 1 verdict still pending — he said wait, chunks at his pace.","linkIds":[11,18,20,21]},{"branch":"EDITING","code":"M-67","name":"CREAGO ANIMATION STYLES","tag":"TOOL","description":"10 Claude animation styles reel led to Creago tool only, no prompts in DM (Dec 12 DM link, kept in Dec 29 batch cleaning). https://creagoai.com/?utm_source=sp_auto_dm&utm_referrer=sp_auto_dm","linkIds":[]},{"branch":"EDITING","code":"M-68","name":"REA-VIDEO LINK","tag":"TOOL","description":"rea-video — reverse-engineers a video shot-by-shot (Dec 12 DM link, kept in Dec 29 batch cleaning). https://github.com/JuneYaooo/rea-video","linkIds":[]},{"branch":"EDITING","code":"M-69","name":"FONT-FROM-IMAGE PROMPT","tag":"PROMPT","description":"Font-from-image prompt (Dec 12 title-card-to-font, kept Dec 29): I will upload an image containing a specific text design. Analyze the uploaded image and recreate its exact typography as a fully functional, installable font. 1. Identify exact font style, letter shapes, thickness, curves, edges, spacing, unique details. 2. Recreate as closely as possible; do not use a similar existing font, same visual style. 3. Complete A-Z uppercase and a-z lowercase. 4. Numbers 0-9 and common special characters/punctuation. 5. Every character same design, style, proportions. 6. Consistent and usable together in words/sentences. 7. Real functional TTF and OTF files, not just alphabet preview. 8. Test font, all characters work. 9. Letters not visible: intelligently recreate in same design language. Output: complete A-Z + a-z, numbers/specials, downloadable TTF + OTF, preview of complete alphabet, direct download links. Preserve original typography as accurately as possible; do not simplify/redesign/change. Must be installable/usable in CapCut, Alight Motion, Photoshop, other editing software. Start by analyzing uploaded image, then create complete font with download links. Source link: https://scaledm.io/l/qMVCDeBP?r=18064273679801450","linkIds":[]},{"branch":"TECH","code":"M-70","name":"OPENUI LINK","tag":"TOOL","description":"OpenUI — open-source UI generation tool (Dec 13 DM link, kept Dec 29 batch cleaning). https://github.com/thesysdev/openui","linkIds":[]},{"branch":"EDITING","code":"M-71","name":"AI VIDEO FACTORY","tag":"TOOL","description":"AI Video Factory (ersinkoc, MIT) — topic to finished multilingual YouTube video: Claude agents write/plan/draw/review, Remotion renders, 64 style packs, Shorts from footage. Needs Node 24+, pnpm, FFmpeg, Claude Code or Anthropic key + media provider keys; Antigravity ACP route possible. Kept Dec 29 batch cleaning for future. Repo https://github.com/ersinkoc/AI-Video-Factory · DM link https://linkpls.app/l/jWHXEjCe","linkIds":[]},{"branch":"EDITING","code":"M-72","name":"VOICESTUDIO GUIDE PROMPTS","tag":"PROMPT","description":"VoiceStudio guide (Pakka Pintu #37, read Dec 29): free open-source voice clone/dub/TTS/STT/audiobook, offline after model download, ~10GB. Clone: 5-15s clean voice, exact transcript of recording, 1-2 sentences per generate, listen-check names/English words. Emotion flat (anger/laugh/swag weak) - good for narration/tutorial, not acting. Licence: default OmniVoice CC-BY-NC (no earning); VoxCPM2 Apache-2.0 (earning OK) - Model Catalogue > Install VoxCPM2 > select. Urdu trick: Urdu not in VoxCPM2 30 languages; write Urdu line in Devanagari script, prompt any AI: 'Is line ko Devanagari mein likh do' + paste line; check kh/gh/z words. Official only: github.com/debpalash/VoiceStudio/releases/latest (Android APK there), Microsoft Store 9PDMFM4FG106, iOS id6825961700. Fake copies: 'portable' version does not exist, tiny ~16MB file fake (real Windows ~175MB), 'disable antivirus' = scam. PDF: drive.google.com/file/d/1H1y2HKJoMMFYAU0hexEmFmLcyyd95OfB/view","linkIds":[]},{"branch":"TECH","code":"M-73","name":"SECRET WEBSITES LINKS","tag":"TOOL","description":"Secret websites (Dec 14 @striff_01, kept Dec 29): Poptox free internet calls https://poptox.com · SMS24 temporary numbers for OTP https://sms24.me/en · YOPmail disposable email https://yopmail.com","linkIds":[]},{"branch":"EDITING","code":"M-74","name":"EXPLAINER VIDEO STYLES","tag":"TOOL","description":"Explainer Video (doorlessai, MIT, $0 API cost) — replicate 100+ iconic YouTube 3D & animation channel styles in pure code: Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO, Branch Education. 133 deterministic templates incl. 33 for developer 3D launches, CLI demos and Shorts. For Aseem's explainer/reel work. https://doorlessai.github.io/explainer-video/ (Dec 16 DM link, kept Dec 29 batch cleaning)","linkIds":[]},{"branch":"EDITING","code":"M-75","name":"AGNES ANIME FIGHT PROMPTS","tag":"PROMPT","description":"Agnes free anime fight video (learned Dec 29): browser tool video.lichuanyang.top, free API key platform.agnes-ai.com, repo github.com/lcy362/agnes-video-generator. Method: make first-frame + last-frame images (same characters/style), upload First/last frame, paste fight prompt, up to 12s, generate; chain clips in CapCut using last frame of one as first of next. Prompt pattern: image prompts specify shot, characters left/right, clean line art, flat cel shading, 16:9; fight prompts name who charges/blocks, camera move (tracks fast beside him), impact (sparks explode), hold clash, 'Anime style, fast motion, speed lines, no text'. Notion: app.notion.com/p/Free-Anime-Fight-Scenes-Agnes-Video-Generator-Prompts-4395efaf0ec1814f9ff4dd1bab6a921c","linkIds":[]},{"branch":"TECH","code":"M-76","name":"CAPCRAFT CAPTIONS APP","tag":"TOOL","description":"CapCraft — on-device Android captions app (Dec 17 DM link, kept Dec 29 batch cleaning, also sent to MODS chat). https://github.com/artcraft-android/capcraft-android","linkIds":[]},{"branch":"TECH","code":"M-77","name":"CLAUDE VIRAL GAME GUIDE","tag":"GUIDE","description":"Claude viral game guide (Dec 17 DM link, kept Dec 29 batch cleaning, reminder set Sunday Jan 3 2027): https://claude.ai/artifact/GUgXQNNRBfREPUQ2CkCGnU","linkIds":[]},{"branch":"TECH","code":"M-78","name":"GITHUB SPEC KIT","tag":"TOOL","description":"GitHub Spec Kit (kept Dec 29 batch cleaning): spec-driven development toolkit for AI coding agents. Install: uv tool install specify-cli, then specify init my-project. Agent-chat flow: /speckit-constitution (project rules) → /speckit-specify (what/why) → /speckit-plan (how) → /speckit-tasks → /speckit-implement → /speckit-converge, review each step. Also bug-fix and idea-assessment processes. Worth it for big builds (e.g. Balance Bhai-scale app in AntiGem), overkill for small fixes. https://github.com/github/spec-kit","linkIds":[]},{"branch":"TECH","code":"M-79","name":"FREEFIELD EM SOLVER","tag":"TOOL","description":"FreeField — open-source EM (electromagnetic) field solver (Dec 18 DM link, kept Dec 29 batch cleaning): https://github.com/neuregex/freefield","linkIds":[]},{"branch":"TECH","code":"M-80","name":"5 AI TOOLS LIST","tag":"TOOL","description":"5 AI tools doc (Dec 18 DM link @tharunnaik.0, read + kept Dec 29): 1 AudioDrop audiodrop.app 2 Scribe scribehow.com (step-by-step guides) 3 HeyClicky heyclicky.com (not fully free) 4 Photoroom photoroom.com (bg remove/product photos, Play Store) 5 Prelap prelap.io. Doc: docs.google.com/document/d/1c7tZ9NthLn2D1OKOdTGzprfD2_BMQHHo1ZX3HWU0ZdY","linkIds":[]},{"branch":"TECH","code":"M-81","name":"GSOC 2027 PLAN","tag":"GUIDE","description":"GSoC 2027 plan, 89 orgs (Dec 18 DM link @tensor._.boy, kept Dec 29 for future use): https://my.zernio.com/r/8e8efcd2ed8b1ff5f0f0b09d/0 — Google Summer of Code, stipend for open-source coding, needs strong coding.","linkIds":[]},{"branch":"TECH","code":"M-82","name":"INSPICADO DESIGN LIBRARY","tag":"TOOL","description":"Inspicado (kept Dec 29): free app-design reference library, 465K screens/118K flows/24K creator ads at inspicado.com, browse free no account. AI connect via MCP (inspicado.com/api/mcp) or skill github.com/inspicado/skills, free account, works Claude/ChatGPT/Codex/Cursor. Useful for Ryzentronz/Balance Bhai UI references.","linkIds":[]},{"branch":"EDITING","code":"M-83","name":"UNPARALLELED MOTION DESIGN SKILL","tag":"SKILL","description":"Unparalleled Motion Design (learned Dec 29): MIT skill making coding agents direct motion-graphics video not slideshows, Remotion default, Node 20+ffmpeg. Install npx github:Phantom-Con-Artist/unparalleled-motion-design. Commands /create /polish /report-slop /reanimate /showreel. Library: 25 directions, 66 joins, 41 camera moves, 21 recipes, 12 style-bank films. Rules: plan every shot+join, joins must beat plain cut, brand authentic never redrawn, evidence gate before delivery, flash-check for epilepsy. https://github.com/phantom-con-artist/unparalleled-motion-design","linkIds":[]},{"branch":"EDITING","code":"M-84","name":"CPP-3D-STYLES FILM STYLE","tag":"STYLE","description":"cpp-3d-styles (kept Dec 29, Aseem: remind me of this style when useful or when I ask editing styles): C++ code-generated 3D style films, repo github.com/petergpt/cpp-3d-styles, guide thepatchnotesai.com/free#cpp-3d-styles. Moon Cat test film made Dec 20 (workspace/your_files/cpp-test-film.mp4, source workspace/cpp-3d-styles-test/study-509/shot.cpp).","linkIds":[]},{"branch":"TECH","code":"M-85","name":"SNAP PRESENTATION PROMPT","tag":"PROMPT","description":"Snap presentation prompt (Dec 21 DM link, kept Dec 29): Claude artifact prompt to make presentations fast. https://claude.ai/artifact/JSHBRPGK5uPdF65FtgoVWR","linkIds":[]},{"branch":"TECH","code":"M-86","name":"OPENTV","tag":"TOOL","description":"OpenTV (Dec 21 DM link, kept Dec 29): open-source TV app repo. https://github.com/nexu-io/opentv","linkIds":[]},{"branch":"TECH","code":"M-87","name":"SITEPEEL SLOP CHECKER","tag":"TOOL","description":"SitePeel AI slop checker (Dec 20 DM link, kept Dec 29): free tool checking if a website looks AI-generated. https://sitepeel.dev/free-tools/ai-slop-checker/","linkIds":[]},{"branch":"EDITING","code":"M-88","name":"PROMPT MOTION LIBRARY","tag":"PROMPT","description":"Prompt Motion (Dec 22 DM link, kept Dec 29, also sent to Editing chat): 400+ Claude animation prompts library. https://prompt-motion.com/?utm_source=sp_auto_dm&utm_referrer=sp_auto_dm","linkIds":[]},{"branch":"TECH","code":"M-89","name":"CHROME DEVTOOLS MCP","tag":"TOOL","description":"Chrome DevTools MCP (kept Dec 29; Aseem rule: tell me when the useful time comes): AI agents control/inspect/debug live Chrome. Chromium is present on his phone (Dec 28), so AntiGem route possible when exact-page debugging needed. https://github.com/ChromeDevTools/chrome-devtools-mcp","linkIds":[]},{"branch":"TECH","code":"M-90","name":"OPEN-SOURCE TOOLS CAROUSEL","tag":"TOOL","description":"Open-source carousel (Dec 24 DM link @kalypsodesigns, taken Dec 29): Anarlog anarlog.so (meeting notes) · Rakazo rakazo.com · OpenScreen getopenscreen.com (screen recording) · OpenMontage openmontage.video (video) · SigNoz signoz.io (monitoring).","linkIds":[]},{"branch":"EDITING","code":"M-91","name":"SURAJ OPEN-SOURCE DESIGN TOOLS","tag":"TOOL","description":"Suraj design tools (collected Dec 29 via Link comment): Orbkit orbkit.zzzzshawn.cloud · OpenPencil openpencil.dev · Penpot penpot.app (Figma alternative) · OpenDesign open-design.ai · Upscayl upscayl.org (image upscale).","linkIds":[]},{"branch":"EDITING","code":"M-92","name":"FFRAMES","tag":"TOOL","description":"fframes (Dec 27 DM link, kept Dec 29): fast programmatic video rendering framework in Rust, Remotion alternative, 8k stars. Useful for Doom/Antigravity code-video renders. https://github.com/dmtrKovalenko/fframes","linkIds":[]},{"branch":"EDITING","code":"M-93","name":"SANDESH ANTIGRAVITY SKILLS + CLIPPING","tag":"SKILL","description":"Sandesh Antigravity skills (learned Dec 29): 11-in-1 animation pack github.com/29Sandesh/antigravity-animation-skills (Zack D, Kurzgesagt, stick-figure, Minecraft, Dan Koe styles); money clipping sites clipping.net + logoimpress.com (per-view pay claims unverified); horror/Sheru Bhai prompt docs via linktr.ee/sandesh.agrawal.","linkIds":[]},{"branch":"EDITING","code":"M-94","name":"LYRIA 4","tag":"TOOL","description":"Music generation tool Aseem wants remembered for edits/reels. Added Dec 29, 2026 at his word. Use when edit needs generated music.","linkIds":[]},{"branch":"TECH","code":"M-95","name":"HAPPENSTANCE / OPAL / STIMULER","tag":"TOOL","description":"From reel DaafvExSAWP (@upskillwithmanish, Raj Shamani tools) Dec 29, Aseem said Mind lo petey. Happenstance (happenstance.ai): AI search your connections for jobs/sales/hiring. Opal: blocks YouTube/Instagram doomscrolling. Stimuler: speaking fluency/confidence practice. Stimuler relevant to his speaking-voice work.","linkIds":[]},{"branch":"TECH","code":"M-96","name":"LIGHTPDF","tag":"TOOL","description":"lightpdf.com — free AI cloud PDF editor: edit/convert/sign/annotate/merge PDF keeping same format. From reel DcxYiykMTfl (@striff_01) Dec 29, Aseem said Mind lo petu. Caution from reel itself: do not misuse (editing documents). BHMS notes/PDF work use.","linkIds":[]}];
@@ -171,674 +160,882 @@ window.AE_CYM_CLONE=[{"branch":"PERSONAL","code":"M-01","name":"ASEEM","tag":"ID
 (() => {
 "use strict";
 const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || Math.min(innerWidth, innerHeight) < 860;
-const N = isMobile ? 20000 : 46000;
-const FIL = isMobile ? 650 : 1500;
-const NEB = isMobile ? 24 : 44;
-const STARS = isMobile ? 700 : 1600;
+const N = isMobile ? 20000 : 42000;
+const FIL = isMobile ? 600 : 1400;
+const NEB = isMobile ? 20 : 38;
+const STARS = isMobile ? 600 : 1400;
 const RAYS = isMobile ? 14 : 22;
-const SIZE_BOOST = isMobile ? 1.58 : 1.0;
-const GLOW_BOOST = isMobile ? 1.38 : 1.0;
-const MAX_DPR = isMobile ? 1.25 : 1.75;
+const SIZE_BOOST = isMobile ? 1.48 : 1.0;
+const GLOW_BOOST = isMobile ? 1.32 : 1.0;
+const MAX_DPR = isMobile ? 1.35 : 1.75;
 
-const wrap = document.getElementById("wrap");
 const glCv = document.getElementById("gl");
-const gl = glCv.getContext("webgl",{antialias:!isMobile,alpha:false,powerPreference:"high-performance"});
+const gl = glCv.getContext("webgl", { antialias: !isMobile, alpha: false, powerPreference: "high-performance" });
 const ov = document.getElementById("ov"), ctx = ov.getContext("2d");
-const sigCv = document.getElementById("sigCv"), sx = sigCv.getContext("2d");
-const vig = document.getElementById("vig"), crtTear = document.getElementById("crtTear");
 
-const MEMORIES = window.AE_CYM_CLONE;
+let MEMORIES = window.AE_CYM_CLONE.slice();
+// Future ideas shown as individual jellyfish in Abyssal (starts with 6 matching reference!)
+let FUTURE_IDEAS = MEMORIES.filter(m => /future|next|plan|restart|deferred|open|unverified|not deployed/i.test(m.description)).slice(0, 6);
+if (FUTURE_IDEAS.length < 6) FUTURE_IDEAS = MEMORIES.slice(0, 6);
+
 const MODES = ["brain","galaxy","dna","blackhole","abyssal","parasitic","decay","nether"];
-const BRAIN = new Set(["brain","galaxy","dna","blackhole"]);
-document.getElementById("pDots").textContent = N.toLocaleString();
-
-const ZONE_CFG = {
-  brain:     { title:"CORTEX",            sub:"Personal & BHMS core · Orange field",       branches:["PERSONAL","BHMS"], ac:"#ff8a2a", bdr:"rgba(255,138,42,.34)", d:[.44,.10,.01], m:[.98,.34,.02], h:[1.0,.62,.10], bg:[.018,.006,.001], neb:[.95,.36,.04], star:[1.0,.72,.38], vig:"radial-gradient(ellipse 64% 58% at 54% 50%,rgba(255,102,16,.11) 0%,rgba(60,18,2,.09) 40%,rgba(8,3,1,.52) 74%,rgba(2,1,0,.94) 100%)", status:"NOMINAL // ORANGE LOCK<br>SYNAPSES: <span class='hi'>"+FIL+"</span><br>COHERENCE: <span class='hi'>98.4%</span>", logs:["[02:44:01] Cortex field locked","[02:44:08] BHMS nodes synced","[02:44:14] 0xM01 ASEEM verified"], forensic:"Mode: <span class='hi'>ORANGE ONLY</span><br>Dots: <span class='hi'>"+N.toLocaleString()+"</span><br>Anomaly: <span class='hi'>0.0%</span>" },
-  galaxy:    { title:"ANDROMEDA",         sub:"Tech & systems galaxy · Violet field",      branches:["TECH"],            ac:"#a78bfa", bdr:"rgba(167,139,250,.34)",d:[.18,.04,.48], m:[.58,.24,.98], h:[.94,.82,1.0], bg:[.010,.003,.022], neb:[.54,.24,.96], star:[.86,.74,1.0], vig:"radial-gradient(ellipse 66% 58% at 52% 50%,rgba(140,70,255,.11) 0%,rgba(34,12,72,.10) 42%,rgba(6,2,18,.52) 74%,rgba(2,0,8,.94) 100%)", status:"ORBITAL // VIOLET SYNC<br>ARMS: <span class='hi'>2 LOGARITHMIC</span><br>DRIFT: <span class='hi'>0.14 rad/s</span>", logs:["[02:44:02] Sentinel node online","[02:44:10] Heimdall ledger OK","[02:44:18] Tech cluster mapped"], forensic:"Sector: <span class='hi'>TECH</span><br>Threat: <span class='hi'>LOW</span><br>Latency: <span class='hi'>12ms</span>" },
-  dna:       { title:"GENOME",            sub:"Editing & design helix · Green field",      branches:["EDITING"],         ac:"#34d399", bdr:"rgba(52,211,153,.34)", d:[.02,.24,.10], m:[.12,.84,.42], h:[.78,1.0,.86], bg:[.002,.016,.008], neb:[.14,.80,.40], star:[.72,1.0,.82], vig:"radial-gradient(ellipse 66% 58% at 52% 50%,rgba(34,211,120,.10) 0%,rgba(6,52,28,.10) 42%,rgba(2,14,8,.52) 74%,rgba(0,6,3,.94) 100%)", status:"HELIX // STABLE GREEN<br>RUNGS: <span class='hi'>34 BASE PAIRS</span><br>RAYS: <span class='hi'>"+RAYS+" ACTIVE</span>", logs:["[02:44:03] Pixxer strand OK","[02:44:11] aseem-edit linked","[02:44:19] 26 nodes verified"], forensic:"Sector: <span class='hi'>EDITING</span><br>Integrity: <span class='hi'>99.1%</span><br>Entropy: <span class='hi'>4.2%</span>" },
-  blackhole: { title:"SINGULARITY",       sub:"Core AI agents · Red event horizon",        branches:["DOOM","ZAHID","ANTIGEM","VENOM","ENTERTAINMENT"], ac:"#ff4d5a", bdr:"rgba(255,77,90,.38)", d:[.38,.02,.03], m:[.96,.16,.14], h:[1.0,.72,.64], bg:[.020,.002,.004], neb:[.95,.18,.16], star:[1.0,.72,.70], vig:"radial-gradient(ellipse 64% 58% at 50% 50%,rgba(255,40,55,.12) 0%,rgba(62,6,12,.12) 40%,rgba(14,2,4,.56) 74%,rgba(4,0,1,.95) 100%)", status:"EVENT HORIZON // RED<br>AGENTS: <span class='hi'>DOOM · ZAHID</span><br>PULL: <span class='hi'>CRITICAL</span>", logs:["[02:44:05] Photon ring locked","[02:44:12] Muse sync active","[02:44:20] Horizon stable"], forensic:"Grav: <span class='hi'>9.8e6 G</span><br>Core: <span class='hi'>OCCLUDED</span><br>Drift: <span class='hi'>0.00%</span>" },
-  abyssal:   { title:"ABYSSAL TRENCH",    sub:"Dormant future projects · Sonar active",    branches:["BHMS","PERSONAL"], ac:"#38bdf8", bdr:"rgba(56,189,248,.38)", vig:"radial-gradient(ellipse 72% 60% at 50% 48%,rgba(20,160,200,.06) 0%,rgba(2,12,24,.36) 72%,rgba(0,2,8,.88) 100%)", status:"DEPTH: <span class='hi'>11,000 M</span><br>PRESSURE: <span class='hi'>1,100 ATM</span><br>SONAR: <span class='hi'>SWEEPING</span>", logs:["[02:44:06] Ping emitted 12kHz","[02:44:13] Wireframe bio OK","[02:44:22] Trench echo clear"], forensic:"Zone: <span class='hi'>DORMANT</span><br>Organisms: <span class='hi'>"+(isMobile?6:10)+" BIO</span><br>Temp: <span class='hi'>1.8C</span>" },
-  parasitic: { title:"PARASITIC NODES",   sub:"Biomechanical crimson tendrils latched",    branches:["TECH","ANTIGEM"],  ac:"#ff3b4a", bdr:"rgba(255,59,74,.44)",  vig:"radial-gradient(ellipse 64% 58% at 50% 50%,rgba(220,20,40,.12) 0%,rgba(22,2,4,.50) 72%,#030001 100%)", status:"<span class='hi'>HOST INFECTED</span><br>COMPROMISE: <span class='hi'>62%</span><br>LEECH: <span class='hi'>0x7F:D9:A2</span>", logs:["[02:44:07] Tendril latch #03","[02:44:14] Vein pulse +18%","[02:44:23] Hijack detected"], forensic:"Threat: <span class='hi'>HIGH</span><br>Hosts: <span class='hi'>7 LATCHED</span><br>Loss: <span class='hi'>62.4%</span>" },
-  decay:     { title:"THE DECAY CHAMBER", sub:"Untouched nodes rotting · ASCII/Hex",       branches:["EDITING","ENTERTAINMENT"], ac:"#bef264", bdr:"rgba(190,242,100,.38)", vig:"radial-gradient(ellipse 70% 60% at 44% 50%,rgba(140,190,50,.07) 0%,rgba(5,9,5,.42) 72%,#010201 100%)", status:"ENTROPY: <span class='hi'>81%</span><br>DECAY RATE: <span class='hi'>0.45/s</span><br>SHARDS: <span class='hi'>CRUMBLING</span>", logs:["[02:44:08] ASCII rot sector 4","[02:44:15] Hex drift 0x9A8F","[02:44:24] Mesh flaking"], forensic:"Stale: <span class='hi'>24 NODES</span><br>Bitrot: <span class='hi'>ACTIVE</span><br>Checksum: <span class='hi'>FAIL</span>" },
-  nether:    { title:"NETHER REALM",      sub:"CRT tear · Red vortex · Corrupted feed",    branches:["DOOM","ZAHID","VENOM"], ac:"#ff3548", bdr:"rgba(255,53,72,.50)", vig:"radial-gradient(ellipse 62% 58% at 50% 50%,rgba(255,30,50,.14) 0%,rgba(18,2,5,.56) 72%,#030001 100%)", status:"<span class='hi'>CRITICAL // 84.2%</span><br>LOAD: <span class='hi'>99%</span> · TEMP <span class='hi'>94C</span><br>CRT SYNC: <span class='hi'>TEARING</span>", logs:["[23:41:05] Kernel Fault 0x9A8","[23:41:12] Vortex Tear!!","[23:41:21] Breach 0x7F3A9C10"], forensic:"Threat: <span class='hi'>SEVERE</span><br>Data Loss: <span class='hi'>1.6GB</span><br>Core: <span class='hi'>&lt;60%</span>" }
+const ZCFG = {
+  brain:     { label:"Cortex",      tag:"Orange",     branches:["PERSONAL","BHMS"], ac:"#ff8a2a", bdr:"rgba(255,138,42,.34)", d:[.48,.11,.01], m:[.98,.36,.02], h:[1.0,.66,.14], bg:[.014,.004,.001], neb:[.95,.36,.04], star:[1.0,.72,.38], yaw:1.48, pitch:.09, dist:5.35, hole:0 },
+  galaxy:    { label:"Andromeda",   tag:"Violet",     branches:["TECH"],            ac:"#a78bfa", bdr:"rgba(167,139,250,.34)",d:[.20,.04,.52], m:[.62,.26,1.0], h:[.95,.84,1.0], bg:[.008,.002,.018], neb:[.54,.24,.96], star:[.86,.74,1.0], yaw:0.25, pitch:.54, dist:6.15, hole:0 },
+  dna:       { label:"Genome",      tag:"Green",      branches:["EDITING"],         ac:"#34d399", bdr:"rgba(52,211,153,.34)", d:[.02,.26,.11], m:[.14,.86,.44], h:[.82,1.0,.88], bg:[.002,.012,.006], neb:[.14,.80,.40], star:[.72,1.0,.82], yaw:0.0,  pitch:.08, dist:4.85, hole:0 },
+  blackhole: { label:"Singularity", tag:"Red",        branches:["DOOM","ZAHID","ANTIGEM","VENOM","ENTERTAINMENT"], ac:"#ff4d5a", bdr:"rgba(255,77,90,.38)", d:[.42,.02,.03], m:[.98,.15,.13], h:[1.0,.72,.64], bg:[.014,.001,.003], neb:[.95,.18,.16], star:[1.0,.72,.70], yaw:0.0,  pitch:.18, dist:5.55, hole:1 },
+  abyssal:   { label:"Abyssal",     tag:"Jellyfish",  branches:["BHMS","PERSONAL"], ac:"#38bdf8", bdr:"rgba(56,189,248,.38)", d:[.04,.26,.68], m:[.22,.78,1.0], h:[.92,.99,1.0], bg:[.001,.004,.012], neb:[.10,.58,.96], star:[.62,.88,1.0], yaw:0.0,  pitch:.04, dist:6.10, hole:0 },
+  parasitic: { label:"Parasitic",   tag:"Tendrils",   branches:["TECH","ANTIGEM"],  ac:"#ff3b4a", bdr:"rgba(255,59,74,.42)",  d:[.38,.01,.02], m:[.98,.10,.14], h:[1.0,.76,.74], bg:[.010,.001,.002], neb:[.88,.08,.12], star:[1.0,.48,.48], yaw:0.0,  pitch:.02, dist:5.90, hole:0 },
+  decay:     { label:"Decay",       tag:"Crumbling",  branches:["EDITING","ENTERTAINMENT"], ac:"#b5f038", bdr:"rgba(181,240,56,.36)", d:[.14,.32,.02], m:[.58,.86,.08], h:[.96,1.0,.52], bg:[.004,.008,.002], neb:[.42,.74,.08], star:[.86,1.0,.52], yaw:0.22, pitch:.14, dist:5.85, hole:0 },
+  nether:    { label:"Nether",      tag:"Vortex",     branches:["DOOM","ZAHID","VENOM"], ac:"#ff2a3c", bdr:"rgba(255,42,60,.45)", d:[.34,.01,.02], m:[.96,.08,.10], h:[1.0,.56,.44], bg:[.008,.001,.002], neb:[.82,.06,.08], star:[1.0,.42,.38], yaw:0.0,  pitch:.0,  dist:5.65, hole:2 }
 };
 
-let W=1, H=1, dpr=1;
-function resize(){
+document.getElementById("dotCount").textContent = N.toLocaleString() + " dots";
+
+let W = 1, H = 1, dpr = 1;
+function resize() {
   dpr = Math.min(devicePixelRatio || 1, MAX_DPR);
   W = innerWidth; H = innerHeight;
   glCv.width = Math.max(1, Math.floor(W * dpr));
   glCv.height = Math.max(1, Math.floor(H * dpr));
   ov.width = Math.max(1, Math.floor(W * dpr));
   ov.height = Math.max(1, Math.floor(H * dpr));
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(gl) gl.viewport(0,0,glCv.width,glCv.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (gl) gl.viewport(0, 0, glCv.width, glCv.height);
 }
 addEventListener("resize", resize); resize();
 
-const rngF = s => { let a=s>>>0; return ()=>{ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; };
+const rngF = s => { let a = s >>> 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-const R = rngF(202608);
-const pos = { brain:new Float32Array(N*3), galaxy:new Float32Array(N*3), dna:new Float32Array(N*3), blackhole:new Float32Array(N*3) };
-const pSnap = new Float32Array(N*3), pEn = new Float32Array(N), pSz = new Float32Array(N), pPh = new Float32Array(N);
+// =========================================================================
+// ALL 8 DOT-ONLY PARTICLE FORMATIONS (exact same WebGL particle system!)
+// =========================================================================
+const pos = {}, enA = {}, szA = {};
+MODES.forEach(m => {
+  pos[m] = new Float32Array(N * 3);
+  enA[m] = new Float32Array(N);
+  szA[m] = new Float32Array(N);
+});
+const pSnap = new Float32Array(N * 3), enSnap = new Float32Array(N), szSnap = new Float32Array(N);
+const pPh = new Float32Array(N);
+let jellyAnchors = []; // [x, y, z, memIdx] for tapping each jellyfish
+let hostAnchors = [];  // [x, y, z] for Parasitic host orbs
 
-for(let i=0;i<N;i++){
-  const j=i*3, u=R(), v=R(), r=R(), sd=i%2?1:-1;
-  let bp;
-  if(r>.942){const t=R(),sp=.04+t*.24;bp=[(R()-.5)*sp*1.2,-1.06-Math.sin(t*2.1)*.2+(R()-.5)*sp,-.44-t*2.35+(R()-.5)*sp*.7];}
-  else if(r>.902){const a=R()*6.283,rd=1.38+R()*1.7;bp=[Math.cos(a)*rd*.85,(R()-.52)*1.9,Math.sin(a)*rd-.42];}
-  else if(r>.865){const t=R(),a=R()*6.283,rd=(.14-t*.028)*(.35+.65*R());bp=[Math.cos(a)*rd,-.78-t*1.06,-.3-t*.14+Math.sin(a)*rd];}
-  else if(r>.785){const th=R()*6.283,ph=Math.acos(2*R()-1),rd=.44*(.55+.45*R())*(1+.095*Math.sin(ph*30));bp=[sd*.36+Math.sin(ph)*Math.cos(th)*rd*.9,-.67+Math.cos(ph)*rd*.66,-.74+Math.sin(ph)*Math.sin(th)*rd*.84];}
-  else if(r<.24){const th=R()*6.283,ph=Math.acos(2*R()-1),rd=Math.pow(R(),.72)*.82;bp=[sd*(.04+Math.abs(Math.sin(ph)*Math.cos(th))*rd*.62),.26+Math.cos(ph)*rd*.62,.08+Math.sin(ph)*Math.sin(th)*rd*1.02];}
-  else{const th=u*6.283,ph=Math.acos(2*v-1),sx=Math.sin(ph)*Math.cos(th),sy=Math.cos(ph),sz=Math.sin(ph)*Math.sin(th);const f=1+.088*Math.sin(sx*12.2+sy*9.8+sz*7.4)+.062*Math.cos(sy*14.8-sz*11.4+sx*6.6)+.036*Math.sin(sz*18+sx*8.4-sy*5.8);const sh=.68+.32*Math.pow((r-.24)/.545,.28);let x=Math.abs(sx)*.96*sh*f,y=sy*1.04*sh*f,z=sz*1.48*sh*f;const tm=Math.exp(-Math.pow((z-.14)/.58,2))*Math.max(0,-y);x+=tm*.22*sh;y-=tm*.16*sh;if(z>.2)x*=1-.18*(z/1.55);if(y<-.45)y=-.45+(y+.45)*.32;bp=[sd*(x+.055+.095*Math.max(0,y+.2)),y+.22,z];}
-  pos.brain[j]=bp[0]; pos.brain[j+1]=bp[1]; pos.brain[j+2]=bp[2];
+// --- 1..4: CORTEX, ANDROMEDA, GENOME, SINGULARITY ---
+{
+  const R = rngF(202608);
+  for (let i = 0; i < N; i++) {
+    const j = i * 3, u = R(), v = R(), r = R(), sd = i % 2 ? 1 : -1;
+    pPh[i] = R() * 6.283;
 
-  const gr=R();
-  if(gr<.24){const rd=Math.pow(R(),2.3)*.96,th=R()*6.283,ph=Math.acos(2*R()-1);pos.galaxy[j]=Math.sin(ph)*Math.cos(th)*rd*1.25;pos.galaxy[j+1]=Math.cos(ph)*rd*.28;pos.galaxy[j+2]=Math.sin(ph)*Math.sin(th)*rd*1.12;}
-  else if(gr>.92){const a=R()*6.283,rd=1.65+R()*2.85;pos.galaxy[j]=Math.cos(a)*rd;pos.galaxy[j+1]=(R()-.5)*.68;pos.galaxy[j+2]=Math.sin(a)*rd;}
-  else{const arm=i%2,uu=Math.pow(R(),.72),rd=.32+uu*3.15,sp=R()<.58?(.05+uu*.14):(.18+uu*.62),th=arm*Math.PI+rd*1.62+(R()-.5)*sp*2.05;pos.galaxy[j]=Math.cos(th)*rd;pos.galaxy[j+1]=(R()<.58?.048:.18)*(1-uu*.35)*(R()-.5)*2;pos.galaxy[j+2]=Math.sin(th)*rd;}
+    // CORTEX (Brain)
+    let bp;
+    if (r > .942) { const t = R(), sp = .04 + t * .24; bp = [(R() - .5) * sp * 1.2, -1.06 - Math.sin(t * 2.1) * .2 + (R() - .5) * sp, -.44 - t * 2.35 + (R() - .5) * sp * .7]; }
+    else if (r > .902) { const a = R() * 6.283, rd = 1.38 + R() * 1.7; bp = [Math.cos(a) * rd * .85, (R() - .52) * 1.9, Math.sin(a) * rd - .42]; }
+    else if (r > .865) { const t = R(), a = R() * 6.283, rd = (.14 - t * .028) * (.35 + .65 * R()); bp = [Math.cos(a) * rd, -.78 - t * 1.06, -.3 - t * .14 + Math.sin(a) * rd]; }
+    else if (r > .785) { const th = R() * 6.283, ph = Math.acos(2 * R() - 1), rd = .44 * (.55 + .45 * R()) * (1 + .095 * Math.sin(ph * 30)); bp = [sd * .36 + Math.sin(ph) * Math.cos(th) * rd * .9, -.67 + Math.cos(ph) * rd * .66, -.74 + Math.sin(ph) * Math.sin(th) * rd * .84]; }
+    else if (r < .24) { const th = R() * 6.283, ph = Math.acos(2 * R() - 1), rd = Math.pow(R(), .72) * .82; bp = [sd * (.04 + Math.abs(Math.sin(ph) * Math.cos(th)) * rd * .62), .26 + Math.cos(ph) * rd * .62, .08 + Math.sin(ph) * Math.sin(th) * rd * 1.02]; }
+    else { const th = u * 6.283, ph = Math.acos(2 * v - 1), sx = Math.sin(ph) * Math.cos(th), sy = Math.cos(ph), sz = Math.sin(ph) * Math.sin(th); const f = 1 + .088 * Math.sin(sx * 12.2 + sy * 9.8 + sz * 7.4) + .062 * Math.cos(sy * 14.8 - sz * 11.4 + sx * 6.6) + .036 * Math.sin(sz * 18 + sx * 8.4 - sy * 5.8); const sh = .68 + .32 * Math.pow((r - .24) / .545, .28); let x = Math.abs(sx) * .96 * sh * f, y = sy * 1.04 * sh * f, z = sz * 1.48 * sh * f; const tm = Math.exp(-Math.pow((z - .14) / .58, 2)) * Math.max(0, -y); x += tm * .22 * sh; y -= tm * .16 * sh; if (z > .2) x *= 1 - .18 * (z / 1.55); if (y < -.45) y = -.45 + (y + .45) * .32; bp = [sd * (x + .055 + .095 * Math.max(0, y + .2)), y + .22, z]; }
+    pos.brain[j] = bp[0]; pos.brain[j + 1] = bp[1]; pos.brain[j + 2] = bp[2];
+    const dc = Math.hypot(bp[0], bp[1] - .24, bp[2] - .06), spk = R() > .965, dm = r > .902 ? .38 : (r > .942 ? .44 : (r < .24 ? .82 : .58));
+    enA.brain[i] = (spk ? 1.0 : Math.min(1, Math.max(0, 1 - dc / 1.38) * .85 + Math.min(1, Math.max(0, (bp[1] + .55) / 1.55)) * .42)) * dm;
+    szA.brain[i] = spk ? (1.9 + R() * .9) : (r < .24 ? (.48 + R() * .5) : (.36 + R() * .6));
 
-  const t=(i/(N-1))*.96+(R()-.5)*.035,ax=(t-.5)*6.2,ang=t*6.283*2.65,kr=R();let lx,ly,lz;
-  if(kr<.26){const rt=Math.round(t*34)/34,ra=rt*6.283*2.65,mx=R()*2-1;lx=(rt-.5)*6.2+(R()-.5)*.025;ly=Math.cos(ra)*1.1*mx;lz=Math.sin(ra)*1.1*mx;}
-  else{const s=kr<.63?0:Math.PI,rw=.075+Math.pow(R(),.72)*.26,sa=R()*6.283;lx=ax+(R()-.5)*.12;ly=Math.cos(ang+s)*(1.1+Math.cos(sa)*rw*.82);lz=Math.sin(ang+s)*(1.1+Math.cos(sa)*rw*.82)+Math.sin(sa)*rw*.42;}
-  pos.dna[j]=lx*.971-ly*.238; pos.dna[j+1]=lx*.238+ly*.971; pos.dna[j+2]=lz;
+    // ANDROMEDA (Galaxy)
+    const gr = R();
+    if (gr < .24) { const rd = Math.pow(R(), 2.3) * .96, th = R() * 6.283, ph = Math.acos(2 * R() - 1); pos.galaxy[j] = Math.sin(ph) * Math.cos(th) * rd * 1.25; pos.galaxy[j + 1] = Math.cos(ph) * rd * .28; pos.galaxy[j + 2] = Math.sin(ph) * Math.sin(th) * rd * 1.12; enA.galaxy[i] = .85 + R() * .15; }
+    else if (gr > .92) { const a = R() * 6.283, rd = 1.65 + R() * 2.85; pos.galaxy[j] = Math.cos(a) * rd; pos.galaxy[j + 1] = (R() - .5) * .68; pos.galaxy[j + 2] = Math.sin(a) * rd; enA.galaxy[i] = .22 + R() * .25; }
+    else { const arm = i % 2, uu = Math.pow(R(), .72), rd = .32 + uu * 3.15, sp = R() < .58 ? (.05 + uu * .14) : (.18 + uu * .62), th = arm * Math.PI + rd * 1.62 + (R() - .5) * sp * 2.05; pos.galaxy[j] = Math.cos(th) * rd; pos.galaxy[j + 1] = (R() < .58 ? .048 : .18) * (1 - uu * .35) * (R() - .5) * 2; pos.galaxy[j + 2] = Math.sin(th) * rd; enA.galaxy[i] = Math.min(1, .35 + (1 - uu) * .58); }
+    szA.galaxy[i] = R() > .96 ? (1.8 + R() * .9) : (.40 + R() * .58);
 
-  const br=R(),hr=.78;
-  if(br<.58){const rd=hr*1.16+Math.pow((Math.floor(R()*16)/16)*.86+R()*.14,1.12)*2.6,th=R()*6.283;pos.blackhole[j]=Math.cos(th)*rd;pos.blackhole[j+1]=(.015+(rd-hr)*.022)*(R()-.5)*2;pos.blackhole[j+2]=Math.sin(th)*rd;}
-  else if(br<.9){const th=R()*Math.PI,rd=hr*(1.03+Math.pow(R(),1.85)*.76);pos.blackhole[j]=Math.cos(th)*rd;pos.blackhole[j+1]=(R()<.85?1:-1)*Math.sin(th)*rd*.92;pos.blackhole[j+2]=(R()-.5)*.22;}
-  else{const th=R()*6.283,rd=hr*(1.005+R()*.095);pos.blackhole[j]=Math.cos(th)*rd;pos.blackhole[j+1]=Math.sin(th)*rd*.98;pos.blackhole[j+2]=(R()-.5)*.07;}
+    // GENOME (DNA Helix)
+    const t = (i / (N - 1)) * .96 + (R() - .5) * .035, ax = (t - .5) * 6.2, ang = t * 6.283 * 2.65, kr = R(); let lx, ly, lz;
+    if (kr < .26) { const rt = Math.round(t * 34) / 34, ra = rt * 6.283 * 2.65, mx = R() * 2 - 1; lx = (rt - .5) * 6.2 + (R() - .5) * .025; ly = Math.cos(ra) * 1.1 * mx; lz = Math.sin(ra) * 1.1 * mx; enA.dna[i] = .55 + R() * .25; }
+    else { const s = kr < .63 ? 0 : Math.PI, rw = .075 + Math.pow(R(), .72) * .26, sa = R() * 6.283; lx = ax + (R() - .5) * .12; ly = Math.cos(ang + s) * (1.1 + Math.cos(sa) * rw * .82); lz = Math.sin(ang + s) * (1.1 + Math.cos(sa) * rw * .82) + Math.sin(sa) * rw * .42; enA.dna[i] = .75 + R() * .25; }
+    pos.dna[j] = lx * .971 - ly * .238; pos.dna[j + 1] = lx * .238 + ly * .971; pos.dna[j + 2] = lz;
+    szA.dna[i] = R() > .96 ? (1.75 + R() * .85) : (.42 + R() * .58);
 
-  const dc=Math.hypot(bp[0],bp[1]-.24,bp[2]-.06),cg=Math.max(0,1-dc/1.38),cr=Math.min(1,Math.max(0,(bp[1]+.55)/1.55));
-  const spark=R()>.965, dim=r>.902?.38:(r>.942?.44:(r<.24?.82:.58));
-  pEn[i]=(spark?1.0:Math.min(1,cg*.85+cr*.42))*dim;
-  pSz[i]=spark?(1.95+R()*.95):(r<.24?(.50+R()*.52):(.38+R()*.62));
-  pPh[i]=R()*6.283;
+    // SINGULARITY (Black Hole)
+    const br = R(), hr = .78;
+    if (br < .58) { const rd = hr * 1.16 + Math.pow((Math.floor(R() * 16) / 16) * .86 + R() * .14, 1.12) * 2.6, th = R() * 6.283; pos.blackhole[j] = Math.cos(th) * rd; pos.blackhole[j + 1] = (.015 + (rd - hr) * .022) * (R() - .5) * 2; pos.blackhole[j + 2] = Math.sin(th) * rd; enA.blackhole[i] = Math.max(.2, 1 - (rd - hr) / 3.0); }
+    else if (br < .9) { const th = R() * Math.PI, rd = hr * (1.03 + Math.pow(R(), 1.85) * .76); pos.blackhole[j] = Math.cos(th) * rd; pos.blackhole[j + 1] = (R() < .85 ? 1 : -1) * Math.sin(th) * rd * .92; pos.blackhole[j + 2] = (R() - .5) * .22; enA.blackhole[i] = .58 + R() * .35; }
+    else { const th = R() * 6.283, rd = hr * (1.005 + R() * .095); pos.blackhole[j] = Math.cos(th) * rd; pos.blackhole[j + 1] = Math.sin(th) * rd * .98; pos.blackhole[j + 2] = (R() - .5) * .07; enA.blackhole[i] = .96; }
+    szA.blackhole[i] = R() > .96 ? (1.7 + R() * .9) : (.42 + R() * .55);
+  }
 }
 
-const pairs=[], lSeeds=[], lr=rngF(7704), nbChecks = isMobile ? 10 : 18;
-for(let i=0;i<N&&pairs.length<FIL*2;i+=Math.max(1,Math.floor(N/(FIL*1.4)))){
-  const ax=pos.brain[i*3],ay=pos.brain[i*3+1],az=pos.brain[i*3+2];let bj=-1,bd=.23*.23;
-  for(let k=0;k<nbChecks;k++){const jj=Math.floor(lr()*N);if(jj===i)continue;const dx=pos.brain[jj*3]-ax,dy=pos.brain[jj*3+1]-ay,dz=pos.brain[jj*3+2]-az,d2=dx*dx+dy*dy+dz*dz;if(d2>.01&&d2<bd){bd=d2;bj=jj;}}
-  if(bj!==-1){pairs.push(i,bj);const ph=lr();lSeeds.push(0,ph,1,ph);}
+// --- 5. ABYSSAL (Separate Short Cyan-Blue Dot Jellyfish — 1 Jellyfish = 1 Future Idea!) ---
+function buildAbyssal() {
+  const R = rngF(55101);
+  const count = FUTURE_IDEAS.length;
+  jellyAnchors = [];
+  // Curated balanced layout (6 matches reference image cleanly; scales smoothly when adding ideas!)
+  const layouts6 = [
+    [-1.62,  1.05,  0.22, -0.06], [ 0.02,  0.72, -0.35,  0.05], [ 1.65,  0.96,  0.14,  0.16],
+    [-1.68, -0.68,  0.30, -0.08], [-0.02, -1.08, -0.25,  0.04], [ 1.56, -0.78,  0.18,  0.12]
+  ];
+  const centers = [];
+  for (let k = 0; k < count; k++) {
+    if (count === 6) { centers.push(layouts6[k]); }
+    else {
+      const cols = Math.ceil(Math.sqrt(count * 1.45));
+      const rows = Math.ceil(count / cols);
+      const col = k % cols, row = Math.floor(k / cols);
+      const x = ((col + 0.5) / cols - 0.5) * 4.2 + (R() - 0.5) * 0.25;
+      const y = (0.5 - (row + 0.5) / rows) * 2.5 + (R() - 0.5) * 0.25;
+      const z = (R() - 0.5) * 0.7;
+      const tilt = (R() - 0.5) * 0.22;
+      centers.push([x, y, z, tilt]);
+    }
+    jellyAnchors.push({ x: centers[k][0], y: centers[k][1], z: centers[k][2], mem: FUTURE_IDEAS[k] });
+  }
+
+  const bellScale = count <= 6 ? 0.52 : Math.max(0.28, 0.54 * Math.sqrt(6 / count));
+  for (let i = 0; i < N; i++) {
+    const j = i * 3;
+    const jfIdx = i % count;
+    const [cx, cy, cz, tilt] = centers[jfIdx];
+    const br = bellScale * (jfIdx === 1 || jfIdx === 4 ? 0.76 : 1.0);
+    const ct = Math.cos(tilt), st = Math.sin(tilt);
+    const roll = R();
+    let lx, ly, lz, en, sz;
+
+    if (roll < 0.56) {
+      // Short luminous umbrella dome (densely dotted cap + glowing scalloped rim!)
+      const th = R() * 6.283;
+      const isRim = R() < 0.28;
+      const ph = isRim ? (Math.PI * 0.48 + (R() - 0.5) * 0.08) : (Math.acos(1 - Math.pow(R(), 1.15) * 0.96) * 0.96);
+      const rad = br * (1 + 0.045 * Math.sin(th * 10));
+      const ribBright = Math.pow(0.5 + 0.5 * Math.cos(th * 10), 2.5);
+      lx = rad * Math.sin(ph) * Math.cos(th);
+      ly = rad * Math.cos(ph) * 0.68;
+      lz = rad * Math.sin(ph) * Math.sin(th);
+      en = isRim ? (0.85 + R() * 0.15) : (0.42 + ribBright * 0.35 + (R() > 0.92 ? 0.32 : 0));
+      sz = R() > 0.95 ? (1.9 + R() * 0.9) : (isRim ? (0.68 + R() * 0.45) : (0.42 + R() * 0.48));
+    } else if (roll < 0.91) {
+      // Distinct short swaying dotted tentacles hanging below rim
+      const numT = 8;
+      const tk = Math.floor(R() * numT);
+      const ta = (tk / numT) * 6.283 + (R() - 0.5) * 0.08;
+      const u = Math.pow(R(), 0.92); // 0 top -> 1 tip
+      const len = br * (1.35 + 0.42 * (tk % 2)) * (0.9 + R() * 0.12);
+      const sway = Math.sin(u * 4.8 + tk * 1.4 + jfIdx) * br * 0.30 * u;
+      const baseR = br * (0.35 + 0.45 * (tk % 3) / 2);
+      lx = Math.cos(ta) * baseR * (1 - u * 0.25) + sway + (R() - 0.5) * 0.025;
+      ly = -u * len + 0.02;
+      lz = Math.sin(ta) * baseR * (1 - u * 0.25) + Math.cos(u * 4.2 + tk) * br * 0.14 * u;
+      en = Math.max(0.18, 0.82 * (1 - u * 0.72));
+      sz = 0.44 + (1 - u) * 0.45;
+    } else {
+      // Bioluminescent dot halo around each jellyfish
+      const a = R() * 6.283, ph = Math.acos(2 * R() - 1), rd = br * (1.1 + R() * 1.35);
+      lx = Math.sin(ph) * Math.cos(a) * rd;
+      ly = Math.cos(ph) * rd - br * 0.45;
+      lz = Math.sin(ph) * Math.sin(a) * rd;
+      en = 0.22 + R() * 0.35;
+      sz = R() > 0.94 ? (1.4 + R() * 0.8) : (0.32 + R() * 0.35);
+    }
+
+    // Apply subtle organic tilt per jellyfish
+    pos.abyssal[j]     = cx + (lx * ct - ly * st);
+    pos.abyssal[j + 1] = cy + (lx * st + ly * ct);
+    pos.abyssal[j + 2] = cz + lz;
+    enA.abyssal[i] = Math.min(1, en);
+    szA.abyssal[i] = sz;
+  }
 }
-const lVC=pairs.length, lPos=new Float32Array(lVC*3), lSd=new Float32Array(lSeeds);
-for(let i=0;i<lVC;i++){const id=pairs[i];lPos[i*3]=pos.brain[id*3];lPos[i*3+1]=pos.brain[id*3+1];lPos[i*3+2]=pos.brain[id*3+2];}
+buildAbyssal();
 
-const rPos=new Float32Array(RAYS*6), rSd=new Float32Array(RAYS*4), rr_=rngF(4404);
-for(let i=0;i<RAYS;i++){const yo=(rr_()-.5)*1.75,zo=(rr_()-.5)*1.5,sl=(rr_()-.5)*.48;rPos.set([-5.4,yo-sl,zo,5.4,yo+sl,-zo*.45],i*6);const ph=rr_();rSd.set([0,ph,1,ph],i*4);}
+// --- 6. PARASITIC (Blazing Crimson Core + Wavy Tendrils Latching onto Dotted Host Orbs) ---
+{
+  const R = rngF(66202);
+  // 7 organic host sphere orbs matching reference image perimeter!
+  const hostSpecs = [
+    [-0.12,  2.22,  0.15, 0.34], [ 1.65,  1.52, -0.25, 0.36], [ 2.26,  0.08,  0.22, 0.32],
+    [ 1.34, -2.02, -0.18, 0.35], [-0.95, -2.18,  0.28, 0.34], [-2.12, -0.82, -0.20, 0.28],
+    [-1.68,  0.95,  0.25, 0.22]
+  ];
+  hostAnchors = hostSpecs.map(([x, y, z, r]) => ({ x, y, z, r }));
 
-const nPos=new Float32Array(NEB*3), nSz=new Float32Array(NEB), nPh=new Float32Array(NEB), nK=new Float32Array(NEB), nr=rngF(31415);
-for(let i=0;i<NEB;i++){const core=i<Math.ceil(NEB*.25),th=nr()*6.283,ph=Math.acos(2*nr()-1),rd=core?nr()*.65:(1.1+nr()*2.8);nPos.set([rd*Math.sin(ph)*Math.cos(th)*(core?1:1.5),(core?.18:0)+rd*Math.cos(ph)*(core?.65:.72),rd*Math.sin(ph)*Math.sin(th)*(core?1.15:1.5)],i*3);nSz[i]=core?(2.5+nr()*1.9):(2.8+nr()*3.8);nPh[i]=nr()*6.283;nK[i]=core?1:.48;}
+  for (let i = 0; i < N; i++) {
+    const j = i * 3, roll = R();
+    let x, y, z, en, sz;
 
-const sPos=new Float32Array(STARS*3), sEn=new Float32Array(STARS), sSz=new Float32Array(STARS), sPh=new Float32Array(STARS), sr=rngF(9907);
-for(let i=0;i<STARS;i++){const th=sr()*6.283,ph=Math.acos(2*sr()-1),rd=10+sr()*24;sPos.set([rd*Math.sin(ph)*Math.cos(th),rd*Math.cos(ph),rd*Math.sin(ph)*Math.sin(th)],i*3);sEn[i]=.45+sr()*.5;sSz[i]=sr()>.96?(1.8+sr()*1.1):(.35+sr()*.8);sPh[i]=sr()*6.283;}
+    if (roll < 0.20) {
+      // Blazing dense crimson central core cluster
+      const th = R() * 6.283, ph = Math.acos(2 * R() - 1);
+      const rd = Math.pow(R(), 0.72) * 0.78;
+      const web = 1 + 0.16 * Math.sin(th * 6 + ph * 5);
+      x = Math.sin(ph) * Math.cos(th) * rd * web;
+      y = Math.cos(ph) * rd * web;
+      z = Math.sin(ph) * Math.sin(th) * rd * 0.82;
+      en = 0.58 + (1 - rd / 0.85) * 0.42;
+      sz = R() > 0.94 ? (2.0 + R() * 0.9) : (0.42 + R() * 0.55);
+    } else if (roll < 0.42) {
+      // Dotted spherical host node orbs
+      const h = hostSpecs[i % hostSpecs.length];
+      const th = R() * 6.283, ph = Math.acos(2 * R() - 1);
+      const shell = R() < 0.78 ? (0.94 + R() * 0.08) : (0.35 + R() * 0.58);
+      const rd = h[3] * shell;
+      x = h[0] + Math.sin(ph) * Math.cos(th) * rd;
+      y = h[1] + Math.cos(ph) * rd;
+      z = h[2] + Math.sin(ph) * Math.sin(th) * rd;
+      en = shell > 0.9 ? (0.68 + R() * 0.28) : (0.35 + R() * 0.25);
+      sz = R() > 0.95 ? (1.6 + R() * 0.7) : (0.38 + R() * 0.42);
+    } else if (roll < 0.72) {
+      // Primary wavy crimson dot tendrils LATCHING DIRECTLY onto host node orbs!
+      const hIdx = i % hostSpecs.length;
+      const h = hostSpecs[hIdx];
+      const t = R(); // 0 core -> 1 host orb
+      const wave1 = Math.sin(t * 9.5 + hIdx * 2.1) * 0.24 * Math.sin(t * Math.PI);
+      const wave2 = Math.cos(t * 14.0 + hIdx * 1.3) * 0.12 * Math.sin(t * Math.PI);
+      const len = Math.hypot(h[0], h[1], h[2]) || 1;
+      const px = -h[1] / len, py = h[0] / len;
+      const thk = (0.14 * (1 - t * 0.55) + 0.03) * (R() - 0.5) * 2;
+      x = h[0] * t * 0.94 + px * wave1 + (R() - 0.5) * thk;
+      y = h[1] * t * 0.94 + py * wave1 + (R() - 0.5) * thk;
+      z = h[2] * t * 0.94 + wave2 + (R() - 0.5) * thk;
+      en = 0.48 + 0.44 * (1 - Math.abs(thk) / 0.22);
+      sz = R() > 0.95 ? (1.6 + R() * 0.6) : (0.38 + R() * 0.46);
+    } else if (roll < 0.89) {
+      // Secondary wild branching loose tendrils radiating outward
+      const b = Math.floor(R() * 12);
+      const ang = (b / 12) * 6.283 + 0.24;
+      const t = R(), dist = 0.4 + t * 2.35;
+      const curl = Math.sin(t * 8.0 + b) * 0.26 * t;
+      const thk = 0.08 * (1 - t * 0.65) * (R() - 0.5);
+      x = Math.cos(ang + curl) * dist + thk;
+      y = Math.sin(ang + curl) * dist + thk;
+      z = Math.sin(t * 5.0 + b) * 0.42 + thk;
+      en = 0.34 + (1 - t) * 0.42;
+      sz = 0.35 + R() * 0.4;
+    } else {
+      // Crimson ambient dust halo
+      const a = R() * 6.283, ph = Math.acos(2 * R() - 1), rd = 0.6 + R() * 2.6;
+      x = Math.sin(ph) * Math.cos(a) * rd;
+      y = Math.cos(ph) * rd;
+      z = Math.sin(ph) * Math.sin(a) * rd;
+      en = 0.16 + R() * 0.26;
+      sz = 0.30 + R() * 0.32;
+    }
 
-const mkS=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))console.error("Shader:",gl.getShaderInfoLog(sh));return sh;};
-const mkP=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,mkS(gl.VERTEX_SHADER,v));gl.attachShader(p,mkS(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))console.error("Link:",gl.getProgramInfoLog(p));return p;};
+    pos.parasitic[j] = x; pos.parasitic[j + 1] = y; pos.parasitic[j + 2] = z;
+    enA.parasitic[i] = Math.min(1, en);
+    szA.parasitic[i] = sz;
+  }
+}
+
+// --- 7. DECAY (Green-Yellow Crumbling Porous Voronoi Cellular Dome!) ---
+{
+  const R = rngF(77303);
+  const pores = [];
+  for (let k = 0; k < 28; k++) {
+    const y = 1 - (k / 27) * 1.45; // upper dome biased
+    const rad = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = k * 2.399963229728653;
+    pores.push([Math.cos(th) * rad, y, Math.sin(th) * rad]);
+  }
+  const DOME_R = 2.35;
+  let placed = 0;
+  const ridgeLimit = Math.floor(N * 0.66);
+
+  // Sample crisp Voronoi cellular ridge walls with dark hollow pores!
+  let guard = 0;
+  while (placed < ridgeLimit && guard < ridgeLimit * 18) {
+    guard++;
+    const th = R() * 6.283;
+    const u = R() * 2 - 1;
+    const ny = -0.35 + (u * 0.5 + 0.5) * 1.35;
+    if (ny > 1 || ny < -0.58) continue;
+    const s = Math.sqrt(Math.max(0, 1 - ny * ny));
+    const nx = s * Math.cos(th), nz = s * Math.sin(th);
+    if (nx > 0.72 && R() < 0.72) continue; // open crumbling right edge
+
+    let d1 = 9, d2 = 9;
+    for (let k = 0; k < pores.length; k++) {
+      const dx = nx - pores[k][0], dy = ny - pores[k][1], dz = nz - pores[k][2];
+      const d = dx * dx + dy * dy + dz * dz;
+      if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
+    }
+    const diff = Math.sqrt(d2) - Math.sqrt(d1);
+    if (diff < 0.068 + Math.max(0, nx * 0.04)) {
+      const j = placed * 3;
+      const crumble = Math.max(0, nx + 0.12) * Math.pow(R(), 1.6) * 1.15;
+      const thick = (R() - 0.5) * 0.09;
+      pos.decay[j]     = nx * DOME_R - 0.42 + crumble * 1.35 + thick;
+      pos.decay[j + 1] = ny * DOME_R - 0.18 - crumble * 0.45 + thick;
+      pos.decay[j + 2] = nz * DOME_R + (R() - 0.5) * 0.18;
+      enA.decay[placed] = Math.min(1, 0.52 + (1 - diff / 0.08) * 0.35 + (ny > 0.4 ? 0.18 : 0) - crumble * 0.25);
+      szA.decay[placed] = R() > 0.96 ? (1.85 + R() * 0.85) : (0.42 + R() * 0.52);
+      placed++;
+    }
+  }
+
+  // Remaining dots: dissolving fading fragments & frayed trailing strands drifting rightward!
+  for (let i = placed; i < N; i++) {
+    const j = i * 3;
+    const isStrand = R() < 0.32;
+    if (isStrand) {
+      const t = R(), a = -0.8 + R() * 2.2;
+      pos.decay[j]     = -0.5 + Math.cos(a) * 1.6 + t * 1.8 + Math.sin(t * 9) * 0.15;
+      pos.decay[j + 1] = -0.6 - t * 1.65 + (R() - 0.5) * 0.45;
+      pos.decay[j + 2] = (R() - 0.5) * 1.6;
+      enA.decay[i] = Math.max(0.15, 0.65 * (1 - t * 0.65));
+    } else {
+      const t = Math.pow(R(), 0.78);
+      const ang = (R() - 0.5) * 2.4;
+      pos.decay[j]     = -0.25 + t * 2.95 + (R() - 0.5) * 0.45;
+      pos.decay[j + 1] = Math.sin(ang) * 1.85 * (1 - t * 0.25) - t * 0.55;
+      pos.decay[j + 2] = (R() - 0.5) * 2.2;
+      enA.decay[i] = Math.max(0.12, 0.78 * (1 - t * 0.72));
+    }
+    szA.decay[i] = R() > 0.94 ? (1.65 + R() * 0.8) : (0.34 + R() * 0.46);
+  }
+}
+
+// --- 8. NETHER (Intense Red Dot Vortex Spiral Around Pitch-Black Center!) ---
+{
+  const R = rngF(88404);
+  const arms = 10;
+  for (let i = 0; i < N; i++) {
+    const j = i * 3, roll = R();
+    let x, y, z, en, sz;
+    if (roll < 0.86) {
+      const u = Math.pow(R(), 1.48); // tightly packed around black center rim!
+      const rd = 0.78 + u * 3.15;
+      const arm = Math.floor(R() * arms);
+      const armAngle = (arm / arms) * 6.283;
+      const spiral = Math.log(rd + 0.14) * 4.35;
+      const scatter = (R() - 0.5) * (0.14 + u * 0.62);
+      const th = armAngle + spiral + scatter;
+      x = Math.cos(th) * rd;
+      y = Math.sin(th) * rd;
+      // Subtle 3D funnel pull around hollow center
+      z = -0.32 / (rd - 0.35) + (R() - 0.5) * (0.08 + u * 0.42);
+      const ridgeBright = Math.exp(-scatter * scatter * 18.0);
+      en = Math.min(1, (1 - u * 0.78) * 0.82 + ridgeBright * 0.32);
+      sz = R() > 0.96 ? (1.9 + R() * 0.9) : (0.42 + (1 - u * 0.5) * 0.52);
+    } else {
+      // Sparse flung-out crimson ember dust around vortex
+      const rd = 1.6 + R() * 2.8, th = R() * 6.283;
+      x = Math.cos(th) * rd;
+      y = Math.sin(th) * rd;
+      z = (R() - 0.5) * 1.4;
+      en = 0.16 + R() * 0.32;
+      sz = 0.30 + R() * 0.36;
+    }
+    pos.nether[j] = x; pos.nether[j + 1] = y; pos.nether[j + 2] = z;
+    enA.nether[i] = Math.min(1, en);
+    szA.nether[i] = sz;
+  }
+}
+
+// Synaptic filaments (Cortex) + Fiber rays (Genome) + Nebula + Background stars
+const r2 = rngF(7704), pairs = [], lSeeds = [];
+for (let i = 0; i < N && pairs.length < FIL * 2; i += Math.max(1, Math.floor(N / (FIL * 1.4)))) {
+  const ax = pos.brain[i * 3], ay = pos.brain[i * 3 + 1], az = pos.brain[i * 3 + 2]; let bj = -1, bd = .23 * .23;
+  for (let k = 0; k < (isMobile ? 9 : 16); k++) { const jj = Math.floor(r2() * N); if (jj === i) continue; const dx = pos.brain[jj * 3] - ax, dy = pos.brain[jj * 3 + 1] - ay, dz = pos.brain[jj * 3 + 2] - az, d2 = dx * dx + dy * dy + dz * dz; if (d2 > .01 && d2 < bd) { bd = d2; bj = jj; } }
+  if (bj !== -1) { pairs.push(i, bj); const ph = r2(); lSeeds.push(0, ph, 1, ph); }
+}
+const lVC = pairs.length, lPos = new Float32Array(lVC * 3), lSd = new Float32Array(lSeeds);
+for (let i = 0; i < lVC; i++) { const id = pairs[i]; lPos[i * 3] = pos.brain[id * 3]; lPos[i * 3 + 1] = pos.brain[id * 3 + 1]; lPos[i * 3 + 2] = pos.brain[id * 3 + 2]; }
+
+const rr_ = rngF(4404), rPos = new Float32Array(RAYS * 6), rSd = new Float32Array(RAYS * 4);
+for (let i = 0; i < RAYS; i++) { const yo = (rr_() - .5) * 1.75, zo = (rr_() - .5) * 1.5, sl = (rr_() - .5) * .48; rPos.set([-5.4, yo - sl, zo, 5.4, yo + sl, -zo * .45], i * 6); const ph = rr_(); rSd.set([0, ph, 1, ph], i * 4); }
+
+const nr = rngF(31415), nPos = new Float32Array(NEB * 3), nSz = new Float32Array(NEB), nPh = new Float32Array(NEB), nK = new Float32Array(NEB);
+for (let i = 0; i < NEB; i++) { const core = i < Math.ceil(NEB * .25), th = nr() * 6.283, ph = Math.acos(2 * nr() - 1), rd = core ? nr() * .6 : (1.1 + nr() * 2.5); nPos.set([rd * Math.sin(ph) * Math.cos(th), rd * Math.cos(ph) * .72, rd * Math.sin(ph) * Math.sin(th)], i * 3); nSz[i] = core ? (2.2 + nr() * 1.6) : (2.6 + nr() * 3.4); nPh[i] = nr() * 6.283; nK[i] = core ? .85 : .36; }
+
+const sr = rngF(9907), sPos = new Float32Array(STARS * 3), sEn = new Float32Array(STARS), sSz = new Float32Array(STARS), sPh = new Float32Array(STARS);
+for (let i = 0; i < STARS; i++) { const th = sr() * 6.283, ph = Math.acos(2 * sr() - 1), rd = 10 + sr() * 24; sPos.set([rd * Math.sin(ph) * Math.cos(th), rd * Math.cos(ph), rd * Math.sin(ph) * Math.sin(th)], i * 3); sEn[i] = .32 + sr() * .42; sSz[i] = sr() > .96 ? (1.6 + sr() * 1.0) : (.3 + sr() * .65); sPh[i] = sr() * 6.283; }
+
+// =========================================================================
+// WEBGL PROGRAMS (Single unified dot-to-dot morph engine!)
+// =========================================================================
+const mkS = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh)); return sh; };
+const mkP = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, mkS(gl.VERTEX_SHADER, v)); gl.attachShader(p, mkS(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return p; };
 
 const ptProg = mkP(`
-  attribute vec3 aFrom,aTo;attribute float aEn,aSz,aPh;
-  uniform mat4 uMVP;uniform float uMorph,uTime,uDpr,uSplit,uGrow,uSizeBoost,uGlowBoost;uniform vec3 uD,uM,uH;
-  varying vec3 vC,vH;varying float vA,vHot;
+  attribute vec3 aFrom, aTo;
+  attribute float aEnF, aEnT, aSzF, aSzT, aPh;
+  uniform mat4 uMVP;
+  uniform float uMorph, uTime, uDpr, uSplit, uGrow, uSizeBoost, uGlowBoost, uVortex;
+  uniform vec3 uD, uM, uH;
+  varying vec3 vC, vH;
+  varying float vA, vHot;
   void main(){
-    vec3 p=mix(aFrom,aTo,uMorph);float arc=sin(uMorph*3.14159265);
-    if(arc>.001){float ang=arc*(.45+fract(aPh*1.7)*.55),cs=cos(ang),sn=sin(ang);p.xz=mat2(cs,-sn,sn,cs)*p.xz;p.y+=sin(aPh*6.283+uMorph*3.14159)*arc*.22;}
-    float w=sin(uTime*.95+p.x*1.3+p.z*1.15+p.y);
-    p+=normalize(p+vec3(.001,.002,.001))*(w*.012+uSplit*(1.2+fract(aPh*7.3)*2.15));
-    float ord=fract(aPh*3.17),vis=smoothstep(ord-.07,ord+.04,uGrow);
-    gl_Position=uMVP*vec4(p,1.);float dist=max(1.15,gl_Position.w);
-    gl_PointSize=clamp(aSz*uSizeBoost*uDpr*(.82+.18*sin(uTime*2.3+aPh))*vis*29./dist,0.,56.);
-    vec3 col=aEn<.45?mix(uD,uM,aEn/.45):mix(uM,uH,(aEn-.45)/.55);
-    vC=col*(.90+.22*max(0.,w));vH=uH;vA=min(1.0,vis*(.58+aEn*.42)*uGlowBoost);vHot=smoothstep(1.35,2.6,aSz);
-  }`,`
-  precision mediump float;varying vec3 vC,vH;varying float vA,vHot;
+    vec3 p = mix(aFrom, aTo, uMorph);
+    float en = mix(aEnF, aEnT, uMorph);
+    float sz = mix(aSzF, aSzT, uMorph);
+    // Smooth swirling arc during dot-to-dot morph transition
+    float arc = sin(uMorph * 3.14159265);
+    if(arc > 0.001){
+      float ang = arc * (0.48 + fract(aPh * 1.7) * 0.62), cs = cos(ang), sn = sin(ang);
+      p.xz = mat2(cs, -sn, sn, cs) * p.xz;
+      p.y += sin(aPh * 6.283 + uMorph * 3.14159) * arc * 0.24;
+    }
+    // Live vortex spin for Nether mode
+    if(uVortex > 0.01){
+      float r = length(p.xy);
+      float va = uTime * (0.38 + 0.42 / (r + 0.65)) * uVortex;
+      float cs = cos(va), sn = sin(va);
+      p.xy = mat2(cs, -sn, sn, cs) * p.xy;
+    }
+    float w = sin(uTime * 1.05 + p.x * 1.3 + p.z * 1.1 + p.y);
+    p += normalize(p + vec3(.001, .002, .001)) * (w * .011 + uSplit * (1.2 + fract(aPh * 7.3) * 2.1));
+    float ord = fract(aPh * 3.17), vis = smoothstep(ord - .07, ord + .04, uGrow);
+    gl_Position = uMVP * vec4(p, 1.0);
+    float dist = max(1.15, gl_Position.w);
+    gl_PointSize = clamp(sz * uSizeBoost * uDpr * (0.82 + 0.18 * sin(uTime * 2.3 + aPh)) * vis * 28.0 / dist, 0.0, 52.0);
+    vec3 col = en < 0.48 ? mix(uD, uM, en / 0.48) : mix(uM, uH, (en - 0.48) / 0.52);
+    vC = col * (0.90 + 0.22 * max(0.0, w));
+    vH = uH;
+    vA = min(1.0, vis * (0.56 + en * 0.44) * uGlowBoost);
+    vHot = smoothstep(1.35, 2.55, sz);
+  }`, `
+  precision mediump float;
+  varying vec3 vC, vH;
+  varying float vA, vHot;
   void main(){
-    vec2 uv=gl_PointCoord-.5;float d=length(uv)*2.;if(d>1.||vA<.01)discard;
-    float core=exp(-d*d*16.),inn=exp(-d*d*4.6)*.56,outg=pow(max(0.,1.-d),2.1)*.36;
-    float flare=(exp(-abs(uv.x)*24.)*exp(-abs(uv.y)*5.5)+exp(-abs(uv.y)*24.)*exp(-abs(uv.x)*5.5))*.36*vHot;
-    float lum=(core*1.15+inn+outg+flare)*vA;
-    gl_FragColor=vec4(vC*lum+vH*(core*.62+flare*.42)*vA,clamp(lum,0.,1.));
+    vec2 uv = gl_PointCoord - 0.5;
+    float d = length(uv) * 2.0;
+    if(d > 1.0 || vA < 0.01) discard;
+    float core = exp(-d * d * 18.0);
+    float inn = exp(-d * d * 4.8) * 0.52;
+    float outg = pow(max(0.0, 1.0 - d), 2.2) * 0.34;
+    float flare = (exp(-abs(uv.x) * 24.0) * exp(-abs(uv.y) * 5.5) + exp(-abs(uv.y) * 24.0) * exp(-abs(uv.x) * 5.5)) * 0.34 * vHot;
+    float lum = (core * 1.15 + inn + outg + flare) * vA;
+    gl_FragColor = vec4(vC * lum + vH * (core * 0.58 + flare * 0.40) * vA, clamp(lum, 0.0, 1.0));
   }`);
 
 const lnProg = mkP(`
-  attribute vec3 aPos;attribute vec2 aSeed;uniform mat4 uMVP;uniform float uTime,uOpacity;varying float vP;
-  void main(){gl_Position=uMVP*vec4(aPos,1.);float d=abs(aSeed.x-fract(uTime*.35+aSeed.y));d=min(d,1.-d);vP=(.075+exp(-d*d*85.)*.75)*uOpacity;}`,`
-  precision mediump float;uniform vec3 uM,uH;varying float vP;
-  void main(){gl_FragColor=vec4(uM*vP+uH*max(0.,vP-.22)*.85,clamp(vP,0.,1.));}`);
+  attribute vec3 aPos; attribute vec2 aSeed; uniform mat4 uMVP; uniform float uTime, uOpacity; varying float vP;
+  void main(){ gl_Position = uMVP * vec4(aPos, 1.0); float d = abs(aSeed.x - fract(uTime * .35 + aSeed.y)); d = min(d, 1.0 - d); vP = (.07 + exp(-d * d * 85.0) * .72) * uOpacity; }`, `
+  precision mediump float; uniform vec3 uM, uH; varying float vP;
+  void main(){ gl_FragColor = vec4(uM * vP + uH * max(0.0, vP - .22) * .82, clamp(vP, 0.0, 1.0)); }`);
 
 const nbProg = mkP(`
-  attribute vec3 aPos;attribute float aSize,aPhase,aK;uniform mat4 uMVP;uniform float uTime,uDpr,uGlowBoost;varying float vA;
-  void main(){gl_Position=uMVP*vec4(aPos,1.);float b=.92+.08*sin(uTime*.48+aPhase);gl_PointSize=clamp(aSize*uDpr*b*290./max(1.3,gl_Position.w),48.,420.);vA=.12*uGlowBoost*aK*b;}`,`
-  precision mediump float;uniform vec3 uN;varying float vA;
-  void main(){vec2 uv=gl_PointCoord-.5;float d=length(uv)*2.;if(d>1.)discard;float g=pow(max(0.,1.-d),2.1)*exp(-d*d*1.4);gl_FragColor=vec4(uN*g*1.3,g*vA);}`);
+  attribute vec3 aPos; attribute float aSize, aPhase, aK; uniform mat4 uMVP; uniform float uTime, uDpr, uGlowBoost; varying float vA;
+  void main(){ gl_Position = uMVP * vec4(aPos, 1.0); float b = .92 + .08 * sin(uTime * .48 + aPhase); gl_PointSize = clamp(aSize * uDpr * b * 270.0 / max(1.3, gl_Position.w), 44.0, 380.0); vA = .09 * uGlowBoost * aK * b; }`, `
+  precision mediump float; uniform vec3 uN; varying float vA;
+  void main(){ vec2 uv = gl_PointCoord - 0.5; float d = length(uv) * 2.0; if(d > 1.0) discard; float g = pow(max(0.0, 1.0 - d), 2.1) * exp(-d * d * 1.4); gl_FragColor = vec4(uN * g * 1.25, g * vA); }`);
 
 const hProg = mkP(`
-  attribute vec3 aPos;uniform mat4 uMVP;uniform float uDpr;
-  void main(){gl_Position=uMVP*vec4(aPos,1.);gl_PointSize=clamp(uDpr*740./max(1.2,gl_Position.w),28.,300.);}`,`
-  precision mediump float;
-  void main(){vec2 uv=gl_PointCoord-.5;float d=length(uv)*2.;if(d>1.)discard;float sh=smoothstep(.68,.56,d),rd=(d-.64)/.065,rm=exp(-rd*rd);gl_FragColor=vec4(mix(vec3(1.,.26,.22)*rm*1.5,vec3(.015,.002,.003),sh),max(sh,rm*.96));}`);
-
-const FBM_IT = isMobile ? 3 : 5;
-const RIDGE_IT = isMobile ? 3 : 4;
-const BIO_IT = isMobile ? 6 : 10;
-const fxProg = mkP(`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`,`
-  precision mediump float;
-  uniform vec2 uRes,uMouse;uniform float uTime,uEntry,uTear;uniform int uMode;
-  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-  float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(.8,.6,-.6,.8);for(int i=0;i<${FBM_IT};i++){v+=a*noise(p);p=m*p*2.02;a*=.5;}return v;}
-  float ridge(vec2 p){float v=0.,a=.55;for(int i=0;i<${RIDGE_IT};i++){float n=1.-abs(noise(p)*2.-1.);v+=a*n*n;p*=2.15;a*=.5;}return v;}
-  mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-  vec3 bioWire(vec2 p,vec2 c,float sc,float ph,float t,vec3 tint){
-    vec2 q=(p-c)/sc;q.x/=(1.+.07*sin(t*1.7+ph));
-    float dB=length(vec2(q.x*.9,(q.y-.04)*1.3))-.94,cut=q.y+.12+.12*sin(q.x*7.+t*1.3+ph),b=max(dB,-cut);
-    float rim=exp(-abs(b)*16.)*1.08,inBell=smoothstep(.08,-.06,b)*smoothstep(-.12,.22,q.y);
-    float mesh=(pow(max(0.,1.-abs(sin(q.x*16.))),10.)+pow(max(0.,1.-abs(sin(q.y*12.))),10.))*inBell*.65;
-    float below=smoothstep(.0,-.16,q.y)*smoothstep(-4.1,-.2,q.y),sw=sin(q.y*2.8-t*1.6+ph)*.22*(1.+abs(q.y)*.2);
-    float tn=pow(max(0.,1.-abs(sin((q.x+sw)*8.5))),12.)*exp(-abs(q.x)*1.1)*below;
-    return tint*(exp(-max(0.,b)*5.)*.24+rim+mesh+tn*.95)+vec3(.88,.99,1.)*(rim*.45+mesh*.3+tn*.22);
-  }
-  vec3 abyssalFX(vec2 uv,float t){
-    vec2 p=uv+uMouse*.04;vec3 col=mix(vec3(.001,.010,.024),vec3(.008,.082,.13),smoothstep(-.55,.72,p.y));
-    col+=vec3(.12,.76,.94)*pow(max(0.,fbm(vec2(atan(p.y-1.2,p.x)*12.+t*.08,p.y*1.6))),1.6)*smoothstep(-.5,.75,p.y)*exp(-abs(p.x)*.95)*.7;
-    col+=vec3(.04,.55,.78)*exp(-abs(p.x-sin(p.y*3.2)*.04)*5.)*smoothstep(.1,-.6,p.y)*(.46+.24*fbm(p*4.-vec2(0.,t*.25)));
-    float sr=uEntry*1.45;
-    col+=vec3(.24,.92,1.)*(exp(-abs(length(p)-sr)*48.)*(1.-uEntry*.82)*1.35+exp(-abs(length(p)-max(0.,sr-.18))*60.)*(1.-uEntry*.88)*.55);
-    float er=fract(t*.16)*1.15;col+=vec3(.22,.85,1.)*exp(-abs(length(p-vec2(0.,-.15))-er)*80.)*(1.-er*.85)*.28;
-    for(int i=0;i<${BIO_IT};i++){
-      float fi=float(i);vec2 c=vec2(sin(fi*2.399)*.52+sin(t*.28+fi)*.035,fract(fi*.618)*.52-.12+cos(t*.34+fi)*.025);
-      col+=bioWire(p,c,.056+.048*(1.-fract(fi*.37)),fi*1.6,t,mod(fi,3.)<1.?vec3(.38,.46,1.):vec3(.12,.92,1.));
-    }
-    float ws=smoothstep(.12,.72,abs(p.x)),fH=-.58+ws*.66+fbm(vec2(p.x*3.1+2.4,.9))*.28,nH=-.68+ws*.56+ridge(vec2(p.x*2.5+1.1,.4))*.24;
-    col+=vec3(.16,.84,.98)*(exp(-abs(p.y-fH)*55.)*.55+exp(-abs(p.y-nH)*65.)*.35);
-    col=mix(vec3(.004,.024,.036),col,smoothstep(fH-.008,fH+.008,p.y));
-    return mix(vec3(.001,.005,.010),col,smoothstep(nH-.006,nH+.006,p.y));
-  }
-  vec3 decayFX(vec2 uv,float t){
-    vec2 p=uv+vec2(.10,0.)+uMouse*.05;
-    float f1=fbm(p*2.6+vec2(t*.04,-t*.03)), f2=fbm(p*4.8-vec2(t*.06,t*.02));
-    vec3 col=vec3(.006,.010,.007)+mix(vec3(.05,.13,.05),vec3(.18,.12,.03),smoothstep(-.35,.35,p.x+p.y*.3))*f1*.78;
-    float dC=length(p*vec2(1.05,.92));
-    col+=mix(vec3(.10,.34,.12),vec3(.32,.22,.05),clamp(f2,0.,1.))*exp(-dC*dC*4.2)*.55;
-    return col*(.91+.09*sin(gl_FragCoord.y*1.6));
-  }
-  vec3 netherFX(vec2 uv,float t){
-    float band=floor(uv.y*28.+t*14.),tearOff=(hash(vec2(band,floor(t*24.)))-.5)*uTear*.24,chSplit=uTear*.012;
-    vec2 p=uv+vec2(tearOff,0.)+uMouse*.06;float r=length(p),a=atan(p.y,p.x);
-    float warp=fbm(vec2(log(r+.05)*2.0-t*.45,a*2.2+r*3.5))*.95;
-    float rib1=pow(max(0.,1.-abs(sin(a*6.0-log(r+.04)*5.6+t*1.9+warp*2.6))),5.0);
-    float rib2=pow(max(0.,1.-abs(sin(a*9.0-log(r+.04)*7.2+t*2.4-warp*1.8))),8.0);
-    float ringMask=smoothstep(.065,.13,r)*exp(-max(0.,r-.16)*4.8);
-    vec3 col=vec3(.022,.002,.004)+vec3(.96,.06,.12)*(rib1*1.45+rib2*1.1)*ringMask+vec3(.75,.04,.09)*exp(-r*3.6)*.55;
-    col+=vec3(1.,.90,.92)*pow(max(0.,rib1*ringMask),2.2)*1.55;
-    if(chSplit>.0005){col.r+=exp(-abs(length(p+vec2(chSplit,0.))-.35)*140.)*.75;}
-    float dEye=(r-.086)/.008,pRim=exp(-dEye*dEye);
-    col=mix(col,vec3(.004,.001,.002),smoothstep(.080,.052,r))+vec3(1.,.92,.94)*pRim*1.65+vec3(1.,.12,.22)*pRim*.9;
-    float sr=.35;
-    if(r<sr+.008){float z=sqrt(max(0.,sr*sr-r*r));vec3 n=normalize(vec3(p,z));n.xz=rot(t*.26+uMouse.x*.85)*n.xz;n.yz=rot(.24+uMouse.y*.5)*n.yz;col+=vec3(1.,.82,.84)*(exp(-abs(sin(asin(clamp(n.y,-1.,1.))*10.))*30.)+exp(-abs(sin(atan(n.z,n.x)*8.))*30.))*.38*(.30+.70*(1.-z/sr));}
-    col+=vec3(1.,.18,.26)*exp(-abs(r-sr)*190.)*1.05;
-    float lt=floor(t*11.),arc=pow(max(0.,ridge(vec2(a*4.5,r*6.5-lt*1.4)+vec2(0.,sin(r*14.+lt)))),8.),am=smoothstep(.15,.33,r)*exp(-max(0.,r-.35)*4.0);
-    return (col+vec3(1.,.08,.15)*arc*am*2.4+vec3(1.,.94,.95)*pow(max(0.,arc),2.2)*am*1.9)*(.90+.10*sin(gl_FragCoord.y*1.9));
-  }
+  attribute vec3 aPos; uniform mat4 uMVP; uniform float uDpr, uScale;
+  void main(){ gl_Position = uMVP * vec4(aPos, 1.0); gl_PointSize = clamp(uDpr * uScale / max(1.2, gl_Position.w), 28.0, 360.0); }`, `
+  precision mediump float; uniform float uRim;
   void main(){
-    vec2 uv=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);
-    vec3 c=uMode==0?abyssalFX(uv,uTime):(uMode==2?decayFX(uv,uTime):netherFX(uv,uTime));
-    c*=mix(.28,1.,smoothstep(1.24,.28,length(uv*vec2(.82,1.))));
-    c+=(hash(gl_FragCoord.xy+fract(uTime)*100.)-.5)*.024;
-    gl_FragColor=vec4(clamp(c,0.,1.),1.);
+    vec2 uv = gl_PointCoord - 0.5; float d = length(uv) * 2.0; if(d > 1.0) discard;
+    float sh = smoothstep(.74, .58, d);
+    float rd = (d - .68) / .065;
+    float rm = exp(-rd * rd) * uRim;
+    gl_FragColor = vec4(mix(vec3(1.0, .20, .18) * rm * 1.4, vec3(0.004, 0.0, 0.001), sh), max(sh, rm * .95));
   }`);
 
 const U = {
-  pt: { mvp:gl.getUniformLocation(ptProg,"uMVP"), morph:gl.getUniformLocation(ptProg,"uMorph"), time:gl.getUniformLocation(ptProg,"uTime"), dpr:gl.getUniformLocation(ptProg,"uDpr"), split:gl.getUniformLocation(ptProg,"uSplit"), grow:gl.getUniformLocation(ptProg,"uGrow"), sb:gl.getUniformLocation(ptProg,"uSizeBoost"), gb:gl.getUniformLocation(ptProg,"uGlowBoost"), d:gl.getUniformLocation(ptProg,"uD"), m:gl.getUniformLocation(ptProg,"uM"), h:gl.getUniformLocation(ptProg,"uH") },
+  pt: { mvp:gl.getUniformLocation(ptProg,"uMVP"), morph:gl.getUniformLocation(ptProg,"uMorph"), time:gl.getUniformLocation(ptProg,"uTime"), dpr:gl.getUniformLocation(ptProg,"uDpr"), split:gl.getUniformLocation(ptProg,"uSplit"), grow:gl.getUniformLocation(ptProg,"uGrow"), sb:gl.getUniformLocation(ptProg,"uSizeBoost"), gb:gl.getUniformLocation(ptProg,"uGlowBoost"), vx:gl.getUniformLocation(ptProg,"uVortex"), d:gl.getUniformLocation(ptProg,"uD"), m:gl.getUniformLocation(ptProg,"uM"), h:gl.getUniformLocation(ptProg,"uH") },
   ln: { mvp:gl.getUniformLocation(lnProg,"uMVP"), time:gl.getUniformLocation(lnProg,"uTime"), op:gl.getUniformLocation(lnProg,"uOpacity"), m:gl.getUniformLocation(lnProg,"uM"), h:gl.getUniformLocation(lnProg,"uH") },
   nb: { mvp:gl.getUniformLocation(nbProg,"uMVP"), time:gl.getUniformLocation(nbProg,"uTime"), dpr:gl.getUniformLocation(nbProg,"uDpr"), gb:gl.getUniformLocation(nbProg,"uGlowBoost"), n:gl.getUniformLocation(nbProg,"uN") },
-  h:  { mvp:gl.getUniformLocation(hProg,"uMVP"), dpr:gl.getUniformLocation(hProg,"uDpr") },
-  fx: { res:gl.getUniformLocation(fxProg,"uRes"), time:gl.getUniformLocation(fxProg,"uTime"), mouse:gl.getUniformLocation(fxProg,"uMouse"), entry:gl.getUniformLocation(fxProg,"uEntry"), tear:gl.getUniformLocation(fxProg,"uTear"), mode:gl.getUniformLocation(fxProg,"uMode") }
+  h:  { mvp:gl.getUniformLocation(hProg,"uMVP"), dpr:gl.getUniformLocation(hProg,"uDpr"), sc:gl.getUniformLocation(hProg,"uScale"), rim:gl.getUniformLocation(hProg,"uRim") }
 };
 const A = {
-  ptFrom:gl.getAttribLocation(ptProg,"aFrom"), ptTo:gl.getAttribLocation(ptProg,"aTo"), ptEn:gl.getAttribLocation(ptProg,"aEn"), ptSz:gl.getAttribLocation(ptProg,"aSz"), ptPh:gl.getAttribLocation(ptProg,"aPh"),
+  ptFrom:gl.getAttribLocation(ptProg,"aFrom"), ptTo:gl.getAttribLocation(ptProg,"aTo"), ptEnF:gl.getAttribLocation(ptProg,"aEnF"), ptEnT:gl.getAttribLocation(ptProg,"aEnT"), ptSzF:gl.getAttribLocation(ptProg,"aSzF"), ptSzT:gl.getAttribLocation(ptProg,"aSzT"), ptPh:gl.getAttribLocation(ptProg,"aPh"),
   lnPos:gl.getAttribLocation(lnProg,"aPos"), lnSd:gl.getAttribLocation(lnProg,"aSeed"),
   nbPos:gl.getAttribLocation(nbProg,"aPos"), nbSz:gl.getAttribLocation(nbProg,"aSize"), nbPh:gl.getAttribLocation(nbProg,"aPhase"), nbK:gl.getAttribLocation(nbProg,"aK"),
-  hPos:gl.getAttribLocation(hProg,"aPos"), fxPos:gl.getAttribLocation(fxProg,"p")
+  hPos:gl.getAttribLocation(hProg,"aPos")
+};
+const MAX_ATTRS = Math.min(8, gl.getParameter(gl.MAX_VERTEX_ATTRIBS));
+const resetAttrs = () => { for (let i = 0; i < MAX_ATTRS; i++) gl.disableVertexAttribArray(i); };
+
+const mkB = arr => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; };
+const bPos = {}, bEn = {}, bSz = {};
+MODES.forEach(m => { bPos[m] = mkB(pos[m]); bEn[m] = mkB(enA[m]); bSz[m] = mkB(szA[m]); });
+const bSnapP = gl.createBuffer(), bSnapE = gl.createBuffer(), bSnapS = gl.createBuffer();
+const bPh = mkB(pPh), bHole = mkB(new Float32Array([0, 0, 0]));
+const bLP = mkB(lPos), bLS = mkB(lSd), bRP = mkB(rPos), bRS = mkB(rSd);
+const bNP = mkB(nPos), bNS = mkB(nSz), bNPh = mkB(nPh), bNK = mkB(nK);
+const bSP = mkB(sPos), bSEn = mkB(sEn), bSS = mkB(sSz), bSPh = mkB(sPh);
+const bindLoc = (loc, b, s) => { if (loc < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, s, gl.FLOAT, false, 0, 0); };
+
+// =========================================================================
+// CAMERA, STATE & SMOOTH DOT-TO-DOT REALM MORPHING
+// =========================================================================
+const m4p = (f, a, n, fa) => { const k = 1 / Math.tan(f / 2), nf = 1 / (n - fa); return new Float32Array([k / a, 0, 0, 0, 0, k, 0, 0, 0, 0, (fa + n) * nf, -1, 0, 0, 2 * fa * n * nf, 0]); };
+const m4m = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) { const x = a[i], y = a[i + 4], z = a[i + 8], w = a[i + 12]; o[i] = x * b[0] + y * b[1] + z * b[2] + w * b[3]; o[i + 4] = x * b[4] + y * b[5] + z * b[6] + w * b[7]; o[i + 8] = x * b[8] + y * b[9] + z * b[10] + w * b[11]; o[i + 12] = x * b[12] + y * b[13] + z * b[14] + w * b[15]; } return o; };
+const proj = (x, y, z, m) => { const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15]; return cw <= .1 ? null : [((cx / cw) * .5 + .5) * W, (1 - ((cy / cw) * .5 + .5)) * H]; };
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+const pFactor = () => W < H ? Math.min(1.68, 1.05 / Math.max(.46, W / H)) : 1;
+let zone = "brain", fromZ = "brain", morphT = 1, morphing = false, useSnap = false;
+let split = 0, splitT = 0, grow = 1, growing = false, reel = false, reelT = 0, memIdx = 0;
+let yaw = ZCFG.brain.yaw, pitch = ZCFG.brain.pitch, tyaw = yaw, tpitch = pitch;
+let baseZ = ZCFG.brain.dist * pFactor(), zoom = baseZ, tzoom = baseZ;
+let drag = false, lx = 0, ly = 0, dx0 = 0, dy0 = 0, idle = 3, lastWheel = 0, vortexMix = 0;
+let liveHits = [];
+const curP = { d:[...ZCFG.brain.d], m:[...ZCFG.brain.m], h:[...ZCFG.brain.h], bg:[...ZCFG.brain.bg], neb:[...ZCFG.brain.neb], star:[...ZCFG.brain.star] };
+
+const poolFor = z => {
+  if (z === "abyssal") return FUTURE_IDEAS;
+  const br = ZCFG[z].branches, f = MEMORIES.filter(m => br.includes(m.branch));
+  return f.length ? f : MEMORIES;
 };
 
-const MAX_ATTRS = Math.min(8, gl.getParameter(gl.MAX_VERTEX_ATTRIBS));
-const resetAttrs = () => { for(let i=0;i<MAX_ATTRS;i++) gl.disableVertexAttribArray(i); };
-
-const mkB=arr=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);return b;};
-const bMode={brain:mkB(pos.brain),galaxy:mkB(pos.galaxy),dna:mkB(pos.dna),blackhole:mkB(pos.blackhole)};
-const bSnap=gl.createBuffer(), bEn=mkB(pEn), bSz=mkB(pSz), bPh=mkB(pPh), bHole=mkB(new Float32Array([0,0,0])), bQuad=mkB(new Float32Array([-1,-1,1,-1,-1,1,1,1]));
-const bLP=mkB(lPos), bLS=mkB(lSd), bRP=mkB(rPos), bRS=mkB(rSd);
-const bNP=mkB(nPos), bNS=mkB(nSz), bNPh=mkB(nPh), bNK=mkB(nK);
-const bSP=mkB(sPos), bSEn=mkB(sEn), bSS=mkB(sSz), bSPh=mkB(sPh);
-const bindLoc=(loc,b,s)=>{if(loc<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,s,gl.FLOAT,false,0,0);};
-
-// PARASITIC: Biomechanical crimson tendrils latching across host nodes
-const pr_=rngF(424299), ROOTS=[], THORNS=[], HOST_NODES=[], H_IDS=["0x7F","0xD9","0xA2","0xB1","0xC4","0x9E"];
-function mkRoot(x,y,a,len,th,d){
-  const s=[], n=d===0?(isMobile?9:12):(d===1?6:4); let cx=x,cy=y,ang=a;
-  for(let i=0;i<n;i++){
-    const sl=(len/n)*(.85+pr_()*.35); ang+=(pr_()-.5)*(d===0?.34:.48);
-    const nx=cx+Math.cos(ang)*sl, ny=cy+Math.sin(ang)*sl, w=th*Math.pow(.75,i);
-    s.push([cx,cy,nx,ny,w]);
-    if(pr_()<.36&&i>0){const sa=ang+(pr_()<.5?-1:1)*(.85+pr_()*.4),tl=(12+pr_()*18)*(1-i/(n*2));THORNS.push([nx,ny,nx+Math.cos(sa)*tl,ny+Math.sin(sa)*tl,Math.max(1,w*.48)]);}
-    if(d<2&&pr_()<(d===0?.5:.32)) mkRoot(nx,ny,ang+(pr_()<.5?-1:1)*(.4+pr_()*.45),len*.56,w*.88,d+1);
-    cx=nx; cy=ny;
+function snapshotCurrent() {
+  const e = ease(morphT);
+  const pF = useSnap ? pSnap : pos[fromZ], pT = pos[zone];
+  const eF = useSnap ? enSnap : enA[fromZ], eT = enA[zone];
+  const sF = useSnap ? szSnap : szA[fromZ], sT = szA[zone];
+  for (let i = 0; i < N * 3; i++) pSnap[i] = pF[i] + (pT[i] - pF[i]) * e;
+  for (let i = 0; i < N; i++) {
+    enSnap[i] = eF[i] + (eT[i] - eF[i]) * e;
+    szSnap[i] = sF[i] + (sT[i] - sF[i]) * e;
   }
-  ROOTS.push(s);
-  if(d===0 && HOST_NODES.length<6){const an=s[Math.floor(s.length*.56)];HOST_NODES.push({x:an[2],y:an[3],id:H_IDS[HOST_NODES.length],k:HOST_NODES.length});}
-}
-const rootCount = isMobile ? 14 : 20;
-for(let k=0;k<rootCount;k++) mkRoot(0,0,(k/rootCount)*6.283+(pr_()-.5)*.16,175+pr_()*225,11+pr_()*8,0);
-
-// DECAY: 3D Crumbling Origami Polyhedron + Terminal Code Wall + Rotting ASCII
-const ASCII_CHARS = "@#%$*+=:~-.01/?!";
-const ROT_GLYPHS = Array.from({length:isMobile?42:75},()=>({x:Math.random(),y:Math.random(),v:.03+Math.random()*.07,ch:ASCII_CHARS[Math.floor(Math.random()*ASCII_CHARS.length)],a:.28+Math.random()*.6,p:Math.random()*6.28}));
-const dRng = rngF(771122), D_VERTS=[], D_FACES=[], D_EDGES=[];
-for(let L=0;L<7;L++){
-  const base=D_VERTS.length, sz=.52+L*.22, rot=L*.39, c=Math.cos(rot), s=Math.sin(rot);
-  [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].forEach(v=>{
-    const jit=()=>(dRng()-.5)*(.24+L*.13);
-    const x=v[0]*sz+jit(), y=v[1]*sz+jit(), z=v[2]*sz+jit();
-    D_VERTS.push([x*c-z*s, y, x*s+z*c, L/6, dRng()]);
-  });
-  [[0,1,2],[0,2,3],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[2,3,7],[2,7,6],[0,3,7],[0,7,4],[1,2,6],[1,6,5]].forEach(f=>D_FACES.push([base+f[0],base+f[1],base+f[2],L/6]));
-  [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7],[0,2],[4,6],[0,5],[2,7]].forEach(e=>D_EDGES.push([base+e[0],base+e[1],L/6,dRng()]));
-}
-const D_CODE=["const entropy = decay.sample(0x7F3A);","if (node.idle > MAX_AGE) rotToASCII(node);","matrix[i] ^= (state >> 3) & 0xFF;","function crumble(v) { return v * 0.45; }","WARN: stale fragment @ sector 0x9A8F","heap.sweep({ mode:'decay', rate:0.45 });","checksum: 0x00A8F19E -> DRIFT DETECTED","gc.evict(orphan_ptr, ENTROPY_HIGH);"];
-const p3d=(x,y,z,yw,pt,dist,cx,cy,fov)=>{const cY=Math.cos(yw),sY=Math.sin(yw),cX=Math.cos(pt),sX=Math.sin(pt);const x1=x*cY+z*sY,z1=-x*sY+z*cY,y2=y*cX-z1*sX,z2=y*sX+z1*cX,dz=dist-z2;return dz<.35?null:[cx+x1*(fov/dz),cy-y2*(fov/dz),z2];};
-
-function drawDecayScene(t,dt){
-  const isM=W<760;
-  ctx.font=isM?"9px ui-monospace,monospace":"10.5px ui-monospace,monospace";
-  ctx.fillStyle="rgba(182,226,140,.09)";
-  for(let r=0;r<(isM?18:28);r++){const y=78+r*19;if(y>H-96)break;ctx.fillText(D_CODE[(r+Math.floor(t*.55))%D_CODE.length],isM?14:W*.16,y);}
-  const cols=isM?6:12,x0=isM?W*.56:W*.59,cw=isM?22:26;
-  ctx.font=isM?"9px ui-monospace,monospace":"10.5px ui-monospace,monospace";
-  for(let c=0;c<cols;c++)for(let r=0;r<(isM?14:19);r++){
-    const y=(isM?96:112)+r*18;if(y>H-108)break;
-    const v=Math.floor((Math.sin(c*9.7+r*3.1+Math.floor(t*4.8))*.5+.5)*255),gl_=Math.random()>.992;
-    ctx.fillStyle=gl_?"rgba(255,255,255,.9)":(v>192?"rgba(254,240,138,.82)":`rgba(170,224,115,${(.12+(v/255)*.34).toFixed(2)})`);
-    ctx.fillText(gl_?"??":v.toString(16).toUpperCase().padStart(2,"0"),x0+c*cw,y);
-  }
-  const cx=isM?W*.42:W*.41,cy=H*.48,fov=Math.min(W,H)*(isM?.78:.88);
-  const pr=D_VERTS.map(v=>{const dr=v[4]>.65?(Math.sin(t*.7+v[4]*12)*.14+.08):0;return p3d(v[0]+dr,v[1]+dr*.6,v[2]-dr*.4,t*.14+v[3]*.35+mx*.4,.22+my*.25,5.9,cx,cy,fov);});
-  for(const [a,b,cc,l] of D_FACES){const pa=pr[a],pb=pr[b],pc=pr[cc];if(!pa||!pb||!pc)continue;ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.lineTo(pc[0],pc[1]);ctx.closePath();ctx.fillStyle=l<.45?`rgba(105,215,115,${.032+.018*Math.sin(t+l*4)})`:`rgba(248,188,82,${.030+.018*Math.cos(t+l*3)})`;ctx.fill();}
-  ctx.globalCompositeOperation="lighter";
-  for(const [a,b,l,rs] of D_EDGES){const pa=pr[a],pb=pr[b];if(!pa||!pb)continue;if(rs>.84&&Math.sin(t*6+rs*20)<-.2)continue;const g=ctx.createLinearGradient(pa[0],pa[1],pb[0],pb[1]);g.addColorStop(0,`rgba(115,245,130,${.30+(1-l)*.40})`);g.addColorStop(1,`rgba(254,202,92,${.26+l*.44})`);ctx.strokeStyle=g;ctx.lineWidth=l<.4?1.15:.7;ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.stroke();}
-  for(const p of pr){if(!p)continue;ctx.fillStyle="rgba(254,248,185,.62)";ctx.beginPath();ctx.arc(p[0],p[1],1.3,0,6.283);ctx.fill();}
-  ctx.globalCompositeOperation="source-over";
-  ctx.font="11px ui-monospace,monospace";
-  ROT_GLYPHS.forEach(g=>{
-    g.x+=g.v*.45*dt;g.y+=g.v*.28*dt;
-    if(g.y>1.04||g.x>1.04){g.x=.22+Math.random()*.32;g.y=.20+Math.random()*.56;g.ch=ASCII_CHARS[Math.floor(Math.random()*ASCII_CHARS.length)];}
-    if(Math.random()>.95)g.ch=ASCII_CHARS[Math.floor(Math.random()*ASCII_CHARS.length)];
-    const fade=g.a*Math.max(0,1-g.y*.78)*(.6+.4*Math.sin(t*3.2+g.p));
-    ctx.fillStyle=Math.sin(g.p)>0?`rgba(190,242,100,${fade.toFixed(2)})`:`rgba(250,196,86,${fade.toFixed(2)})`;
-    ctx.fillText(g.ch,g.x*W,g.y*H);
-  });
+  gl.bindBuffer(gl.ARRAY_BUFFER, bSnapP); gl.bufferData(gl.ARRAY_BUFFER, pSnap, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bSnapE); gl.bufferData(gl.ARRAY_BUFFER, enSnap, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bSnapS); gl.bufferData(gl.ARRAY_BUFFER, szSnap, gl.DYNAMIC_DRAW);
+  useSnap = true;
 }
 
-// NETHER: Forked Jagged Lightning + Orbiting Shattered Data Shards
-const nShards=Array.from({length:isMobile?20:38},()=>({a:Math.random()*6.283,r:.38+Math.random()*.16,w:6+Math.random()*11,h:3+Math.random()*6,sp:(Math.random()<.5?-1:1)*(.14+Math.random()*.3),ph:Math.random()*6.283}));
-function drawBolt(x1,y1,x2,y2,disp,depth,cw,fork){
-  let pts=[[x1,y1],[x2,y2]];
-  for(let d=0;d<depth;d++){const nx=[pts[0]],m=disp/Math.pow(1.85,d);for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1];nx.push([(ax+bx)*.5+(Math.random()-.5)*m,(ay+by)*.5+(Math.random()-.5)*m],[bx,by]);}pts=nx;}
-  const path=()=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));};
-  path();ctx.strokeStyle="rgba(255,20,40,.22)";ctx.lineWidth=cw*8;ctx.stroke();
-  path();ctx.strokeStyle="rgba(255,55,75,.88)";ctx.lineWidth=cw*2.6;ctx.stroke();
-  path();ctx.strokeStyle="rgba(255,248,250,.96)";ctx.lineWidth=cw;ctx.stroke();
-  if(fork&&pts.length>6){const [fx,fy]=pts[Math.floor(pts.length*.45)],a=Math.atan2(y2-y1,x2-x1)+(Math.random()<.5?-.65:.65),l=Math.hypot(x2-x1,y2-y1)*.48;drawBolt(fx,fy,fx+Math.cos(a)*l,fy+Math.sin(a)*l,disp*.55,depth-1,cw*.6,false);}
-}
-function drawNetherFX(t){
-  const bm=Math.min(W,H),cx=W*.5-mx*bm*.06,cy=H*.5+my*bm*.06;
-  for(const s of nShards){const a=s.a+t*s.sp,rr=s.r*bm,px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr*.88;ctx.fillStyle=`rgba(255,215,220,${(.18+.18*Math.sin(t*3+s.ph)).toFixed(2)})`;ctx.strokeStyle="rgba(255,60,78,.72)";ctx.lineWidth=.8;ctx.fillRect(px-s.w/2,py-s.h/2,s.w,s.h);ctx.strokeRect(px-s.w/2,py-s.h/2,s.w,s.h);}
-  ctx.globalCompositeOperation="lighter";
-  const bolts=isMobile?5:8;
-  for(let b=0;b<bolts;b++){if(Math.sin(t*8.5+b*2.7)<-.15)continue;const a0=b*(6.283/bolts)+Math.sin(t*2.6+b)*.28,r1=bm*.26,r2=bm*(.40+Math.random()*.11);drawBolt(cx+Math.cos(a0)*r1,cy+Math.sin(a0)*r1,cx+Math.cos(a0+.18)*r2,cy+Math.sin(a0+.18)*r2,28,3,1.0,true);}
-  ctx.globalCompositeOperation="source-over";
-  if(netherTear>.05)for(let i=0;i<5;i++){ctx.fillStyle=`rgba(255,40,60,${(netherTear*.22).toFixed(2)})`;ctx.fillRect(0,Math.random()*H,W,2+Math.random()*14);}
+function setZone(z) {
+  if (z === zone && !morphing) return;
+  if (morphing) snapshotCurrent(); else { fromZ = zone; useSnap = false; }
+  zone = z; morphT = 0; morphing = true;
+  const cfg = ZCFG[z];
+  document.documentElement.style.setProperty("--ac", cfg.ac);
+  document.documentElement.style.setProperty("--bdr", cfg.bdr);
+  document.body.classList.toggle("zone-abyssal", z === "abyssal");
+  document.getElementById("realmName").textContent = cfg.label;
+  document.querySelectorAll(".r-opt").forEach(b => b.classList.toggle("active", b.dataset.z === z));
+  document.getElementById("hintTxt").textContent = z === "abyssal" ? "Each jellyfish = 1 future idea · Tap one" : "Scroll ↓↑ switch realm · Tap dot";
+  baseZ = cfg.dist * pFactor();
+  tzoom = baseZ; tpitch = cfg.pitch;
+  if (!drag && ["abyssal","parasitic","nether","dna","blackhole"].includes(z)) tyaw = cfg.yaw;
 }
 
-function resolveOverlaps(items){
-  items.sort((a,b)=>a.y-b.y);
-  for(let i=0;i<items.length;i++) for(let j=i+1;j<items.length;j++){
-    const A=items[i],B=items[j],ovX=Math.min(A.x+A.w,B.x+B.w)-Math.max(A.x,B.x),ovY=Math.min(A.y+A.h,B.y+B.h)-Math.max(A.y,B.y);
-    if(ovX>0&&ovY>0){const push=(ovY+4)*.5;A.y-=push;B.y+=push;}
+// Add new future idea -> regenerates Abyssal jellyfish live & dot-morphs!
+function addFutureIdea(customTitle, customDesc) {
+  const n = FUTURE_IDEAS.length + 1;
+  const item = {
+    branch: "FUTURE",
+    code: "F-" + String(n).padStart(2, "0"),
+    name: customTitle || `FUTURE IDEA ${n}`,
+    tag: "FUTURE",
+    description: customDesc || `New dormant future idea #${n} spawned as its own bioluminescent jellyfish in Abyssal.`
+  };
+  FUTURE_IDEAS.push(item);
+  MEMORIES.push(item);
+  document.getElementById("jellyCount").textContent = FUTURE_IDEAS.length;
+  document.getElementById("mJellyCnt").textContent = FUTURE_IDEAS.length;
+  document.querySelector(".tl .counts b").textContent = MEMORIES.length;
+
+  // Snapshot old abyssal, regenerate with new jellyfish, upload & morph!
+  if (zone === "abyssal") snapshotCurrent();
+  buildAbyssal();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bPos.abyssal); gl.bufferData(gl.ARRAY_BUFFER, pos.abyssal, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bEn.abyssal); gl.bufferData(gl.ARRAY_BUFFER, enA.abyssal, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bSz.abyssal); gl.bufferData(gl.ARRAY_BUFFER, szA.abyssal, gl.STATIC_DRAW);
+
+  if (zone === "abyssal") { morphT = 0; morphing = true; }
+  showToast(`Jellyfish #${FUTURE_IDEAS.length} spawned in Abyssal`);
+}
+
+// Populate bottom-right glass realm dropdown list
+const realmList = document.getElementById("realmList");
+const realmTrigger = document.getElementById("realmTrigger");
+realmList.innerHTML = MODES.map(m => `
+  <button class="r-opt ${m === "brain" ? "active" : ""}" data-z="${m}">
+    <span class="r-left"><span class="r-sw" style="background:${ZCFG[m].ac};box-shadow:0 0 8px ${ZCFG[m].ac}"></span>${ZCFG[m].label}</span>
+    <span class="r-tag">${ZCFG[m].tag}</span>
+  </button>`).join("");
+realmList.querySelectorAll(".r-opt").forEach(b => b.onclick = () => {
+  reel = false; document.getElementById("mReel").classList.remove("on");
+  setZone(b.dataset.z);
+  realmList.classList.remove("open"); realmTrigger.classList.remove("open");
+});
+realmTrigger.onclick = (e) => {
+  e.stopPropagation();
+  const open = realmList.classList.toggle("open");
+  realmTrigger.classList.toggle("open", open);
+};
+
+// Minimal label collision solver (only real memory names — NO random hex!)
+function resolveOverlaps(items) {
+  items.sort((a, b) => a.y - b.y);
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    const A = items[i], B = items[j];
+    const ox = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x);
+    const oy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
+    if (ox > 0 && oy > 0) { const push = (oy + 4) * .5; A.y -= push; B.y += push; }
   }
   return items;
 }
 
-function drawParasitic(t){
-  const bg=ctx.createRadialGradient(W*.5,H*.5,16,W*.5,H*.5,Math.max(W,H)*.68);
-  bg.addColorStop(0,"#440a10");bg.addColorStop(.32,"#180306");bg.addColorStop(1,"#040102");
-  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  const cx=W*.5-mx*22, cy=H*.5-my*16, sc=Math.min(W,H)/600;
-  ctx.lineCap="round";
-  ctx.globalCompositeOperation="lighter";
-  ctx.strokeStyle="rgba(240,25,45,.22)";
-  for(const sg of ROOTS) for(const [x1,y1,x2,y2,w] of sg){ctx.lineWidth=Math.max(1.2,w*2.1*sc);ctx.beginPath();ctx.moveTo(cx+x1*sc,cy+y1*sc);ctx.lineTo(cx+x2*sc,cy+y2*sc);ctx.stroke();}
-  ctx.globalCompositeOperation="source-over";
-  ctx.strokeStyle="#120204";
-  for(const sg of ROOTS) for(const [x1,y1,x2,y2,w] of sg){ctx.lineWidth=Math.max(.9,w*1.15*sc);ctx.beginPath();ctx.moveTo(cx+x1*sc,cy+y1*sc);ctx.lineTo(cx+x2*sc,cy+y2*sc);ctx.stroke();}
-  for(const [x1,y1,x2,y2,w] of THORNS){ctx.strokeStyle="#180205";ctx.lineWidth=Math.max(1,w*1.1*sc);ctx.beginPath();ctx.moveTo(cx+x1*sc,cy+y1*sc);ctx.lineTo(cx+x2*sc,cy+y2*sc);ctx.stroke();ctx.strokeStyle="rgba(255,60,75,.72)";ctx.lineWidth=.8;ctx.stroke();}
-  ctx.strokeStyle="rgba(255,40,58,.64)";ctx.lineWidth=1.7;
-  for(let i=0;i<HOST_NODES.length;i++){
-    const a=HOST_NODES[i],b=HOST_NODES[(i+1)%HOST_NODES.length];
-    const ax=cx+a.x*sc,ay=cy+a.y*sc,bx=cx+b.x*sc,by=cy+b.y*sc;
-    ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo((ax+bx)*.5+Math.sin(t*1.6+i)*14,(ay+by)*.5+Math.cos(t*1.4+i)*14,bx,by);ctx.stroke();
-  }
-  for(const sg of ROOTS) for(const [x1,y1,x2,y2,w] of sg){
-    const pl=.58+.32*Math.sin(t*2.4+x1*.04);ctx.strokeStyle=`rgba(255,48,66,${pl})`;ctx.lineWidth=Math.max(.5,w*.42*sc);
-    ctx.beginPath();ctx.moveTo(cx+x1*sc-1,cy+y1*sc-1);ctx.lineTo(cx+x2*sc-1,cy+y2*sc-1);ctx.stroke();
-    if(w>4.5){ctx.strokeStyle="rgba(255,232,235,.64)";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(cx+x1*sc+1.2,cy+y1*sc-1.2);ctx.lineTo(cx+x2*sc+1.2,cy+y2*sc-1.2);ctx.stroke();}
-  }
-  const pPool=poolFor("parasitic");
-  const drawNode=(px,py,id,k,core)=>{
-    const r=core?24:17,ch=5;
-    ctx.fillStyle="#ff4556";ctx.beginPath();ctx.arc(px,py,core?4:3,0,6.283);ctx.fill();
-    ctx.beginPath();ctx.moveTo(px-r+ch,py-r);ctx.lineTo(px+r-ch,py-r);ctx.lineTo(px+r,py-r+ch);ctx.lineTo(px+r,py+r-ch);ctx.lineTo(px+r-ch,py+r);ctx.lineTo(px-r+ch,py+r);ctx.lineTo(px-r,py+r-ch);ctx.lineTo(px-r,py-r+ch);ctx.closePath();
-    ctx.fillStyle="rgba(12,2,4,.9)";ctx.fill();ctx.strokeStyle=core?"#ff3d4d":"rgba(255,200,205,.58)";ctx.lineWidth=core?1.8:1;ctx.stroke();
-    ctx.strokeStyle=core?"#fff":"#ff4556";ctx.lineWidth=1.2;ctx.beginPath();
-    if(core)ctx.arc(px,py,6+Math.sin(t*4)*1.5,0,6.283);
-    else if(k%4===0){ctx.moveTo(px,py-6);ctx.lineTo(px+6,py);ctx.lineTo(px,py+6);ctx.lineTo(px-6,py);ctx.closePath();}
-    else if(k%4===1){ctx.moveTo(px-5,py+5);ctx.lineTo(px-5,py);ctx.moveTo(px,py+5);ctx.lineTo(px,py-3);ctx.moveTo(px+5,py+5);ctx.lineTo(px+5,py-6);}
-    else if(k%4===2){ctx.moveTo(px,py+6);ctx.lineTo(px,py);ctx.lineTo(px-5,py-5);ctx.moveTo(px,py);ctx.lineTo(px+5,py-5);}
-    else{ctx.moveTo(px,py-6);ctx.lineTo(px+6,py+5);ctx.lineTo(px-6,py+5);ctx.closePath();}
-    ctx.stroke();
-    if(!core){ctx.font="8.5px ui-monospace,monospace";ctx.fillStyle="rgba(255,212,218,.9)";ctx.textAlign="center";ctx.fillText(id,px,py+r+10);ctx.textAlign="left";}
-    liveHits.push({x:px,y:py,r:r+8,mem:pPool[k%pPool.length]});
-  };
-  drawNode(cx,cy,"CORE",0,true);HOST_NODES.forEach(nd=>drawNode(cx+nd.x*sc,cy+nd.y*sc,nd.id,nd.k+1,false));
-}
+// =========================================================================
+// MAIN 60FPS RENDER LOOP
+// =========================================================================
+const B_ANCH = [Math.floor(N * .20), Math.floor(N * .38), Math.floor(N * .56), Math.floor(N * .74)];
+let last = performance.now();
 
-const m4p=(f,a,n,fa)=>{const k=1/Math.tan(f/2),nf=1/(n-fa);return new Float32Array([k/a,0,0,0,0,k,0,0,0,0,(fa+n)*nf,-1,0,0,2*fa*n*nf,0]);};
-const m4m=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++){const x=a[i],y=a[i+4],z=a[i+8],w=a[i+12];o[i]=x*b[0]+y*b[1]+z*b[2]+w*b[3];o[i+4]=x*b[4]+y*b[5]+z*b[6]+w*b[7];o[i+8]=x*b[8]+y*b[9]+z*b[10]+w*b[11];o[i+12]=x*b[12]+y*b[13]+z*b[14]+w*b[15];}return o;};
-const proj=(x,y,z,m)=>{const cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];return cw<=.1?null:[((cx/cw)*.5+.5)*W,(1-((cy/cw)*.5+.5))*H];};
-const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-
-const initPF = W < H ? Math.min(1.75, 1.06 / Math.max(.45, W / H)) : 1;
-let zone="brain",fromZ="brain",morphT=1,morphing=false,useSnap=false,split=0,splitT=0,grow=1,growing=false,reel=false,reelT=0,memIdx=0;
-let yaw=1.48,pitch=.09,tyaw=1.48,tpitch=.09,zoom=5.35*initPF,tzoom=5.35*initPF,baseZ=5.35*initPF;
-let drag=false,lx=0,ly=0,dx0=0,dy0=0,idle=4,mx=0,my=0,tmx=0,tmy=0;
-let liveHits=[],lockBeam=null,entrySweep=1,netherTear=0,lastTele=0,lastWheel=0;
-const curP={d:[...ZONE_CFG.brain.d],m:[...ZONE_CFG.brain.m],h:[...ZONE_CFG.brain.h],bg:[...ZONE_CFG.brain.bg],neb:[...ZONE_CFG.brain.neb],star:[...ZONE_CFG.brain.star]};
-const poolFor=z=>{const br=ZONE_CFG[z].branches,f=MEMORIES.filter(m=>br.includes(m.branch));return f.length?f:MEMORIES;};
-
-function updateRealmPanels(z){
-  const cfg=ZONE_CFG[z];
-  document.documentElement.style.setProperty("--ac",cfg.ac);
-  document.documentElement.style.setProperty("--bdr",cfg.bdr);
-  vig.style.background=cfg.vig;
-  document.getElementById("zoneTitle").textContent=cfg.title;
-  document.getElementById("zoneSub").textContent=cfg.sub;
-  document.getElementById("pStatus").innerHTML=cfg.status;
-  document.getElementById("pLogs").innerHTML=cfg.logs.map(l=>`<div>${l}</div>`).join("");
-  document.getElementById("pForensic").innerHTML=cfg.forensic;
-  document.getElementById("pPool").textContent=poolFor(z).length;
-}
-
-function setZone(z){
-  if(z===zone&&!morphing)return;
-  const pb=BRAIN.has(zone),nb=BRAIN.has(z);
-  if(pb&&nb){
-    if(morphing){
-      const e=ease(morphT),A=useSnap?pSnap:pos[fromZ],B=pos[zone];
-      for(let i=0;i<N*3;i++)pSnap[i]=A[i]+(B[i]-A[i])*e;
-      gl.bindBuffer(gl.ARRAY_BUFFER,bSnap);gl.bufferData(gl.ARRAY_BUFFER,pSnap,gl.DYNAMIC_DRAW);
-      useSnap=true;
-    }else{fromZ=zone;useSnap=false;}
-    morphT=0;morphing=true;
-  }else{fromZ=nb?z:"brain";morphT=1;morphing=false;useSnap=false;}
-
-  zone=z;document.body.classList.toggle("is-brain",nb);
-  document.querySelectorAll(".tbtn").forEach(b=>b.classList.toggle("on",b.dataset.z===z));
-  updateRealmPanels(z);
-  if(nb){const pf=W<H?Math.min(1.75,1.06/Math.max(.45,W/H)):1;baseZ=(z==="galaxy"?6.2:z==="blackhole"?5.55:z==="dna"?4.65:5.35)*pf;tpitch=z==="galaxy"?.54:z==="blackhole"?.16:.09;tzoom=baseZ;}
-  if(z==="abyssal")entrySweep=0;
-  if(z==="nether"){
-    netherTear=1;wrap.classList.remove("shake");crtTear.classList.remove("active");
-    void wrap.offsetWidth;wrap.classList.add("shake");crtTear.classList.add("active");
-    setTimeout(()=>wrap.classList.remove("shake"),520);setTimeout(()=>crtTear.classList.remove("active"),560);
-  }
-}
-
-updateRealmPanels("brain");
-
-const B_ANCH=[Math.floor(N*.22),Math.floor(N*.40),Math.floor(N*.58),Math.floor(N*.76),Math.floor(N*.88)];
-const EP_ANG=[-2.42,-1.78,-.82,-.18,.44,1.18,2.24,2.86];
-const EP_ID=["0x7F3A9C","0xD48B7E","0x916C1E","0xB4D2F9","0xE5F87A","0x7F3A9F","0xC0DE19","0x88FF01"];
-
-let last=performance.now();
-function loop(now){
+function loop(now) {
   requestAnimationFrame(loop);
-  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now*.001;
-  mx+=(tmx-mx)*Math.min(1,dt*4);my+=(tmy-my)*Math.min(1,dt*4);
-  if(!drag)idle+=dt;else idle=0;
-  if(idle>2.6&&!drag){tyaw+=dt*(zone==="brain"?.1:(zone==="blackhole"?.13:.16));tzoom=baseZ+Math.sin(t*.38)*.36;}
-  yaw+=(tyaw-yaw)*Math.min(1,dt*4.5);pitch+=(tpitch-pitch)*Math.min(1,dt*4.5);zoom+=(tzoom-zoom)*Math.min(1,dt*4.5);
-  if(morphing){morphT=Math.min(1,morphT+dt/1.45);if(morphT>=1){morphing=false;fromZ=zone;useSnap=false;}}
-  if(growing){grow=Math.min(1,grow+dt*.32);if(grow>=1){growing=false;document.getElementById("bGrow").classList.remove("on");}}
-  split+=(splitT-split)*Math.min(1,dt*4.5);
-  if(entrySweep<1)entrySweep=Math.min(1,entrySweep+dt*.72);
-  if(netherTear>0)netherTear=Math.max(0,netherTear-dt*1.5);
-  if(reel&&!drag){reelT+=dt;if(reelT>5){reelT=0;setZone(MODES[(MODES.indexOf(zone)+1)%MODES.length]);}}
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const t = now * .001;
 
-  ctx.clearRect(0,0,W,H);liveHits=[];
-  const pool=poolFor(zone);
-
-  if(zone==="parasitic"){
-    glCv.style.opacity="0";drawParasitic(t);
-  }else if(BRAIN.has(zone)){
-    glCv.style.opacity="1";
-    const tp=ZONE_CFG[zone],pm=Math.min(1,dt*3.8);
-    for(let i=0;i<3;i++){
-      curP.d[i]+=(tp.d[i]-curP.d[i])*pm;curP.m[i]+=(tp.m[i]-curP.m[i])*pm;curP.h[i]+=(tp.h[i]-curP.h[i])*pm;
-      curP.bg[i]+=(tp.bg[i]-curP.bg[i])*pm;curP.neb[i]+=(tp.neb[i]-curP.neb[i])*pm;curP.star[i]+=(tp.star[i]-curP.star[i])*pm;
+  if (!drag) idle += dt; else idle = 0;
+  if (idle > 2.4 && !drag) {
+    if (zone === "abyssal" || zone === "parasitic") {
+      tyaw += Math.sin(t * .25) * dt * .06;
+    } else if (zone === "nether") {
+      // Keep vortex facing camera cleanly (dots spin via shader uVortex!)
+      tyaw *= Math.exp(-dt * 1.2);
+    } else {
+      tyaw += dt * (zone === "brain" ? .09 : .14);
     }
-    const asp=W/Math.max(1,H),oxOff=asp>=1?.15:0;
-    const cy_=Math.cos(yaw),sy_=Math.sin(yaw),cx_=Math.cos(pitch),sx_=Math.sin(pitch);
-    const mvp=m4m(m4p(44*Math.PI/180,asp,.1,100),new Float32Array([cy_,sx_*sy_,-cx_*sy_,0,0,cx_,sx_,0,sy_,-sx_*cy_,cx_*cy_,0,oxOff,0,-zoom,1]));
+    tzoom = baseZ + Math.sin(t * .36) * .28;
+  }
 
-    gl.clearColor(curP.bg[0],curP.bg[1],curP.bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+  yaw += (tyaw - yaw) * Math.min(1, dt * 4.5);
+  pitch += (tpitch - pitch) * Math.min(1, dt * 4.5);
+  zoom += (tzoom - zoom) * Math.min(1, dt * 4.5);
+  if (morphing) { morphT = Math.min(1, morphT + dt / 1.45); if (morphT >= 1) { morphing = false; fromZ = zone; useSnap = false; } }
+  if (growing) { grow = Math.min(1, grow + dt * .32); if (grow >= 1) { growing = false; document.getElementById("mGrow").classList.remove("on"); } }
+  split += (splitT - split) * Math.min(1, dt * 4.5);
+  vortexMix += ((zone === "nether" ? 1 : 0) - vortexMix) * Math.min(1, dt * 2.5);
+  if (reel && !drag) { reelT += dt; if (reelT > 5.0) { reelT = 0; setZone(MODES[(MODES.indexOf(zone) + 1) % MODES.length]); } }
 
+  // Smooth palette cross-fade across all 8 realms
+  const tp = ZCFG[zone], pm = Math.min(1, dt * 3.4);
+  for (let i = 0; i < 3; i++) {
+    curP.d[i] += (tp.d[i] - curP.d[i]) * pm; curP.m[i] += (tp.m[i] - curP.m[i]) * pm; curP.h[i] += (tp.h[i] - curP.h[i]) * pm;
+    curP.bg[i] += (tp.bg[i] - curP.bg[i]) * pm; curP.neb[i] += (tp.neb[i] - curP.neb[i]) * pm; curP.star[i] += (tp.star[i] - curP.star[i]) * pm;
+  }
+
+  const asp = W / Math.max(1, H);
+  const cy_ = Math.cos(yaw), sy_ = Math.sin(yaw), cx_ = Math.cos(pitch), sx_ = Math.sin(pitch);
+  const mvp = m4m(m4p(44 * Math.PI / 180, asp, .1, 100), new Float32Array([cy_, sx_ * sy_, -cx_ * sy_, 0, 0, cx_, sx_, 0, sy_, -sx_ * cy_, cx_ * cy_, 0, 0, 0, -zoom, 1]));
+
+  gl.clearColor(curP.bg[0], curP.bg[1], curP.bg[2], 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+
+  // Subtle nebula glow
+  resetAttrs();
+  gl.useProgram(nbProg);
+  gl.uniformMatrix4fv(U.nb.mvp, false, mvp); gl.uniform1f(U.nb.time, t); gl.uniform1f(U.nb.dpr, dpr);
+  gl.uniform1f(U.nb.gb, GLOW_BOOST); gl.uniform3fv(U.nb.n, curP.neb);
+  bindLoc(A.nbPos, bNP, 3); bindLoc(A.nbSz, bNS, 1); bindLoc(A.nbPh, bNPh, 1); bindLoc(A.nbK, bNK, 1);
+  gl.drawArrays(gl.POINTS, 0, NEB);
+
+  // Background twinkling stars
+  resetAttrs();
+  gl.useProgram(ptProg);
+  gl.uniformMatrix4fv(U.pt.mvp, false, mvp); gl.uniform1f(U.pt.morph, 1); gl.uniform1f(U.pt.time, t);
+  gl.uniform1f(U.pt.dpr, dpr); gl.uniform1f(U.pt.split, 0); gl.uniform1f(U.pt.grow, 1);
+  gl.uniform1f(U.pt.sb, isMobile ? 1.15 : 1); gl.uniform1f(U.pt.gb, GLOW_BOOST * .7); gl.uniform1f(U.pt.vx, 0);
+  gl.uniform3fv(U.pt.d, curP.d); gl.uniform3fv(U.pt.m, curP.star); gl.uniform3fv(U.pt.h, curP.h);
+  bindLoc(A.ptFrom, bSP, 3); bindLoc(A.ptTo, bSP, 3); bindLoc(A.ptEnF, bSEn, 1); bindLoc(A.ptEnT, bSEn, 1); bindLoc(A.ptSzF, bSS, 1); bindLoc(A.ptSzT, bSS, 1); bindLoc(A.ptPh, bSPh, 1);
+  gl.drawArrays(gl.POINTS, 0, STARS);
+
+  // Subtle Cortex filaments & Genome rays
+  if (!morphing && zone === "brain" && split < .35) {
+    resetAttrs(); gl.useProgram(lnProg);
+    gl.uniformMatrix4fv(U.ln.mvp, false, mvp); gl.uniform1f(U.ln.time, t); gl.uniform1f(U.ln.op, grow * (1 - split * 2.5));
+    gl.uniform3fv(U.ln.m, curP.m); gl.uniform3fv(U.ln.h, curP.h);
+    bindLoc(A.lnPos, bLP, 3); bindLoc(A.lnSd, bLS, 2); gl.drawArrays(gl.LINES, 0, lVC);
+  }
+  if (!morphing && zone === "dna") {
+    resetAttrs(); gl.useProgram(lnProg);
+    gl.uniformMatrix4fv(U.ln.mvp, false, mvp); gl.uniform1f(U.ln.time, t * 1.45); gl.uniform1f(U.ln.op, .85);
+    gl.uniform3fv(U.ln.m, curP.m); gl.uniform3fv(U.ln.h, curP.h);
+    bindLoc(A.lnPos, bRP, 3); bindLoc(A.lnSd, bRS, 2); gl.drawArrays(gl.LINES, 0, RAYS * 2);
+  }
+
+  // Unified DOT-ONLY particle swarm (morphs seamlessly across ALL 8 realms!)
+  resetAttrs();
+  gl.useProgram(ptProg);
+  gl.uniformMatrix4fv(U.pt.mvp, false, mvp);
+  gl.uniform1f(U.pt.morph, ease(morphT)); gl.uniform1f(U.pt.time, t); gl.uniform1f(U.pt.dpr, dpr);
+  gl.uniform1f(U.pt.split, split); gl.uniform1f(U.pt.grow, grow);
+  gl.uniform1f(U.pt.sb, SIZE_BOOST); gl.uniform1f(U.pt.gb, GLOW_BOOST); gl.uniform1f(U.pt.vx, vortexMix);
+  gl.uniform3fv(U.pt.d, curP.d); gl.uniform3fv(U.pt.m, curP.m); gl.uniform3fv(U.pt.h, curP.h);
+  bindLoc(A.ptFrom, useSnap ? bSnapP : bPos[fromZ], 3);
+  bindLoc(A.ptTo,   bPos[zone], 3);
+  bindLoc(A.ptEnF,  useSnap ? bSnapE : bEn[fromZ], 1);
+  bindLoc(A.ptEnT,  bEn[zone], 1);
+  bindLoc(A.ptSzF,  useSnap ? bSnapS : bSz[fromZ], 1);
+  bindLoc(A.ptSzT,  bSz[zone], 1);
+  bindLoc(A.ptPh,   bPh, 1);
+  gl.drawArrays(gl.POINTS, 0, N);
+
+  // Dark center void sphere for Singularity (photon rim) & Nether (deep pitch-black vortex hole)
+  if (tp.hole > 0 && split < .25) {
     resetAttrs();
-    gl.useProgram(nbProg);
-    gl.uniformMatrix4fv(U.nb.mvp,false,mvp);gl.uniform1f(U.nb.time,t);gl.uniform1f(U.nb.dpr,dpr);
-    gl.uniform1f(U.nb.gb,GLOW_BOOST);gl.uniform3fv(U.nb.n,curP.neb);
-    bindLoc(A.nbPos,bNP,3);bindLoc(A.nbSz,bNS,1);bindLoc(A.nbPh,bNPh,1);bindLoc(A.nbK,bNK,1);
-    gl.drawArrays(gl.POINTS,0,NEB);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(hProg);
+    gl.uniformMatrix4fv(U.h.mvp, false, mvp); gl.uniform1f(U.h.dpr, dpr);
+    gl.uniform1f(U.h.sc, tp.hole === 2 ? 780.0 : 720.0);
+    gl.uniform1f(U.h.rim, tp.hole === 2 ? 0.16 : 1.0);
+    bindLoc(A.hPos, bHole, 3);
+    gl.drawArrays(gl.POINTS, 0, 1);
+  }
 
-    resetAttrs();
-    gl.useProgram(ptProg);
-    gl.uniformMatrix4fv(U.pt.mvp,false,mvp);gl.uniform1f(U.pt.morph,1);gl.uniform1f(U.pt.time,t);
-    gl.uniform1f(U.pt.dpr,dpr);gl.uniform1f(U.pt.split,0);gl.uniform1f(U.pt.grow,1);
-    gl.uniform1f(U.pt.sb,isMobile?1.25:1);gl.uniform1f(U.pt.gb,GLOW_BOOST);
-    gl.uniform3fv(U.pt.d,curP.d);gl.uniform3fv(U.pt.m,curP.star);gl.uniform3fv(U.pt.h,curP.h);
-    bindLoc(A.ptFrom,bSP,3);bindLoc(A.ptTo,bSP,3);bindLoc(A.ptEn,bSEn,1);bindLoc(A.ptSz,bSS,1);bindLoc(A.ptPh,bSPh,1);
-    gl.drawArrays(gl.POINTS,0,STARS);
-
-    if(!morphing&&zone==="brain"&&split<.35){
-      resetAttrs();
-      gl.useProgram(lnProg);gl.uniformMatrix4fv(U.ln.mvp,false,mvp);gl.uniform1f(U.ln.time,t);gl.uniform1f(U.ln.op,grow*(1-split*2.5));
-      gl.uniform3fv(U.ln.m,curP.m);gl.uniform3fv(U.ln.h,curP.h);
-      bindLoc(A.lnPos,bLP,3);bindLoc(A.lnSd,bLS,2);gl.drawArrays(gl.LINES,0,lVC);
-    }
-    if(!morphing&&zone==="dna"){
-      resetAttrs();
-      gl.useProgram(lnProg);gl.uniformMatrix4fv(U.ln.mvp,false,mvp);gl.uniform1f(U.ln.time,t*1.45);gl.uniform1f(U.ln.op,.9);
-      gl.uniform3fv(U.ln.m,curP.m);gl.uniform3fv(U.ln.h,curP.h);
-      bindLoc(A.lnPos,bRP,3);bindLoc(A.lnSd,bRS,2);gl.drawArrays(gl.LINES,0,RAYS*2);
-    }
-
-    resetAttrs();
-    gl.useProgram(ptProg);
-    gl.uniformMatrix4fv(U.pt.mvp,false,mvp);
-    gl.uniform1f(U.pt.morph,ease(morphT));gl.uniform1f(U.pt.time,t);gl.uniform1f(U.pt.dpr,dpr);
-    gl.uniform1f(U.pt.split,split);gl.uniform1f(U.pt.grow,grow);
-    gl.uniform1f(U.pt.sb,SIZE_BOOST);gl.uniform1f(U.pt.gb,GLOW_BOOST);
-    gl.uniform3fv(U.pt.d,curP.d);gl.uniform3fv(U.pt.m,curP.m);gl.uniform3fv(U.pt.h,curP.h);
-    bindLoc(A.ptFrom,useSnap?bSnap:bMode[fromZ],3);bindLoc(A.ptTo,bMode[zone],3);bindLoc(A.ptEn,bEn,1);bindLoc(A.ptSz,bSz,1);bindLoc(A.ptPh,bPh,1);
-    gl.drawArrays(gl.POINTS,0,N);
-
-    if(zone==="blackhole"){
-      resetAttrs();
-      gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(hProg);gl.uniformMatrix4fv(U.h.mvp,false,mvp);gl.uniform1f(U.h.dpr,dpr);
-      bindLoc(A.hPos,bHole,3);gl.drawArrays(gl.POINTS,0,1);
-    }
-
-    if(!morphing&&split<.25&&!document.body.classList.contains("clean")){
-      const cur=pos[zone],isM=W<720,raw=[];
-      B_ANCH.forEach((idx,k)=>{
-        if(isM&&k>=4)return;
-        const p=proj(cur[idx*3],cur[idx*3+1],cur[idx*3+2],mvp);
-        if(!p||p[0]<55||p[0]>W-55||p[1]<64||p[1]>H-106)return;
-        const m=pool[k%pool.length],d=p[0]>W*.5?1:-1,lbl=m.name.slice(0,isM?10:15),lw=isM?72:108;
-        const lx=d>0?Math.min(W-lw-14,p[0]+28):Math.max(14,p[0]-28-lw);
-        raw.push({px:p[0],py:p[1],x:lx,y:p[1]-12,w:lw,h:26,d,m,lbl});
+  // Clean subtle name labels (NO random hex numbers!)
+  ctx.clearRect(0, 0, W, H);
+  liveHits = [];
+  if (!morphing && split < .25 && !document.body.classList.contains("clean")) {
+    const isM = W < 720, raw = [];
+    if (zone === "abyssal") {
+      // One subtle label & hitbox per jellyfish (each = 1 future idea)
+      jellyAnchors.forEach((jf, k) => {
+        const p = proj(jf.x, jf.y + 0.34, jf.z, mvp);
+        if (!p || p[0] < 40 || p[0] > W - 40 || p[1] < 40 || p[1] > H - 70) return;
+        const lbl = jf.mem.name.slice(0, isM ? 10 : 14);
+        liveHits.push({ x: p[0], y: p[1] + 22, r: 42, mem: jf.mem });
+        if (k < (isM ? 6 : 10)) raw.push({ px: p[0], py: p[1], x: p[0] - 42, y: p[1] - 20, w: 84, h: 16, lbl, mem: jf.mem, center: true });
       });
-      resolveOverlaps(raw).forEach(it=>{
-        const cy_=Math.max(66,Math.min(H-118,it.y)),endX=it.d>0?it.x:it.x+it.w;
-        ctx.fillStyle=ZONE_CFG[zone].ac;ctx.beginPath();ctx.arc(it.px,it.py,2.2,0,6.283);ctx.fill();
-        ctx.strokeStyle=ZONE_CFG[zone].bdr;ctx.lineWidth=.9;
-        ctx.beginPath();ctx.moveTo(it.px,it.py);ctx.lineTo(endX-it.d*10,cy_+11);ctx.lineTo(endX,cy_+11);ctx.stroke();
-        ctx.textAlign=it.d>0?"left":"right";const tx=it.d>0?it.x+3:it.x+it.w-3;
-        ctx.fillStyle="rgba(255,250,245,.94)";ctx.font="500 9.5px Inter,sans-serif";ctx.fillText(it.lbl,tx,cy_+9);
-        ctx.fillStyle=ZONE_CFG[zone].ac;ctx.font="400 8px ui-monospace,monospace";ctx.fillText(it.m.code,tx,cy_+19);
-        liveHits.push({x:it.px,y:it.py,r:18,mem:it.m},{x:it.x+it.w/2,y:cy_+11,r:28,mem:it.m});
-      });ctx.textAlign="left";
+    } else if (zone === "parasitic") {
+      const pool = poolFor(zone);
+      hostAnchors.forEach((ha, k) => {
+        const p = proj(ha.x, ha.y, ha.z, mvp);
+        if (!p) return;
+        liveHits.push({ x: p[0], y: p[1], r: 30, mem: pool[k % pool.length] });
+      });
+    } else if (zone !== "nether") {
+      const pool = poolFor(zone), cur = pos[zone];
+      B_ANCH.forEach((idx, k) => {
+        if (isM && k >= 3) return;
+        const p = proj(cur[idx * 3], cur[idx * 3 + 1], cur[idx * 3 + 2], mvp);
+        if (!p || p[0] < 55 || p[0] > W - 55 || p[1] < 60 || p[1] > H - 90) return;
+        const m = pool[k % pool.length], d = p[0] > W * .5 ? 1 : -1;
+        const lbl = m.name.slice(0, isM ? 10 : 15), lw = isM ? 76 : 112;
+        const lx = d > 0 ? Math.min(W - lw - 14, p[0] + 26) : Math.max(14, p[0] - 26 - lw);
+        raw.push({ px: p[0], py: p[1], x: lx, y: p[1] - 10, w: lw, h: 18, d, lbl, mem: m });
+      });
     }
-  }else{
-    resetAttrs();
-    glCv.style.opacity="1";gl.disable(gl.BLEND);gl.useProgram(fxProg);
-    gl.uniform2f(U.fx.res,glCv.width,glCv.height);gl.uniform1f(U.fx.time,t);gl.uniform2f(U.fx.mouse,mx,my);
-    gl.uniform1f(U.fx.entry,entrySweep);gl.uniform1f(U.fx.tear,netherTear);
-    gl.uniform1i(U.fx.mode,zone==="abyssal"?0:zone==="decay"?2:3);
-    bindLoc(A.fxPos,bQuad,2);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 
-    if(zone==="decay") drawDecayScene(t,dt);
-    else if(zone==="nether") drawNetherFX(t);
-
-    const bm=Math.min(W,H),isM=W<720,cnt=isM?6:8,ac=ZONE_CFG[zone].ac,cx=W*.5-mx*(isM?6:14),cy=H*.5+my*(isM?5:12),items=[];
-    for(let i=0;i<cnt;i++){
-      const ang=EP_ANG[i]+Math.sin(t*.4+i)*.03,r1=(zone==="abyssal"?.24:.33)*bm,r2=(isM?.39:.44)*bm;
-      const x1=cx+Math.cos(ang)*r1,y1=cy+Math.sin(ang)*r1,kx=cx+Math.cos(ang)*r2,ky=cy+Math.sin(ang)*r2,d=Math.cos(ang)>=0?1:-1;
-      const lbl=isM?EP_ID[i].slice(0,6):EP_ID[i],lw=isM?52:66,bx=d>0?Math.min(W-lw-10,kx+10):Math.max(10,kx-10-lw);
-      items.push({px:x1,py:y1,x:bx,y:ky-8,w:lw,h:17,d,lbl,mem:pool[i%pool.length]});
-    }
-    ctx.font=isM?"8px ui-monospace,monospace":"9px ui-monospace,monospace";
-    resolveOverlaps(items).forEach(it=>{
-      const cy_=Math.max(66,Math.min(H-112,it.y)),ex=it.d>0?it.x:it.x+it.w;
-      ctx.strokeStyle=ac;ctx.globalAlpha=.62;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(it.px,it.py);ctx.lineTo(ex-it.d*8,cy_+8);ctx.lineTo(ex,cy_+8);ctx.stroke();
-      ctx.globalAlpha=1;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(it.px,it.py,2,0,6.283);ctx.fill();
-      ctx.fillStyle="rgba(6,4,10,.88)";ctx.strokeStyle=ac;ctx.fillRect(it.x,cy_,it.w,16);ctx.strokeRect(it.x,cy_,it.w,16);
-      ctx.fillStyle=ac;ctx.fillRect(it.x,cy_,2.5,16);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(it.lbl,it.x+it.w/2+1,cy_+11);
-      liveHits.push({x:it.px,y:it.py,r:16,mem:it.mem},{x:it.x+it.w/2,y:cy_+8,r:it.w/2+6,mem:it.mem});
-    });ctx.textAlign="left";
-  }
-
-  if(W>=860){
-    if(sigCv.width!==190){sigCv.width=190;sigCv.height=52;}
-    sx.clearRect(0,0,190,52);
-    sx.strokeStyle="rgba(255,255,255,.07)";sx.lineWidth=.8;
-    for(let gx=0;gx<190;gx+=32){sx.beginPath();sx.moveTo(gx,0);sx.lineTo(gx,52);sx.stroke();}
-    const chaos=zone==="nether"?2.8:(zone==="decay"?1.8:1);
-    sx.strokeStyle=ZONE_CFG[zone].ac;sx.lineWidth=1.2;sx.beginPath();
-    for(let x=0;x<=190;x+=3){const y=18+Math.sin(x*.09+t*4.5*chaos)*10*Math.sin(x*.03-t*chaos)+(zone==="nether"?(Math.random()-.5)*7:0);x?sx.lineTo(x,y):sx.moveTo(x,y);}sx.stroke();
-    if(zone==="nether"||zone==="decay"){
-      sx.strokeStyle="rgba(255,245,245,.8)";sx.lineWidth=1;sx.beginPath();
-      for(let x=0;x<=190;x+=3){const y=36+Math.cos(x*.12-t*6.2)*8*Math.sin(x*.04+t)+(zone==="nether"?(Math.random()-.5)*5:0);x?sx.lineTo(x,y):sx.moveTo(x,y);}sx.stroke();
-    }
-    if(t-lastTele>.22){
-      lastTele=t;
-      if(zone==="nether"){
-        const tok=["0x7F","ERR","9A8","F0F","BAD","C10","!!","A4","00","DEAD"];
-        document.getElementById("teleTxt").textContent=Array.from({length:26},()=>Math.random()>.78?tok[Math.floor(Math.random()*tok.length)]:Math.floor(Math.random()*256).toString(16).toUpperCase().padStart(2,"0")).join(" ");
-      }else{
-        const chars=zone==="decay"?"01@#%$?X":"0123456789ABCDEF";
-        document.getElementById("teleTxt").textContent=Array.from({length:60},()=>chars[Math.floor(Math.random()*chars.length)]).join("").replace(/(.{2})/g,"$1 ");
+    resolveOverlaps(raw).forEach(it => {
+      const cy_ = Math.max(58, Math.min(H - 96, it.y));
+      if (it.center) {
+        ctx.font = "400 9px Inter,sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(215,246,255,.78)";
+        ctx.fillText(it.lbl, it.px, cy_ + 10);
+      } else {
+        const endX = it.d > 0 ? it.x : it.x + it.w;
+        ctx.fillStyle = tp.ac; ctx.beginPath(); ctx.arc(it.px, it.py, 2.0, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = tp.bdr; ctx.lineWidth = .8;
+        ctx.beginPath(); ctx.moveTo(it.px, it.py); ctx.lineTo(endX - it.d * 8, cy_ + 8); ctx.lineTo(endX, cy_ + 8); ctx.stroke();
+        ctx.textAlign = it.d > 0 ? "left" : "right";
+        ctx.fillStyle = "rgba(255,250,245,.88)"; ctx.font = "400 9.5px Inter,sans-serif";
+        ctx.fillText(it.lbl, it.d > 0 ? it.x + 3 : it.x + it.w - 3, cy_ + 11);
+        liveHits.push({ x: it.px, y: it.py, r: 18, mem: it.mem }, { x: it.x + it.w / 2, y: cy_ + 8, r: 30, mem: it.mem });
       }
-    }
+    });
+    ctx.textAlign = "left";
   }
-
-  if(lockBeam&&card.classList.contains("open")){ctx.save();ctx.strokeStyle=ZONE_CFG[zone].ac;ctx.globalAlpha=.5;ctx.lineWidth=1.1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(lockBeam.x,lockBeam.y);ctx.lineTo(W/2,H/2);ctx.stroke();ctx.restore();}
 }
 requestAnimationFrame(loop);
 
-const card=document.getElementById("card");
-const openMem=(m,px,py)=>{
-  if(!m)m=MEMORIES[0];memIdx=Math.max(0,MEMORIES.findIndex(x=>x.code===m.code));
-  document.getElementById("cMeta").textContent=`${m.branch} · ${m.tag} · ${m.code}`;
-  document.getElementById("cName").textContent=m.name;
-  document.getElementById("cDesc").textContent=m.description;
-  document.getElementById("cCnt").textContent=`${memIdx+1} / ${MEMORIES.length}`;
+// =========================================================================
+// INTERACTIONS (Scroll ↓↑, Orbit/Pinch, Tap Memory, Search, +Idea, Import)
+// =========================================================================
+const card = document.getElementById("card");
+const toastEl = document.getElementById("toast");
+const showToast = msg => { toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(showToast.t); showToast.t = setTimeout(() => toastEl.classList.remove("show"), 1900); };
+
+function openMem(m) {
+  if (!m) m = MEMORIES[0];
+  memIdx = Math.max(0, MEMORIES.findIndex(x => x.code === m.code));
+  document.getElementById("cMeta").textContent = `${m.branch} · ${m.tag} · ${m.code}`;
+  document.getElementById("cName").textContent = m.name;
+  document.getElementById("cDesc").textContent = m.description;
+  document.getElementById("cCnt").textContent = `${memIdx + 1} / ${MEMORIES.length}`;
   card.classList.add("open");
-  if(px!==undefined) lockBeam={x:px,y:py};
-};
-document.getElementById("cClose").onclick=()=>{card.classList.remove("open");lockBeam=null;};
-document.getElementById("cPrev").onclick=()=>openMem(MEMORIES[(memIdx-1+MEMORIES.length)%MEMORIES.length]);
-document.getElementById("cNext").onclick=()=>openMem(MEMORIES[(memIdx+1)%MEMORIES.length]);
+}
+document.getElementById("cClose").onclick = () => card.classList.remove("open");
+document.getElementById("cPrev").onclick = () => openMem(MEMORIES[(memIdx - 1 + MEMORIES.length) % MEMORIES.length]);
+document.getElementById("cNext").onclick = () => openMem(MEMORIES[(memIdx + 1) % MEMORIES.length]);
 
-addEventListener("wheel",e=>{
-  if(card.contains(e.target)&&card.classList.contains("open"))return;
-  e.preventDefault();const now=performance.now();
-  if(Math.abs(e.deltaY)<6||now-lastWheel<420)return;
-  lastWheel=now;const idx=MODES.indexOf(zone);
-  reel=false;document.getElementById("bReel").classList.remove("on");
-  setZone(MODES[e.deltaY>0?(idx+1)%MODES.length:(idx-1+MODES.length)%MODES.length]);
-},{passive:false});
+// Scroll down switches realm, scroll up ascends
+addEventListener("wheel", e => {
+  if (card.contains(e.target) && card.classList.contains("open")) return;
+  if (realmList.contains(e.target)) return;
+  e.preventDefault();
+  const now = performance.now();
+  if (Math.abs(e.deltaY) < 6 || now - lastWheel < 420) return;
+  lastWheel = now;
+  const idx = MODES.indexOf(zone);
+  reel = false; document.getElementById("mReel").classList.remove("on");
+  setZone(MODES[e.deltaY > 0 ? (idx + 1) % MODES.length : (idx - 1 + MODES.length) % MODES.length]);
+}, { passive: false });
 
-let pinch=0;const ptrs=new Map();
-addEventListener("pointermove",e=>{tmx=(e.clientX/W-.5)*2;tmy=(e.clientY/H-.5)*2;});
-ov.addEventListener("pointerdown",e=>{
-  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});idle=0;
-  if(ptrs.size===1){drag=true;lx=dx0=e.clientX;ly=dy0=e.clientY;}
-  else if(ptrs.size===2){drag=false;const a=[...ptrs.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}
+// Orbit drag, pinch zoom, tap to open memory
+let pinch = 0; const ptrs = new Map();
+ov.addEventListener("pointerdown", e => {
+  realmList.classList.remove("open"); realmTrigger.classList.remove("open");
+  menuPop.classList.remove("open");
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); idle = 0;
+  if (ptrs.size === 1) { drag = true; lx = dx0 = e.clientX; ly = dy0 = e.clientY; }
+  else if (ptrs.size === 2) { drag = false; const a = [...ptrs.values()]; pinch = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
 });
-addEventListener("pointermove",e=>{
-  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>0)baseZ=tzoom=Math.max(2.2,Math.min(14,baseZ+(pinch-d)*.015));pinch=d;return;}
-  if(drag&&ptrs.size===1){tyaw+=(e.clientX-lx)*.0065;tpitch=Math.max(-1.4,Math.min(1.4,tpitch+(e.clientY-ly)*.0065));lx=e.clientX;ly=e.clientY;idle=0;}
+addEventListener("pointermove", e => {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { const a = [...ptrs.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); if (pinch > 0) baseZ = tzoom = Math.max(2.2, Math.min(14, baseZ + (pinch - d) * .015)); pinch = d; return; }
+  if (drag && ptrs.size === 1) { tyaw += (e.clientX - lx) * .0065; tpitch = Math.max(-1.4, Math.min(1.4, tpitch + (e.clientY - ly) * .0065)); lx = e.clientX; ly = e.clientY; idle = 0; }
 });
-const endP=e=>{
-  ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0;
-  if(!ptrs.size&&drag){
-    drag=false;
-    if(Math.hypot(e.clientX-dx0,e.clientY-dy0)<6){
-      const hit=liveHits.find(h=>Math.hypot(e.clientX-h.x,e.clientY-h.y)<=h.r),pool=poolFor(zone);
-      openMem(hit?hit.mem:pool[Math.abs(Math.floor(e.clientX*7+e.clientY*13))%pool.length],hit?hit.x:e.clientX,hit?hit.y:e.clientY);
+const endP = e => {
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0;
+  if (!ptrs.size && drag) {
+    drag = false;
+    if (Math.hypot(e.clientX - dx0, e.clientY - dy0) < 6) {
+      const hit = liveHits.find(h => Math.hypot(e.clientX - h.x, e.clientY - h.y) <= h.r);
+      const pool = poolFor(zone);
+      openMem(hit ? hit.mem : pool[Math.abs(Math.floor(e.clientX * 7 + e.clientY * 13)) % pool.length]);
     }
   }
 };
-ov.addEventListener("pointerup",endP);ov.addEventListener("pointercancel",endP);
+ov.addEventListener("pointerup", endP); ov.addEventListener("pointercancel", endP);
 
-const menuWrap=document.getElementById("menuWrap");
-document.getElementById("bMenu").onclick=()=>menuWrap.classList.toggle("open");
-document.getElementById("bPanels").onclick=()=>{document.body.classList.toggle("mob-panels");menuWrap.classList.remove("open");};
-document.querySelectorAll(".tbtn").forEach(b=>b.onclick=()=>{reel=false;document.getElementById("bReel").classList.remove("on");setZone(b.dataset.z);});
-addEventListener("keydown",e=>{if(document.activeElement.id==="search")return;const k=+e.key;if(k>=1&&k<=8)setZone(MODES[k-1]);});
-document.getElementById("bGrow").onclick=()=>{grow=0;growing=true;document.getElementById("bGrow").classList.add("on");menuWrap.classList.remove("open");};
-document.getElementById("bSplit").onclick=()=>{splitT=splitT?0:1;document.getElementById("bSplit").classList.toggle("on",!!splitT);menuWrap.classList.remove("open");};
-document.getElementById("bReel").onclick=()=>{reel=!reel;reelT=0;document.getElementById("bReel").classList.toggle("on",reel);menuWrap.classList.remove("open");};
-document.getElementById("bClean").onclick=()=>{document.body.classList.add("clean");menuWrap.classList.remove("open");};
-document.getElementById("showHud").onclick=()=>document.body.classList.remove("clean");
-document.getElementById("bFS").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
-
-const sIn=document.getElementById("search"),qX=document.getElementById("qX");
-sIn.addEventListener("input",()=>{
-  const q=sIn.value.trim().toLowerCase();qX.style.display=q?"inline":"none";if(q.length<2)return;
-  const hit=MEMORIES.find(m=>`${m.name} ${m.branch} ${m.tag} ${m.description}`.toLowerCase().includes(q));
-  if(hit)openMem(hit,W/2,H/2);
+// Search icon toggle (top-right corner)
+const bSearch = document.getElementById("bSearch"), searchBar = document.getElementById("searchBar"), searchInput = document.getElementById("searchInput");
+bSearch.onclick = () => { searchBar.classList.add("open"); bSearch.style.display = "none"; searchInput.focus(); };
+document.getElementById("searchClose").onclick = () => { searchInput.value = ""; searchBar.classList.remove("open"); bSearch.style.display = "inline-flex"; card.classList.remove("open"); };
+searchInput.addEventListener("input", () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (q.length < 2) return;
+  const hit = MEMORIES.find(m => `${m.name} ${m.branch} ${m.tag} ${m.description}`.toLowerCase().includes(q));
+  if (hit) openMem(hit);
 });
-qX.onclick=()=>{sIn.value="";qX.style.display="none";card.classList.remove("open");lockBeam=null;};
+
+// Menu, + Idea, Import JSON, Fullscreen, Keys 1-8
+const menuPop = document.getElementById("menuPop");
+document.getElementById("bMenu").onclick = e => { e.stopPropagation(); menuPop.classList.toggle("open"); };
+document.getElementById("mGrow").onclick = () => { grow = 0; growing = true; document.getElementById("mGrow").classList.add("on"); menuPop.classList.remove("open"); };
+document.getElementById("mSplit").onclick = () => { splitT = splitT ? 0 : 1; document.getElementById("mSplit").classList.toggle("on", !!splitT); menuPop.classList.remove("open"); };
+document.getElementById("mReel").onclick = () => { reel = !reel; reelT = 0; document.getElementById("mReel").classList.toggle("on", reel); menuPop.classList.remove("open"); };
+document.getElementById("mAddIdea").onclick = () => { addFutureIdea(); menuPop.classList.remove("open"); };
+document.getElementById("bAddJelly").onclick = () => addFutureIdea();
+document.getElementById("mClean").onclick = () => { document.body.classList.add("clean"); menuPop.classList.remove("open"); };
+document.getElementById("showHud").onclick = () => document.body.classList.remove("clean");
+document.getElementById("bFS").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+addEventListener("keydown", e => { if (document.activeElement === searchInput) return; const k = +e.key; if (k >= 1 && k <= 8) setZone(MODES[k - 1]); });
+
+const jsonIn = document.getElementById("jsonIn");
+document.getElementById("mImport").onclick = () => { menuPop.classList.remove("open"); jsonIn.click(); };
+jsonIn.onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()), arr = Array.isArray(d) ? d : (d.memories || []);
+    if (arr.length) {
+      const added = arr.filter(x => !MEMORIES.some(m => m.code && m.code === x.code));
+      if (added.length) { added.forEach(x => addFutureIdea(x.name, x.description)); }
+      else { MEMORIES = arr; showToast(`Loaded ${MEMORIES.length} memories`); }
+      document.querySelector(".tl .counts b").textContent = MEMORIES.length;
+    }
+  } catch { showToast("Invalid JSON file"); }
+  jsonIn.value = "";
+};
 })();
 </script>
-<style>.tbtn{display:none!important}#realmBtn{position:fixed;right:14px;bottom:14px;z-index:60;background:rgba(10,10,16,.85);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 22px;font:600 14px system-ui;letter-spacing:.12em}</style>
-<button id="realmBtn">CORTEX ▾</button>
-<script>
-(function(){const order=['cortex','andromeda','genome','singularity','abyssal','parasitic','decay','nether'];let i=0;const btn=document.getElementById('realmBtn');
-btn.onclick=function(){i=(i+1)%order.length;btn.textContent=order[i].toUpperCase()+' ▾';const t=[...document.querySelectorAll('button')].find(b=>b.textContent.trim().toLowerCase()===order[i]);if(t)t.click();};})();
-</script></body>
+</body>
 </html>
