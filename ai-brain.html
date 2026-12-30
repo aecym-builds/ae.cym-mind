@@ -1048,10 +1048,10 @@ setInterval(apply,700);document.addEventListener('click',()=>setTimeout(apply,12
 .r-tag{display:none!important}
 </style>
 <script>
-(function(){const fonts={Cortex:"Cinzel,serif",Andromeda:"Orbitron,sans-serif",Genome:"'Share Tech Mono',monospace",Singularity:"Orbitron,sans-serif",Abyssal:"Cinzel,serif",Parasitic:"UnifrakturMaguntia,serif",Decay:"'Share Tech Mono',monospace",Nether:"UnifrakturMaguntia,serif"};
+(function(){const fonts={Cortex:"Cinzel,serif",Andromeda:"Orbitron,sans-serif",Genome:"'Share Tech Mono',monospace",Singularity:"Orbitron,sans-serif",Abyssal:"Cinzel,serif",Parasitic:"Cinzel,serif",Decay:"'Share Tech Mono',monospace",Nether:"Orbitron,sans-serif"};
 function apply(){const n=document.getElementById('realmName');if(!n)return;const f=fonts[n.textContent.trim()];if(!f)return;
 [n,document.getElementById('card'),document.getElementById('cName'),document.getElementById('cDesc')].forEach(e=>{if(e)e.style.fontFamily=f;});
 document.querySelectorAll('.r-opt').forEach(e=>{const k=Object.keys(fonts).find(x=>e.textContent.includes(x));if(k)e.style.fontFamily=fonts[k];});}
 setInterval(apply,500);document.addEventListener('click',()=>setTimeout(apply,100));apply();})();
-</script></body>
+</script><style>#bAddJelly,#mAddIdea{display:none!important}</style></body>
 </html>
