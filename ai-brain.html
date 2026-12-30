@@ -1043,5 +1043,15 @@ jsonIn.onchange = async e => {
 (function(){const fonts={CORTEX:"Cinzel,serif",ANDROMEDA:"Orbitron,sans-serif",GENOME:"'Share Tech Mono',monospace",SINGULARITY:"Orbitron,sans-serif",ABYSSAL:"Cinzel,serif",PARASITIC:"UnifrakturMaguntia,serif",DECAY:"'Share Tech Mono',monospace",NETHER:"UnifrakturMaguntia,serif"};
 function apply(){const b=document.querySelector('#realmBtn,[aria-label="Switch realm"]');const name=b?b.textContent.replace(/[^A-Z]/g,''):'';const f=fonts[name];if(!f)return;const card=document.getElementById('card');if(card)card.style.fontFamily=f;if(b)b.style.fontFamily=f;}
 setInterval(apply,700);document.addEventListener('click',()=>setTimeout(apply,120));apply();})();
+</script><style>
+#card{background:transparent!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.r-tag{display:none!important}
+</style>
+<script>
+(function(){const fonts={Cortex:"Cinzel,serif",Andromeda:"Orbitron,sans-serif",Genome:"'Share Tech Mono',monospace",Singularity:"Orbitron,sans-serif",Abyssal:"Cinzel,serif",Parasitic:"UnifrakturMaguntia,serif",Decay:"'Share Tech Mono',monospace",Nether:"UnifrakturMaguntia,serif"};
+function apply(){const n=document.getElementById('realmName');if(!n)return;const f=fonts[n.textContent.trim()];if(!f)return;
+[n,document.getElementById('card'),document.getElementById('cName'),document.getElementById('cDesc')].forEach(e=>{if(e)e.style.fontFamily=f;});
+document.querySelectorAll('.r-opt').forEach(e=>{const k=Object.keys(fonts).find(x=>e.textContent.includes(x));if(k)e.style.fontFamily=fonts[k];});}
+setInterval(apply,500);document.addEventListener('click',()=>setTimeout(apply,100));apply();})();
 </script></body>
 </html>
