@@ -64,7 +64,7 @@ body.zone-abyssal .bl{display:flex}
 .pill-sm:hover{border-color:#fff}
 
 /* Transparent Glass Dialogue Box (see glowing dots right behind text!) */
-#card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);opacity:0;pointer-events:none;z-index:40;width:min(360px,90vw);max-height:66vh;overflow:auto;border-radius:16px;padding:15px 17px;background:rgba(2,5,12,.26);border:1px solid var(--bdr);backdrop-filter:blur(12px) saturate(125%);-webkit-backdrop-filter:blur(12px) saturate(125%);box-shadow:0 20px 56px rgba(0,0,0,.55);transition:opacity .22s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+#card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);opacity:0;pointer-events:none;z-index:40;width:min(360px,90vw);max-height:66vh;overflow:auto;border-radius:16px;padding:15px 17px;background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;transition:opacity .22s ease,transform .22s cubic-bezier(.22,1,.36,1)}
 #card.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
 #cMeta{font-size:9.5px;letter-spacing:.14em;color:var(--ac);text-transform:uppercase;text-shadow:0 1px 6px #000}
 #cName{font-size:16px;font-weight:600;margin:3px 0 8px;color:#fff;text-shadow:0 1px 10px #000}
@@ -180,14 +180,14 @@ if (FUTURE_IDEAS.length < 6) FUTURE_IDEAS = MEMORIES.slice(0, 6);
 
 const MODES = ["brain","galaxy","dna","blackhole","abyssal","parasitic","decay","nether"];
 const ZCFG = {
-  brain:     { label:"Cortex",      tag:"Orange",     branches:["PERSONAL","BHMS"], ac:"#ff8a2a", bdr:"rgba(255,138,42,.34)", d:[.48,.11,.01], m:[.98,.36,.02], h:[1.0,.66,.14], bg:[.014,.004,.001], neb:[.95,.36,.04], star:[1.0,.72,.38], yaw:1.48, pitch:.09, dist:5.35, hole:0 },
-  galaxy:    { label:"Andromeda",   tag:"Violet",     branches:["TECH"],            ac:"#a78bfa", bdr:"rgba(167,139,250,.34)",d:[.20,.04,.52], m:[.62,.26,1.0], h:[.95,.84,1.0], bg:[.008,.002,.018], neb:[.54,.24,.96], star:[.86,.74,1.0], yaw:0.25, pitch:.54, dist:6.15, hole:0 },
-  dna:       { label:"Genome",      tag:"Green",      branches:["EDITING"],         ac:"#34d399", bdr:"rgba(52,211,153,.34)", d:[.02,.26,.11], m:[.14,.86,.44], h:[.82,1.0,.88], bg:[.002,.012,.006], neb:[.14,.80,.40], star:[.72,1.0,.82], yaw:0.0,  pitch:.08, dist:4.85, hole:0 },
-  blackhole: { label:"Singularity", tag:"Red",        branches:["DOOM","ZAHID","ANTIGEM","VENOM","ENTERTAINMENT"], ac:"#ff4d5a", bdr:"rgba(255,77,90,.38)", d:[.42,.02,.03], m:[.98,.15,.13], h:[1.0,.72,.64], bg:[.014,.001,.003], neb:[.95,.18,.16], star:[1.0,.72,.70], yaw:0.0,  pitch:.18, dist:5.55, hole:1 },
-  abyssal:   { label:"Abyssal",     tag:"Jellyfish",  branches:["BHMS","PERSONAL"], ac:"#38bdf8", bdr:"rgba(56,189,248,.38)", d:[.04,.26,.68], m:[.22,.78,1.0], h:[.92,.99,1.0], bg:[.001,.004,.012], neb:[.10,.58,.96], star:[.62,.88,1.0], yaw:0.0,  pitch:.04, dist:6.10, hole:0 },
-  parasitic: { label:"Parasitic",   tag:"Tendrils",   branches:["TECH","ANTIGEM"],  ac:"#ff3b4a", bdr:"rgba(255,59,74,.42)",  d:[.38,.01,.02], m:[.98,.10,.14], h:[1.0,.76,.74], bg:[.010,.001,.002], neb:[.88,.08,.12], star:[1.0,.48,.48], yaw:0.0,  pitch:.02, dist:5.90, hole:0 },
-  decay:     { label:"Decay",       tag:"Crumbling",  branches:["EDITING","ENTERTAINMENT"], ac:"#b5f038", bdr:"rgba(181,240,56,.36)", d:[.14,.32,.02], m:[.58,.86,.08], h:[.96,1.0,.52], bg:[.004,.008,.002], neb:[.42,.74,.08], star:[.86,1.0,.52], yaw:0.22, pitch:.14, dist:5.85, hole:0 },
-  nether:    { label:"Nether",      tag:"Vortex",     branches:["DOOM","ZAHID","VENOM"], ac:"#ff2a3c", bdr:"rgba(255,42,60,.45)", d:[.34,.01,.02], m:[.96,.08,.10], h:[1.0,.56,.44], bg:[.008,.001,.002], neb:[.82,.06,.08], star:[1.0,.42,.38], yaw:0.0,  pitch:.0,  dist:5.65, hole:2 }
+  brain:     { label:"Cortex",      tag:"",     branches:["PERSONAL","BHMS"], ac:"#ff8a2a", bdr:"rgba(255,138,42,.34)", d:[.48,.11,.01], m:[.98,.36,.02], h:[1.0,.66,.14], bg:[.014,.004,.001], neb:[.95,.36,.04], star:[1.0,.72,.38], yaw:1.48, pitch:.09, dist:5.35, hole:0 },
+  galaxy:    { label:"Andromeda",   tag:"",     branches:["TECH"],            ac:"#a78bfa", bdr:"rgba(167,139,250,.34)",d:[.20,.04,.52], m:[.62,.26,1.0], h:[.95,.84,1.0], bg:[.008,.002,.018], neb:[.54,.24,.96], star:[.86,.74,1.0], yaw:0.25, pitch:.54, dist:6.15, hole:0 },
+  dna:       { label:"Genome",      tag:"",      branches:["EDITING"],         ac:"#34d399", bdr:"rgba(52,211,153,.34)", d:[.02,.26,.11], m:[.14,.86,.44], h:[.82,1.0,.88], bg:[.002,.012,.006], neb:[.14,.80,.40], star:[.72,1.0,.82], yaw:0.0,  pitch:.08, dist:4.85, hole:0 },
+  blackhole: { label:"Singularity", tag:"",        branches:["DOOM","ZAHID","ANTIGEM","VENOM","ENTERTAINMENT"], ac:"#ff4d5a", bdr:"rgba(255,77,90,.38)", d:[.42,.02,.03], m:[.98,.15,.13], h:[1.0,.72,.64], bg:[.014,.001,.003], neb:[.95,.18,.16], star:[1.0,.72,.70], yaw:0.0,  pitch:.18, dist:5.55, hole:1 },
+  abyssal:   { label:"Abyssal",     tag:"",  branches:["BHMS","PERSONAL"], ac:"#38bdf8", bdr:"rgba(56,189,248,.38)", d:[.04,.26,.68], m:[.22,.78,1.0], h:[.92,.99,1.0], bg:[.001,.004,.012], neb:[.10,.58,.96], star:[.62,.88,1.0], yaw:0.0,  pitch:.04, dist:6.10, hole:0 },
+  parasitic: { label:"Parasitic",   tag:"",   branches:["TECH","ANTIGEM"],  ac:"#ff3b4a", bdr:"rgba(255,59,74,.42)",  d:[.38,.01,.02], m:[.98,.10,.14], h:[1.0,.76,.74], bg:[.010,.001,.002], neb:[.88,.08,.12], star:[1.0,.48,.48], yaw:0.0,  pitch:.02, dist:5.90, hole:0 },
+  decay:     { label:"Decay",       tag:"",  branches:["EDITING","ENTERTAINMENT"], ac:"#b5f038", bdr:"rgba(181,240,56,.36)", d:[.14,.32,.02], m:[.58,.86,.08], h:[.96,1.0,.52], bg:[.004,.008,.002], neb:[.42,.74,.08], star:[.86,1.0,.52], yaw:0.22, pitch:.14, dist:5.85, hole:0 },
+  nether:    { label:"Nether",      tag:"",     branches:["DOOM","ZAHID","VENOM"], ac:"#ff2a3c", bdr:"rgba(255,42,60,.45)", d:[.34,.01,.02], m:[.96,.08,.10], h:[1.0,.56,.44], bg:[.008,.001,.002], neb:[.82,.06,.08], star:[1.0,.42,.38], yaw:0.0,  pitch:.0,  dist:5.65, hole:2 }
 };
 
 document.getElementById("dotCount").textContent = N.toLocaleString() + " dots";
@@ -1037,5 +1037,11 @@ jsonIn.onchange = async e => {
 };
 })();
 </script>
-</body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Orbitron:wght@600&family=Share+Tech+Mono&family=UnifrakturMaguntia&display=swap');
+</style><script>
+(function(){const fonts={CORTEX:"Cinzel,serif",ANDROMEDA:"Orbitron,sans-serif",GENOME:"'Share Tech Mono',monospace",SINGULARITY:"Orbitron,sans-serif",ABYSSAL:"Cinzel,serif",PARASITIC:"UnifrakturMaguntia,serif",DECAY:"'Share Tech Mono',monospace",NETHER:"UnifrakturMaguntia,serif"};
+function apply(){const b=document.querySelector('#realmBtn,[aria-label="Switch realm"]');const name=b?b.textContent.replace(/[^A-Z]/g,''):'';const f=fonts[name];if(!f)return;const card=document.getElementById('card');if(card)card.style.fontFamily=f;if(b)b.style.fontFamily=f;}
+setInterval(apply,700);document.addEventListener('click',()=>setTimeout(apply,120));apply();})();
+</script></body>
 </html>
